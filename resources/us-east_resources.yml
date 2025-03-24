@@ -50,7 +50,7 @@ Resources:
   fastTrackCaptionExtractionResponseSQSDLQ:
     Type: AWS::SQS::Queue
     Properties:
-      QueueName: !Sub uwf-${opt:stage}-smart-retrieval-caption-extraction-response-DLQ.fifo
+      QueueName: !Sub uwf-${opt:stage}-fasttrack-caption-extraction-response-DLQ.fifo
       FifoQueue: True
       VisibilityTimeout: 180
       ReceiveMessageWaitTimeSeconds: 10
