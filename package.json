@@ -1,8 +1,11 @@
 {
   "devDependencies": {
+    "serverless": "^3.38.0",
     "serverless-plugin-ifelse": "^1.0.7",
     "serverless-plugin-lambda-insights": "^2.0.0",
-    "serverless-plugin-resource-tagging": "^1.2.0"
+    "serverless-plugin-resource-tagging": "^1.2.0",
+    "serverless-step-functions": "^3.18.0",
+    "serverless-deployment-bucket": "^1.6.0"
   },
   "name": "uwf-fasttrack-utility",
   "version": "1.0.0",
