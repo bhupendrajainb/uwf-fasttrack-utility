@@ -1,5 +1,4 @@
-
-SmartRetrieval:
+UWFFastTrack:
   path: layers/packages # required, path to layer contents on disk
   name: ${opt:stage}-fasttrack-layer # optional, Deployed Lambda layer name
   description: Dependency related to FastTrack # optional, Description to publish to AWS

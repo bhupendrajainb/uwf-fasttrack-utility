@@ -2,7 +2,7 @@ checkFileInS3Bucket:
   handler: functions/check_file_in_s3/steps/check_file_in_s3_bucket.handler
   lambdaInsights: true
   layers:
-    - Ref: SmartRetrievalLambdaLayer
+    - Ref: UWFFastTrackLambdaLayer
   tags:
     Service: lambda
   environment:
@@ -17,7 +17,7 @@ sendRequestToMetadataExtraction:
   handler: functions/check_file_in_s3/steps/send_request_to_metadata_extraction.handler
   lambdaInsights: true
   layers:
-    - Ref: SmartRetrievalLambdaLayer
+    - Ref: UWFFastTrackLambdaLayer
   tags:
     Service: lambda
   environment:
@@ -29,7 +29,7 @@ sendRequestToMetadataExtraction:
     - sqs:
         arn:
           Fn::GetAtt:
-            - smartRetrievalMetadataExtractionResponseSQS
+            - fastTrackMetadataExtractionResponseSQS
             - Arn
   description: Send Request to Slingshot for Metadata Extraction
   memorySize: 1024
@@ -39,7 +39,7 @@ sendFinalResponse:
   handler: functions/check_file_in_s3/steps/send_final_response.handler
   lambdaInsights: true
   layers:
-    - Ref: SmartRetrievalLambdaLayer
+    - Ref: UWFFastTrackLambdaLayer
   tags:
     Service: lambda
   environment:
@@ -53,7 +53,7 @@ errorHandlerCheckFileinS3SF:
   handler: functions/check_file_in_s3/steps/error_handler.handler
   lambdaInsights: true
   layers:
-    - Ref: SmartRetrievalLambdaLayer
+    - Ref: UWFFastTrackLambdaLayer
   tags:
     Service: lambda
   environment:
@@ -67,7 +67,7 @@ captionExtraction:
   handler: functions/check_file_in_s3/steps/caption_extraction.handler
   lambdaInsights: true
   layers:
-    - Ref: SmartRetrievalLambdaLayer
+    - Ref: UWFFastTrackLambdaLayer
   tags:
     Service: lambda
   environment:
@@ -79,7 +79,7 @@ captionExtraction:
     - sqs:
         arn:
           Fn::GetAtt:
-            - smartRetrievalCaptionExtractionResponseSQS
+            - fastTrackCaptionExtractionResponseSQS
             - Arn
   description: Send Request to Slingshot for Metadata Extraction
   memorySize: 1024
@@ -90,7 +90,7 @@ metadataCaptionExtractionTrigger:
   handler: functions/check_file_in_s3/steps/metadata_caption_extraction_trigger.handler
   lambdaInsights: true
   layers:
-    - Ref: SmartRetrievalLambdaLayer
+    - Ref: UWFFastTrackLambdaLayer
   tags:
     Service: lambda
   environment:
