@@ -1,0 +1,14 @@
+    Financial Owner Email: andy.bolding@vimn.com
+    Financial Owner Name: andy bolding
+    Technical Owner Name: bhupendra jain
+    Technical Owner Email: bhupendrabhawarlal.jain@viacom.com
+    Technical Team Owner: bhupendrabhawarlal.jain@viacom.com
+    Application: uwf
+    Business Unit: viacomcbs technology
+    Business Unit Division: global media operations
+    Sub BU Division: mpe
+    Category: infrastructure
+    Environment: ${self:provider.stage}
+    Service: step function
+    Name: uwf-smart-retrieval-service-${self:provider.stage}
+    Stack: uwf-smart-retrieval-service-${self:provider.stage}

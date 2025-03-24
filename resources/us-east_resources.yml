@@ -1,0 +1,60 @@
+Resources:
+  uwfFastTrackLookupS3ServiceLG:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /aws/vendedlogs/states/uwf-${opt:stage}-fasttrack-lookup-s3
+      Tags:
+        - Key: Service
+          Value: logs
+
+  fastTrackMetadataExtractionResponseSQS:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: uwf-${opt:stage}-fasttrack-metadata-extraction-response.fifo
+      FifoQueue: True
+      VisibilityTimeout: 180
+      ReceiveMessageWaitTimeSeconds: 10
+      RedrivePolicy:
+        deadLetterTargetArn: !GetAtt fastTrackMetadataExtractionResponseSQSDLQ.Arn
+        maxReceiveCount: 3
+      Tags:
+        - Key: Service
+          Value: sqs
+
+  fastTrackMetadataExtractionResponseSQSDLQ:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: !Sub uwf-${opt:stage}-fasttrack-metadata-extraction-response-DLQ.fifo
+      FifoQueue: True
+      VisibilityTimeout: 180
+      ReceiveMessageWaitTimeSeconds: 10
+      MessageRetentionPeriod: 604800
+      Tags:
+        - Key: Service
+          Value: sqs
+
+  fastTrackCaptionExtractionResponseSQS:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: uwf-${opt:stage}-fasttrack-caption-extraction-response.fifo
+      FifoQueue: True
+      VisibilityTimeout: 180
+      ReceiveMessageWaitTimeSeconds: 10
+      RedrivePolicy:
+        deadLetterTargetArn: !GetAtt fastTrackCaptionExtractionResponseSQSDLQ.Arn
+        maxReceiveCount: 3
+      Tags:
+        - Key: Service
+          Value: sqs
+
+  fastTrackCaptionExtractionResponseSQSDLQ:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: !Sub uwf-${opt:stage}-smart-retrieval-caption-extraction-response-DLQ.fifo
+      FifoQueue: True
+      VisibilityTimeout: 180
+      ReceiveMessageWaitTimeSeconds: 10
+      MessageRetentionPeriod: 604800
+      Tags:
+        - Key: Service
+          Value: sqs

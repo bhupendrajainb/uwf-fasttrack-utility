@@ -1,0 +1,8 @@
+/node_modules/
+/.idea/
+/layers/packages/python/*
+/.serverless/*
+/package-lock.json
+/.coverage
+/htmlcov/
+__pycache__/

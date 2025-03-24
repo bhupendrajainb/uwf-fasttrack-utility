@@ -1,0 +1,13 @@
+{
+	"SubnetID1": "subnet-06e6a0890e9f1dc5c",
+	"SubnetID2": "subnet-017c2b403c216e49b",
+	"SG-API": "sg-02fc7e75b40f0c977",
+	"SG-S3": "sg-0c0d4a74d863bea5e",
+	"S3_INTERNAL_BUCKET":"s3://uwf-fsp-internal-dev-us-east-1",
+	"REQUEST_DETAILS_TABLE_NAME" : "uwf-dev-smart-retrieval-request-details",
+	"STATUS_DETAILS_TABLE_NAME" : "uwf-dev-smart-retrieval-status-details",
+	"slingshotRequestQueue": "https://sqs.us-east-1.amazonaws.com/854908244678/uwf-dev-slingshot-service-request",
+	"slingshotResponseQueue": "https://sqs.us-east-1.amazonaws.com/854908244678/uwf-dev-smart-retrieval-metadata-extraction-response.fifo",
+	"slingshotCaptionExtractionResponseQueue": "https://sqs.us-east-1.amazonaws.com/854908244678/uwf-dev-smart-retrieval-caption-extraction-response.fifo",
+	"epd_host": "http://endpoint-service.use1.dev.aws.viacbs.tech"
+}

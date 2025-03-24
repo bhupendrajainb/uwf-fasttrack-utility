@@ -1,0 +1,165 @@
+# FastTrackStepFunction:
+loggingConfig:
+  level: ERROR
+  includeExecutionData: true
+  destinations:
+    - Fn::GetAtt: [ uwfFastTrackLookupS3ServiceLG, Arn ]
+tracingConfig:
+  enabled: true
+tags:
+  Service: step function
+name: uwf-${opt:stage}-fasttrack-lookup-s3
+definition:
+  Comment: "This state machine will check file in s3 and will invoke metadata extraction"
+  StartAt: "Error handling"
+  States:
+    Error handling:
+      Type: Parallel
+      Branches:
+        - StartAt: "Is File Lookup in S3 Required ?"
+          States:
+            Is File Lookup in S3 Required ?:
+              Type: Choice
+              Choices:
+                - And:
+                    - Variable: $.fallbackProviderDetails
+                      IsPresent: true
+                  Next: File Lookup in S3
+              Default: Parallel
+
+            File Lookup in S3:
+              Type: Task
+              Resource:
+                Fn::GetAtt: [ checkFileInS3Bucket, Arn ]
+              Next: Is Polling Required?
+              Retry:
+                [
+                  {
+                    ErrorEquals:
+                      [
+                          "States.Timeout",
+                          "Lambda.ServiceException",
+                          "Lambda.AWSLambdaException",
+                          "Lambda.SdkClientException",
+                      ],
+                    IntervalSeconds: 20,
+                    MaxAttempts: 3,
+                    BackoffRate: 3,
+                  },
+                ]
+
+            Is Polling Required?:
+              Type: Choice
+              Choices:
+                - And:
+                    - Variable: $.isPollingRequired
+                      IsPresent: true
+                    - Variable: $.isPollingRequired
+                      BooleanEquals: true
+                  Next: Wait For Polling
+              Default: Parallel
+
+            Wait For Polling:
+              Type: Wait
+              SecondsPath: $.waitTill
+              Next: File Lookup in S3
+
+            Parallel:
+              Type: Parallel
+              Next: Send Final Response
+              Catch:
+                - ErrorEquals:
+                    - States.ALL
+                  ResultPath: $.error
+                  Next: Send Final Response
+              Branches:
+                - StartAt: Is Metadata Extraction Required ?
+                  States:
+                    Is Metadata Extraction Required ?:
+                      Type: Choice
+                      Choices:
+                        - And:
+                            - Variable: $.isMetadataExtractionRequired
+                              IsPresent: true
+                            - Variable: $.isMetadataExtractionRequired
+                              BooleanEquals: true
+                          Next: Metadata Extraction
+                      Default: Is Caption Extraction Required ?
+
+                    Metadata Extraction:
+                      Type: Task
+                      Resource: arn:aws:states:::lambda:invoke.waitForTaskToken
+                      Parameters:
+                        FunctionName:
+                          Fn::GetAtt: [ sendRequestToMetadataExtraction, Arn ]
+                        Payload:
+                          executionId.$: $$.Execution.Name
+                          input.$: $
+                          taskToken.$: $$.Task.Token
+                      Next: Is Caption Extraction Required ?
+
+                    Is Caption Extraction Required ?:
+                      Type: Choice
+                      Choices:
+                        - And:
+                            - Variable: $.isCaptionExtractionRequired
+                              IsPresent: true
+                            - Variable: $.isCaptionExtractionRequired
+                              BooleanEquals: true
+                          Next: Caption Extraction
+                      Default: End
+
+                    End:
+                      Type: Pass
+                      End: true
+
+                    Caption Extraction:
+                      Type: Task
+                      Resource: arn:aws:states:::lambda:invoke.waitForTaskToken
+                      Parameters:
+                        FunctionName:
+                          Fn::GetAtt: [ captionExtraction, Arn ]
+                        Payload:
+                          executionId.$: $$.Execution.Name
+                          input.$: $
+                          taskToken.$: $$.Task.Token
+                      End: true
+
+            Send Final Response:
+              Type: Task
+              Resource:
+                Fn::GetAtt: [ sendFinalResponse, Arn ]
+              End: True
+              Retry:
+                [
+                  {
+                    ErrorEquals:
+                      [
+                          "Lambda.ServiceException",
+                          "Lambda.AWSLambdaException",
+                          "Lambda.SdkClientException",
+                      ],
+                    IntervalSeconds: 20,
+                    MaxAttempts: 2,
+                    BackoffRate: 2,
+                  },
+                ]
+
+      Catch:
+        - ErrorEquals:
+            - States.Timeout
+          ResultPath: "$.error"
+          Next: Send Failure Response
+        - ErrorEquals:
+            - States.ALL
+          ResultPath: "$.error"
+          Next: Send Failure Response
+      End: true
+
+    Send Failure Response:
+      Type: Task
+      Resource:
+        Fn::GetAtt: [ errorHandlerCheckFileinS3SF, Arn ]
+      Next: Failed
+    Failed:
+      Type: Fail

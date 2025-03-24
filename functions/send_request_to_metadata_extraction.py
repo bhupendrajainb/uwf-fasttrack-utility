@@ -1,0 +1,140 @@
+import logging
+import os
+
+import boto3
+import json
+import sys
+import hashlib
+
+import shared.utils.const as const
+from botocore.config import Config
+import shared.utils.sqs_invocation as sqs
+import shared.utils.db_utils as db
+from shared.config.fasttrack import config as err_config
+from shared import error
+from datetime import datetime
+
+logger = logging.getLogger()
+logger.setLevel(logging.DEBUG)
+
+config = Config(retries={"mode": "standard"})
+
+STEP_FUNCTIONS_CLIENT = boto3.client("stepfunctions", config=config)
+
+response_queue = os.getenv('slingshotResponseQueue')
+slingshot_request_queue = os.getenv('slingshotRequestQueue')
+
+
+def handler(event, context):
+    print('Event of Send Metadata Extraction Request: ', event)
+    records = event.get("Records")
+    task_token = event.get("taskToken")
+    response = dict()
+    if records:
+        for record in records:
+            body = json.loads(record[const.BODY])
+            correlation_data = body.get('correlationData')
+            request_asset_obj = correlation_data.get('request_asset_obj')
+            # req_info = db.fetch_request_info_by_id(correlation_data.get('request_asset_obj').get('request_id'), correlation_data.get('request_asset_obj').get('crid'))
+            req_info = db.fetch_request_info_by_id(correlation_data.get('request_id'), correlation_data.get('id'))
+
+            status = body.get('status')
+            if bool(status) and status.lower() in ['succeeded', 'failed']:
+                if 'metadata' in body:
+                    response = body
+                    if bool(request_asset_obj):
+                        request_asset_obj = json.loads(request_asset_obj)
+                        asset_type = request_asset_obj.get('assetType')
+                        fallback_provider_details = request_asset_obj.get('fallbackProviderDetails')
+                        bucket_name = ''
+                        if fallback_provider_details:
+                            bucket_name = fallback_provider_details.get('s3Bucket')
+                        else:
+                            bucket_name = request_asset_obj.get('s3Bucket')
+                        ffprobe_metadata = body.get('metadata')
+                        response['metadata'] = ffprobe_metadata
+                        s3_path = list(ffprobe_metadata.keys())[0]
+                        hash_id = str(hashlib.md5(s3_path.encode()).hexdigest())
+                        sort_key_id = correlation_data.get('id')
+                        if bool(asset_type) and asset_type.lower() not in ['caption']:
+                            db.save_request_details({'srId': hash_id, 'dsid': sort_key_id, 'metadataExtractionResponse': json.dumps(ffprobe_metadata),
+                                                     'metadataExtractionStatus': 'Succeeded', 'sst-id': body.get('sst_id')})
+                        print(f'Hash Id for file name: {s3_path} is {hash_id}')
+                        response.update(request_asset_obj)
+                        correlation_data['assetType'] = body.get('assetType')
+                        correlation_data['request_asset_obj'] = json.dumps(request_asset_obj)
+                        response.update({const.CORRELATION_DATA: correlation_data})
+                if bool(status) and status.lower() in ['failed']:
+                    response = body
+                try:
+                    STEP_FUNCTIONS_CLIENT.send_task_success(
+                        taskToken=req_info.get("metadataExtractionTaskToken"),
+                        output=json.dumps(response)
+                    )
+                except Exception as e:
+                    print("Some Exception occurred during sending success task token: ", e)
+    elif event.get("input") and event.get("executionId") and event.get("taskToken"):
+        input = event.get('input')
+
+        if 'parent_request_id' in input:
+            request_id = input.get('parent_request_id')
+        else:
+            request_id = input.get('request_id')
+
+        if 'crid' in input:
+            id = input.get('crid')
+        else:
+            id = input.get('dsid')
+
+        req_info = db.fetch_request_info_by_id(request_id, id)
+        print("req_info", req_info)
+        print("taskToken", event.get("taskToken"))
+        req_info["metadataExtractionTaskToken"] = event.get("taskToken")
+        req_info[const.UPDATEDON] = str(datetime.utcnow())
+        try:
+            db.update_request_info_metadata_extraction_task_token(req_info)
+        except Exception as e:
+            exc_type, exc_obj, exc_tb = sys.exc_info()
+            fname = os.path.split(exc_tb.tb_frame.f_code.co_filename)[1]
+            logger.error(
+                f"DB operation Exception type: {exc_type.__name__}, exception is: {exc_obj}, filename: {fname}, line number: {exc_tb.tb_lineno}"
+            )
+            code = err_config["errors"]["ERROR_IN_DB_UPDATE_OPERATION_FOR_REQUEST"]["code"]
+            msg = err_config["errors"]["ERROR_IN_DB_UPDATE_OPERATION_FOR_REQUEST"]["msg"]
+            raise error.WorkflowExcepion(context.function_name, code, msg, event)
+
+        request_map = dict()
+        sources = []
+        file = input.get('file')
+        fallback_provider_details = input.get('fallbackProviderDetails')
+        s3_bucket = ''
+        if fallback_provider_details:
+            s3_bucket = fallback_provider_details.get('s3Bucket')
+        else:
+            s3_bucket = input.get('s3Bucket')
+        file_name = const.S_3_S.format(s3_bucket, file)
+        asset_type = input.get('assetType')
+        if bool(asset_type) and asset_type.lower() == 'caption':
+            video_file = input.get('video_file')
+            video_file_name = const.S_3_S.format(s3_bucket, video_file)
+            sources.append(video_file_name)
+        sources.append(file_name)
+        correlation_data = input.get(const.CORRELATION_DATA, {})
+        correlation_data[const.REQUEST_ID] = request_id
+        correlation_data['id'] = id
+        correlation_data['assetType'] = input.get('assetType')
+        correlation_data['request_asset_obj'] = json.dumps(input)
+        request_map.update({const.CORRELATION_DATA: correlation_data})
+        request_map.update({const.SOURCES: sources})
+        request_map.update({'profileId': 'mediainfo'})
+        request_map.update({const.KIND: const.METADATA_EXTRACT})
+        request_map.update({const.RESPONSEQUEUE: response_queue})
+        try:
+            response = sqs.send_to_sqs(
+                slingshot_request_queue,
+                json.dumps(request_map)
+            )
+            print("*****queue response*****", response)
+        except Exception as e:
+            print('Exception occurred during invoking metadata extraction: ', e)
+    return event

@@ -1,0 +1,115 @@
+checkFileInS3Bucket:
+  handler: functions/check_file_in_s3/steps/check_file_in_s3_bucket.handler
+  lambdaInsights: true
+  layers:
+    - Ref: SmartRetrievalLambdaLayer
+  tags:
+    Service: lambda
+  environment:
+    stage: ${file(./shared/env/${opt:stage}-${opt:region}-config.json):stage}
+    REQUEST_DETAILS_TABLE_NAME: ${file(./shared/env/${opt:stage}-${opt:region}-config.json):REQUEST_DETAILS_TABLE_NAME}
+    STATUS_DETAILS_TABLE_NAME: ${file(./shared/env/${opt:stage}-${opt:region}-config.json):STATUS_DETAILS_TABLE_NAME}
+  description: Check File in S3 Bucket
+  memorySize: 128
+  timeout: 180
+
+
+sendRequestToMetadataExtraction:
+  handler: functions/check_file_in_s3/steps/send_request_to_metadata_extraction.handler
+  lambdaInsights: true
+  layers:
+    - Ref: SmartRetrievalLambdaLayer
+  tags:
+    Service: lambda
+  environment:
+    stage: ${file(./shared/env/${opt:stage}-${opt:region}-config.json):stage}
+    slingshotRequestQueue: ${file(./shared/env/${opt:stage}-${opt:region}-config.json):slingshotRequestQueue}
+    slingshotResponseQueue: ${file(./shared/env/${opt:stage}-${opt:region}-config.json):slingshotResponseQueue}
+    REQUEST_DETAILS_TABLE_NAME: ${file(./shared/env/${opt:stage}-${opt:region}-config.json):REQUEST_DETAILS_TABLE_NAME}
+    STATUS_DETAILS_TABLE_NAME: ${file(./shared/env/${opt:stage}-${opt:region}-config.json):STATUS_DETAILS_TABLE_NAME}
+  events:
+    - sqs:
+        arn:
+          Fn::GetAtt:
+            - smartRetrievalMetadataExtractionResponseSQS
+            - Arn
+  description: Send Request to Slingshot for Metadata Extraction
+  memorySize: 1024
+  timeout: 180
+
+sendFinalResponse:
+  handler: functions/check_file_in_s3/steps/send_final_response.handler
+  lambdaInsights: true
+  layers:
+    - Ref: SmartRetrievalLambdaLayer
+  tags:
+    Service: lambda
+  environment:
+    stage: ${file(./shared/env/${opt:stage}-${opt:region}-config.json):stage}
+    smartRetrievalParentStepFunctionResponseQueue: uwf-${opt:stage}-smart-retrieval-check-assets-in-s3-response.fifo
+  description: Sending Final Response
+  memorySize: 128
+  timeout: 180
+
+
+errorHandlerCheckFileinS3SF:
+  handler: functions/check_file_in_s3/steps/error_handler.handler
+  lambdaInsights: true
+  layers:
+    - Ref: SmartRetrievalLambdaLayer
+  tags:
+    Service: lambda
+  environment:
+    stage: ${file(./shared/env/${opt:stage}-${opt:region}-config.json):stage}
+    smartRetrievalParentStepFunctionResponseQueue: uwf-${opt:stage}-smart-retrieval-check-assets-in-s3-response.fifo
+  description: Error Handling for Check File in S3 Step function
+  memorySize: 128
+  timeout: 180
+
+
+captionExtraction:
+  handler: functions/check_file_in_s3/steps/caption_extraction.handler
+  lambdaInsights: true
+  layers:
+    - Ref: SmartRetrievalLambdaLayer
+  tags:
+    Service: lambda
+  environment:
+    stage: ${file(./shared/env/${opt:stage}-${opt:region}-config.json):stage}
+    slingshotRequestQueue: ${file(./shared/env/${opt:stage}-${opt:region}-config.json):slingshotRequestQueue}
+    slingshotResponseQueue: ${file(./shared/env/${opt:stage}-${opt:region}-config.json):slingshotCaptionExtractionResponseQueue}
+    REQUEST_DETAILS_TABLE_NAME: ${file(./shared/env/${opt:stage}-${opt:region}-config.json):REQUEST_DETAILS_TABLE_NAME}
+    STATUS_DETAILS_TABLE_NAME: ${file(./shared/env/${opt:stage}-${opt:region}-config.json):STATUS_DETAILS_TABLE_NAME}
+  events:
+    - sqs:
+        arn:
+          Fn::GetAtt:
+            - smartRetrievalCaptionExtractionResponseSQS
+            - Arn
+  description: Send Request to Slingshot for Metadata Extraction
+  memorySize: 1024
+  timeout: 180
+
+
+metadataCaptionExtractionTrigger:
+  handler: functions/check_file_in_s3/steps/metadata_caption_extraction_trigger.handler
+  lambdaInsights: true
+  layers:
+    - Ref: SmartRetrievalLambdaLayer
+  tags:
+    Service: lambda
+  environment:
+    stage: ${file(./shared/env/${opt:stage}-${opt:region}-config.json):stage}
+    slingshotRequestQueue: ${file(./shared/env/${opt:stage}-${opt:region}-config.json):slingshotRequestQueue}
+    slingshotResponseQueue: ${file(./shared/env/${opt:stage}-${opt:region}-config.json):slingshotCaptionExtractionResponseQueue}
+    REQUEST_DETAILS_TABLE_NAME: ${file(./shared/env/${opt:stage}-${opt:region}-config.json):REQUEST_DETAILS_TABLE_NAME}
+    STATUS_DETAILS_TABLE_NAME: ${file(./shared/env/${opt:stage}-${opt:region}-config.json):STATUS_DETAILS_TABLE_NAME}
+    sfArn: arn:aws:states:${self:provider.region}:${aws:accountId}:stateMachine:uwf-${self:provider.stage}-smart-retrieval-lookup-s3
+  events:
+    - s3:
+        bucket: fasttrack-submission-master-storage-${self:provider.stage}-${self:provider.region}
+        event: s3:ObjectCreated:*
+        existing: true
+  description: Send Request to Slingshot for Metadata Extraction
+  memorySize: 1024
+  timeout: 180

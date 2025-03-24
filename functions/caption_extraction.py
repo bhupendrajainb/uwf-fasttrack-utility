@@ -1,0 +1,141 @@
+import logging
+import os
+
+import boto3
+import json
+import sys
+import hashlib
+
+import shared.utils.const as const
+from botocore.config import Config
+import shared.utils.sqs_invocation as sqs
+import shared.utils.db_utils as db
+from shared.config.fasttrack import config as err_config
+from shared import error
+from datetime import datetime
+
+
+
+logger = logging.getLogger()
+logger.setLevel(logging.DEBUG)
+
+config = Config(retries={"mode": "standard"})
+
+STEP_FUNCTIONS_CLIENT = boto3.client("stepfunctions", config=config)
+
+response_queue = os.getenv('slingshotResponseQueue')
+slingshot_request_queue = os.getenv('slingshotRequestQueue')
+
+def handler(event, context):
+    print('Event of Caption Extraction: ', event)
+    records = event.get("Records")
+    task_token = event.get("taskToken")
+    if records:
+        for record in records:
+            body = json.loads(record[const.BODY])
+            correlation_data = body.get('correlationData')
+            # req_info = db.fetch_request_info_by_id(correlation_data.get('request_asset_obj').get('request_id'), correlation_data.get('request_asset_obj').get('crid'))
+            req_info = db.fetch_request_info_by_id(correlation_data.get('request_id'), correlation_data.get('id'))
+            status = body.get('status')
+            if bool(status) and status.lower() in ['succeeded', 'failed']:
+                response = body
+                s3_file_path = correlation_data.get('file_path')
+                req_info['status'] = status
+                hash_id = str(hashlib.md5(s3_file_path.encode()).hexdigest())
+                data = {
+                    'srId': hash_id,
+                    'dsid': correlation_data.get('id'),
+                    'status': status
+                }
+                db.updated_caption_extraction_status_in_request_info(data)
+                request_asset_obj = correlation_data.get('request_asset_obj')
+                if bool(request_asset_obj):
+                    request_asset_obj = json.loads(request_asset_obj)
+                    ffprobe_metadata = request_asset_obj.get('metadata')
+                    response['metadata'] = ffprobe_metadata
+                try:
+                    STEP_FUNCTIONS_CLIENT.send_task_success(
+                        taskToken=req_info.get("captionExtractionTaskToken"),
+                        output=json.dumps({'Payload': response})
+                    )
+                except Exception as e:
+                    print("Some Exception occurred during sending success task token: ", e)
+    else:
+        input = event.get('input')
+
+        if 'parent_request_id' in input:
+            request_id = input.get('parent_request_id')
+        else:
+            request_id = input.get('request_id')
+
+        if 'crid' in input:
+            id = input.get('crid')
+        else:
+            id = input.get('dsid')
+
+        req_info = db.fetch_request_info_by_id(request_id, id)
+        print("req_info", req_info)
+        print("taskToken", event.get("taskToken"))
+        req_info["captionExtractionTaskToken"] = event.get("taskToken")
+        req_info[const.UPDATEDON] = str(datetime.utcnow())
+
+        try:
+            db.update_request_info_caption_extraction_task_token(req_info)
+        except Exception as e:
+            exc_type, exc_obj, exc_tb = sys.exc_info()
+            fname = os.path.split(exc_tb.tb_frame.f_code.co_filename)[1]
+            logger.error(
+                f"DB operation Exception type: {exc_type.__name__}, exception is: {exc_obj}, filename: {fname}, line number: {exc_tb.tb_lineno}"
+            )
+            code = err_config["errors"]["ERROR_IN_DB_UPDATE_OPERATION_FOR_REQUEST"]["code"]
+            msg = err_config["errors"]["ERROR_IN_DB_UPDATE_OPERATION_FOR_REQUEST"]["msg"]
+            raise error.WorkflowExcepion(context.function_name, code, msg, event)
+
+        request_map = dict()
+        file = input.get('file')
+        metadata_file = input.get('metadata_file')
+        fallback_provider_details = input.get('fallbackProviderDetails')
+        s3_bucket = ''
+        prefix_type = ''
+        frame_rate = ''
+
+        if fallback_provider_details:
+            s3_bucket = fallback_provider_details.get('s3Bucket')
+            prefix_type = fallback_provider_details.get('prefixType')
+        else:
+            s3_bucket = input.get('s3Bucket')
+        file_name = const.S_3_S.format(s3_bucket, file)
+        correlation_data = input.get(const.CORRELATION_DATA)
+        request_asset_obj = correlation_data.get('request_asset_obj')
+        if 'metadata' in input:
+            ffprobe_metadata = input.get('metadata')
+            frame_rate = ffprobe_metadata.get(file_name).get('frameRate')
+            if bool(request_asset_obj):
+                request_asset_obj = json.loads(request_asset_obj)
+                request_asset_obj['metadata'] = ffprobe_metadata
+                correlation_data['request_asset_obj'] = json.dumps(request_asset_obj)
+
+        request_map['kind'] = 'timed-text-convert'
+        request_map['profileId'] = 'extract-608-cc1-scc-servicing'
+        request_map['source'] = file_name
+        request_map['target'] = file_name.split(".")[0] + '.scc'
+        request_map['language'] = 'en-US'
+        attributes = dict()
+        attributes['frameRate'] = frame_rate
+        request_map['attributes'] = attributes
+
+        correlation_data[const.REQUEST_ID] = request_id
+        correlation_data['id'] = id
+        correlation_data['assetType'] = input.get('assetType')
+        correlation_data['file_path'] = file_name
+        request_map.update({const.CORRELATION_DATA: correlation_data})
+        request_map.update({const.RESPONSEQUEUE: response_queue})
+        try:
+            response = sqs.send_to_sqs(
+                slingshot_request_queue,
+                json.dumps(request_map)
+            )
+            print("*****queue response*****", response)
+        except Exception as e:
+            print('Exception occurred during invoking metadata extraction: ', e)
+    return event

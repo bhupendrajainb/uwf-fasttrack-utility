@@ -1,0 +1,128 @@
+# uwf-order-translator-service
+service: uwf-fasttrack-utility
+# app and org for use with dashboard.serverless.com
+app: uwf-fasttrack-utility
+
+# You can pin your service to only deploy with a specific Serverless version
+# Check out our docs for more details
+frameworkVersion: '3'
+variableResolutionMode: 20210326
+custom:
+  resources:
+    us-east-1: ${file(./resources/us-east_resources.yml)}
+  viaCBSAccount: 421771595440
+  currentStage: ${opt:stage}
+
+  serverlessIfElse:
+    - If: '"${opt:stage}" == "dev"'
+      Set:
+        provider.deploymentBucket: uwf-dev-serverless-deployment-shared-artifacts-${opt:region}
+        provider.tags.Environment: development
+        custom.viaCBSAccount: 421771595440
+        provider.stackTags.Environment: development
+
+
+    - If: '"${opt:stage}" == "uat"'
+      Set:
+        provider.deploymentBucket: uwf-uat-serverless-deployment-shared-artifacts-${opt:region}
+        provider.tags.Environment: qa
+        provider.stackTags.Environment: qa
+        custom.viaCBSAccount: 302939770172
+
+
+    - If: '"${opt:stage}" == "prod"'
+      Set:
+        provider.deploymentBucket: uwf-prod-serverless-deployment-shared-artifacts-${opt:region}
+        provider.tags.Environment: prod
+        provider.stackTags.Environment: prod
+        custom.viaCBSAccount: 792863290382
+
+
+provider:
+  name: aws
+  versionFunctions: false
+  tags:
+    Environment: dev
+    Stack: uwf-fasttrack-utility-${param:key}
+  runtime: python3.12
+  timeout: 120
+  stage: ${opt:stage, 'dev'}
+  region: ${opt:region, 'us-east-1'}
+  stackName: uwf-fasttrack-utility-${param:key}
+  deploymentBucket: uwf-dev-serverless-deployment-shared-artifacts-${opt:region}
+  stackTags:
+    ${file(./shared/tags/stack_tags.yml)}
+  iam:
+    role:
+      name: uwf-${param:key}-fasttrack-utility-${opt:region}
+  iamRoleStatements:
+    #permission to receive and delete message
+    - Effect: Allow
+      Action:
+        - sqs:ReceiveMessage
+        - sqs:DeleteMessage
+        - sqs:SendMessage
+        - sqs:GetQueueAttributes
+      Resource:
+        - arn:aws:sqs:${self:provider.region}:${aws:accountId}:uwf-*-fasttrack-metadata-extraction*
+        - arn:aws:sqs:${self:provider.region}:${aws:accountId}:uwf-*-fasttrack-caption-extraction*
+        - arn:aws:sqs:${opt:region}:${aws:accountId}:uwf-*-smart-retrieval*
+    #permission to start Step-function
+    - Effect: Allow
+      Action:
+        - states:StartExecution
+      Resource: arn:aws:states:${self:provider.region}:${aws:accountId}:stateMachine:uwf-${param:key}-fasttrack-lookup-s3
+    - Effect: Allow
+      Action:
+        - s3:*
+      Resource: "*"
+    #permission for dynamodb
+    - Effect: Allow
+      Action:
+        - "dynamodb:*"
+      Resource:
+        - arn:aws:dynamodb:*:${aws:accountId}:table/uwf-${self:provider.stage}-uwf-*-smart-retrieval*
+    #permission to call other Lambdas
+    - Effect: Allow
+      Action:
+        - codepipeline:PutJobSuccessResult
+        - codepipeline:PutJobFailureResult
+      Resource: "*"
+  environment:
+    epd_host: ${file(./shared/env/${opt:stage}-${opt:region}-config.json):epd_host}
+    env: ${opt:stage}
+
+plugins:
+  - serverless-plugin-resource-tagging
+  - serverless-plugin-ifelse
+  - serverless-plugin-lambda-insights
+  - serverless-step-functions
+
+package:
+  patterns:
+    - '!jenkins/**'
+    - '!node_modules/**'
+    - '!stepFunctions/**'
+    - '!.venv/**'
+    - '!venv/**'
+    - '!package*.json'
+    - '!test_harness/**'
+    - '!website/**'
+    - '!.serveless/**'
+    -  '!msc_dev/**'
+    - '!.npmignore/**'
+    - '!package-lock.json/**'
+    - '!tests/**'
+
+layers: ${file(layers/layer.yml)}
+
+stepFunctions:
+  stateMachines:
+    ${file(stepFunctions/uwf-fasttrack-lookup-s3-state-machine.yml)}
+
+resources:
+  - ${self:custom.resources.${self:provider.region}, ''}
+
+functions:
+  - ${self:custom.resources.${self:provider.region}, ''}
+
