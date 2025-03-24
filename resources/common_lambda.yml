@@ -6,7 +6,6 @@ checkFileInS3Bucket:
   tags:
     Service: lambda
   environment:
-    stage: ${file(./shared/env/${opt:stage}-${opt:region}-config.json):stage}
     REQUEST_DETAILS_TABLE_NAME: ${file(./shared/env/${opt:stage}-${opt:region}-config.json):REQUEST_DETAILS_TABLE_NAME}
     STATUS_DETAILS_TABLE_NAME: ${file(./shared/env/${opt:stage}-${opt:region}-config.json):STATUS_DETAILS_TABLE_NAME}
   description: Check File in S3 Bucket
@@ -22,7 +21,6 @@ sendRequestToMetadataExtraction:
   tags:
     Service: lambda
   environment:
-    stage: ${file(./shared/env/${opt:stage}-${opt:region}-config.json):stage}
     slingshotRequestQueue: ${file(./shared/env/${opt:stage}-${opt:region}-config.json):slingshotRequestQueue}
     slingshotResponseQueue: ${file(./shared/env/${opt:stage}-${opt:region}-config.json):slingshotResponseQueue}
     REQUEST_DETAILS_TABLE_NAME: ${file(./shared/env/${opt:stage}-${opt:region}-config.json):REQUEST_DETAILS_TABLE_NAME}
@@ -45,7 +43,6 @@ sendFinalResponse:
   tags:
     Service: lambda
   environment:
-    stage: ${file(./shared/env/${opt:stage}-${opt:region}-config.json):stage}
     smartRetrievalParentStepFunctionResponseQueue: uwf-${opt:stage}-smart-retrieval-check-assets-in-s3-response.fifo
   description: Sending Final Response
   memorySize: 128
@@ -60,7 +57,6 @@ errorHandlerCheckFileinS3SF:
   tags:
     Service: lambda
   environment:
-    stage: ${file(./shared/env/${opt:stage}-${opt:region}-config.json):stage}
     smartRetrievalParentStepFunctionResponseQueue: uwf-${opt:stage}-smart-retrieval-check-assets-in-s3-response.fifo
   description: Error Handling for Check File in S3 Step function
   memorySize: 128
@@ -75,7 +71,6 @@ captionExtraction:
   tags:
     Service: lambda
   environment:
-    stage: ${file(./shared/env/${opt:stage}-${opt:region}-config.json):stage}
     slingshotRequestQueue: ${file(./shared/env/${opt:stage}-${opt:region}-config.json):slingshotRequestQueue}
     slingshotResponseQueue: ${file(./shared/env/${opt:stage}-${opt:region}-config.json):slingshotCaptionExtractionResponseQueue}
     REQUEST_DETAILS_TABLE_NAME: ${file(./shared/env/${opt:stage}-${opt:region}-config.json):REQUEST_DETAILS_TABLE_NAME}
@@ -99,7 +94,6 @@ metadataCaptionExtractionTrigger:
   tags:
     Service: lambda
   environment:
-    stage: ${file(./shared/env/${opt:stage}-${opt:region}-config.json):stage}
     slingshotRequestQueue: ${file(./shared/env/${opt:stage}-${opt:region}-config.json):slingshotRequestQueue}
     slingshotResponseQueue: ${file(./shared/env/${opt:stage}-${opt:region}-config.json):slingshotCaptionExtractionResponseQueue}
     REQUEST_DETAILS_TABLE_NAME: ${file(./shared/env/${opt:stage}-${opt:region}-config.json):REQUEST_DETAILS_TABLE_NAME}
