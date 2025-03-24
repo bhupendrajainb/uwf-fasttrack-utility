@@ -48,7 +48,7 @@ provider:
   stage: ${opt:stage, 'dev'}
   region: ${opt:region, 'us-east-1'}
   stackName: uwf-fasttrack-utility-${param:key}
-  deploymentBucket: uwf-dev-serverless-deployment-shared-artifacts-${opt:region}
+  deploymentBucket: uwf-${opt:stage}-serverless-deployment-shared-artifacts-${opt:region}
   stackTags:
     ${file(./shared/tags/stack_tags.yml)}
   iam:
