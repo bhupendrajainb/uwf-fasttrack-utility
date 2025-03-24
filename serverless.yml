@@ -123,5 +123,5 @@ resources:
   - ${self:custom.resources.${self:provider.region}, ''}
 
 functions:
-  - ${self:custom.resources.${self:provider.region}, ''}
+  - ${file(./resources/common_lambda.yml)}
 
