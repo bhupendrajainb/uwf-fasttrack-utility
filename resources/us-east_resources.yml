@@ -2,7 +2,7 @@ Resources:
   uwfFastTrackLookupS3ServiceLG:
     Type: AWS::Logs::LogGroup
     Properties:
-      LogGroupName: /aws/vendedlogs/states/uwf-${opt:stage}-fasttrack-lookup-s3
+      LogGroupName: /aws/vendedlogs/states/uwf-${param:key}-fasttrack-lookup-s3
       Tags:
         - Key: Service
           Value: logs
@@ -10,7 +10,7 @@ Resources:
   fastTrackMetadataExtractionResponseSQS:
     Type: AWS::SQS::Queue
     Properties:
-      QueueName: uwf-${opt:stage}-fasttrack-metadata-extraction-response.fifo
+      QueueName: uwf-${param:key}-fasttrack-metadata-extraction-response.fifo
       FifoQueue: True
       VisibilityTimeout: 180
       ReceiveMessageWaitTimeSeconds: 10
@@ -24,7 +24,7 @@ Resources:
   fastTrackMetadataExtractionResponseSQSDLQ:
     Type: AWS::SQS::Queue
     Properties:
-      QueueName: !Sub uwf-${opt:stage}-fasttrack-metadata-extraction-response-DLQ.fifo
+      QueueName: !Sub uwf-${param:key}-fasttrack-metadata-extraction-response-DLQ.fifo
       FifoQueue: True
       VisibilityTimeout: 180
       ReceiveMessageWaitTimeSeconds: 10
@@ -36,7 +36,7 @@ Resources:
   fastTrackCaptionExtractionResponseSQS:
     Type: AWS::SQS::Queue
     Properties:
-      QueueName: uwf-${opt:stage}-fasttrack-caption-extraction-response.fifo
+      QueueName: uwf-${param:key}-fasttrack-caption-extraction-response.fifo
       FifoQueue: True
       VisibilityTimeout: 180
       ReceiveMessageWaitTimeSeconds: 10
@@ -50,7 +50,7 @@ Resources:
   fastTrackCaptionExtractionResponseSQSDLQ:
     Type: AWS::SQS::Queue
     Properties:
-      QueueName: !Sub uwf-${opt:stage}-fasttrack-caption-extraction-response-DLQ.fifo
+      QueueName: !Sub uwf-${param:key}-fasttrack-caption-extraction-response-DLQ.fifo
       FifoQueue: True
       VisibilityTimeout: 180
       ReceiveMessageWaitTimeSeconds: 10

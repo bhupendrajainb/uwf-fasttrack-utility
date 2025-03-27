@@ -8,7 +8,7 @@ uwfFastTrackUtilityStepFunction:
     enabled: true
   tags:
     Service: step function
-  name: uwf-${opt:stage}-fasttrack-lookup-s3
+  name: uwf-${param:key}-fasttrack-lookup-s3
   definition:
     Comment: "This state machine will check file in s3 and will invoke metadata extraction"
     StartAt: "Error handling"
