@@ -58,3 +58,25 @@ Resources:
       Tags:
         - Key: Service
           Value: sqs
+
+Outputs:
+  UWFFastTrackUtilityLambdaLayerS3Key:
+    Export:
+      Name: sls-uwf-fasttrack-utility-${param:key}-UWFFastTrackUtilityLambdaLayerS3Key
+    Value: !Ref OrderTranslatorLambdaLayer
+  UWFFastTrackUtilityLambdaLayerQualifiedArn:
+    Export:
+      Name: sls-uwf-fasttrack-utility-${param:key}-UWFFastTrackUtilityLambdaLayerQualifiedArn
+    Value: !Ref OrderTranslatorLambdaLayer
+  ServerlessDeploymentBucketName:
+    Export:
+      Name: sls-uwf-fasttrack-utility-${param:key}-ServerlessDeploymentBucketName
+    Value: "uwf-${opt:stage}-serverless-deployment-shared-artifacts-${opt:region}"
+  UWFFastTrackUtilityLambdaLayerHash:
+    Export:
+      Name: sls-uwf-fasttrack-utility-${param:key}-UWFFastTrackUtilityLambdaLayerHash
+    Value: "123"
+  UwfDashdevDashorderDashtranslatorDashserviceArn:
+    Export:
+      Name: sls-uwf-fasttrack-utility-${param:key}-UwfDashdevDashorderDashtranslatorDashserviceArn
+    Value: "dummy"
