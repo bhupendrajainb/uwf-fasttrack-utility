@@ -1,4 +1,5 @@
 checkFileInS3Bucket:
+  name: uwf-fasttrack-utility-${param:key}-checkFileInS3Bucket
   handler: functions/check_file_in_s3/steps/check_file_in_s3_bucket.handler
   lambdaInsights: true
   layers:
@@ -14,6 +15,7 @@ checkFileInS3Bucket:
 
 
 sendRequestToMetadataExtraction:
+  name: uwf-fasttrack-utility-${param:key}-sendRequestToMetadataExtraction
   handler: functions/check_file_in_s3/steps/send_request_to_metadata_extraction.handler
   lambdaInsights: true
   layers:
@@ -36,6 +38,7 @@ sendRequestToMetadataExtraction:
   timeout: 180
 
 sendFinalResponse:
+  name: uwf-fasttrack-utility-${param:key}-sendFinalResponse
   handler: functions/check_file_in_s3/steps/send_final_response.handler
   lambdaInsights: true
   layers:
@@ -50,6 +53,7 @@ sendFinalResponse:
 
 
 errorHandlerCheckFileinS3SF:
+  name: uwf-fasttrack-utility-${param:key}-errorHandlerCheckFileinS3SF
   handler: functions/check_file_in_s3/steps/error_handler.handler
   lambdaInsights: true
   layers:
@@ -64,6 +68,7 @@ errorHandlerCheckFileinS3SF:
 
 
 captionExtraction:
+  name: uwf-fasttrack-utility-${param:key}-captionExtraction
   handler: functions/check_file_in_s3/steps/caption_extraction.handler
   lambdaInsights: true
   layers:
@@ -87,6 +92,7 @@ captionExtraction:
 
 
 metadataCaptionExtractionTrigger:
+  name: uwf-fasttrack-utility-${param:key}-metadataCaptionExtractionTrigger
   handler: functions/check_file_in_s3/steps/metadata_caption_extraction_trigger.handler
   lambdaInsights: true
   layers:
