@@ -105,11 +105,6 @@ metadataCaptionExtractionTrigger:
     REQUEST_DETAILS_TABLE_NAME: ${file(./shared/env/${opt:stage}-${opt:region}-config.json):REQUEST_DETAILS_TABLE_NAME}
     STATUS_DETAILS_TABLE_NAME: ${file(./shared/env/${opt:stage}-${opt:region}-config.json):STATUS_DETAILS_TABLE_NAME}
     sfArn: arn:aws:states:${self:provider.region}:${aws:accountId}:stateMachine:uwf-${self:provider.stage}-smart-retrieval-lookup-s3
-  events:
-    - s3:
-        bucket: fasttrack-submission-master-storage-${self:provider.stage}-${self:provider.region}
-        event: s3:ObjectCreated:*
-        existing: true
   description: Send Request to Slingshot for Metadata Extraction
   memorySize: 1024
   timeout: 180
