@@ -63,11 +63,11 @@ Outputs:
   UWFFastTrackUtilityLambdaLayerS3Key:
     Export:
       Name: sls-uwf-fasttrack-utility-${param:key}-UWFFastTrackUtilityLambdaLayerS3Key
-    Value: !Ref OrderTranslatorLambdaLayer
+    Value: !Ref UWFFastTrackUtilityLambdaLayer
   UWFFastTrackUtilityLambdaLayerQualifiedArn:
     Export:
       Name: sls-uwf-fasttrack-utility-${param:key}-UWFFastTrackUtilityLambdaLayerQualifiedArn
-    Value: !Ref OrderTranslatorLambdaLayer
+    Value: !Ref UWFFastTrackUtilityLambdaLayer
   ServerlessDeploymentBucketName:
     Export:
       Name: sls-uwf-fasttrack-utility-${param:key}-ServerlessDeploymentBucketName
