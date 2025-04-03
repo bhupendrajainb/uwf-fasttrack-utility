@@ -63,6 +63,7 @@ provider:
         - sqs:DeleteMessage
         - sqs:SendMessage
         - sqs:GetQueueAttributes
+        - sqs:GetQueueUrl
       Resource:
         - arn:aws:sqs:${self:provider.region}:${aws:accountId}:uwf-*-fasttrack-metadata-extraction*
         - arn:aws:sqs:${self:provider.region}:${aws:accountId}:uwf-*-fasttrack-caption-extraction*
@@ -92,6 +93,7 @@ provider:
     epd_host: ${file(./shared/env/${opt:stage}-${opt:region}-config.json):epd_host}
     env: ${opt:stage}
     stage: ${opt:stage}
+    region: ${opt:region}
 
 plugins:
   - serverless-plugin-resource-tagging
