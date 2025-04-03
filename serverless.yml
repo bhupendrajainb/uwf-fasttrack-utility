@@ -81,7 +81,7 @@ provider:
       Action:
         - "dynamodb:*"
       Resource:
-        - arn:aws:dynamodb:*:${aws:accountId}:table/uwf-${self:provider.stage}-uwf-*-smart-retrieval*
+        - arn:aws:dynamodb:*:${aws:accountId}:table/uwf-*
     #permission to call other Lambdas
     - Effect: Allow
       Action:
@@ -91,6 +91,7 @@ provider:
   environment:
     epd_host: ${file(./shared/env/${opt:stage}-${opt:region}-config.json):epd_host}
     env: ${opt:stage}
+    stage: ${opt:stage}
 
 plugins:
   - serverless-plugin-resource-tagging

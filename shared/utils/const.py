@@ -12,3 +12,4 @@ PAYLOAD = 'payload'
 SOURCES = 'sources'
 KIND = 'kind'
 METADATA_EXTRACT = 'metadata-extract'
+VIDEO = "video"
