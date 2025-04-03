@@ -68,6 +68,7 @@ provider:
         - arn:aws:sqs:${self:provider.region}:${aws:accountId}:uwf-*-fasttrack-metadata-extraction*
         - arn:aws:sqs:${self:provider.region}:${aws:accountId}:uwf-*-fasttrack-caption-extraction*
         - arn:aws:sqs:${opt:region}:${aws:accountId}:uwf-*-smart-retrieval*
+        - arn:aws:sqs:${opt:region}:${aws:accountId}:uwf*
     #permission to start Step-function
     - Effect: Allow
       Action:
