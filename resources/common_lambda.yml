@@ -4,6 +4,7 @@ checkFileInS3Bucket:
   lambdaInsights: true
   layers:
     - Ref: UWFFastTrackUtilityLambdaLayer
+    - ${cf:uwf-${opt:stage}-${opt:region}-fsp-common-utility-${opt:stage}.UWFFSPCommonUtilityLayerLambdaLayerQualifiedArn}
   tags:
     Service: lambda
   environment:
@@ -20,6 +21,7 @@ sendRequestToMetadataExtraction:
   lambdaInsights: true
   layers:
     - Ref: UWFFastTrackUtilityLambdaLayer
+    - ${cf:uwf-${opt:stage}-${opt:region}-fsp-common-utility-${opt:stage}.UWFFSPCommonUtilityLayerLambdaLayerQualifiedArn}
   tags:
     Service: lambda
   environment:
@@ -43,6 +45,7 @@ sendFinalResponse:
   lambdaInsights: true
   layers:
     - Ref: UWFFastTrackUtilityLambdaLayer
+    - ${cf:uwf-${opt:stage}-${opt:region}-fsp-common-utility-${opt:stage}.UWFFSPCommonUtilityLayerLambdaLayerQualifiedArn}
   tags:
     Service: lambda
   environment:
@@ -58,6 +61,7 @@ errorHandlerCheckFileinS3SF:
   lambdaInsights: true
   layers:
     - Ref: UWFFastTrackUtilityLambdaLayer
+    - ${cf:uwf-${opt:stage}-${opt:region}-fsp-common-utility-${opt:stage}.UWFFSPCommonUtilityLayerLambdaLayerQualifiedArn}
   tags:
     Service: lambda
   environment:
@@ -73,6 +77,7 @@ captionExtraction:
   lambdaInsights: true
   layers:
     - Ref: UWFFastTrackUtilityLambdaLayer
+    - ${cf:uwf-${opt:stage}-${opt:region}-fsp-common-utility-${opt:stage}.UWFFSPCommonUtilityLayerLambdaLayerQualifiedArn}
   tags:
     Service: lambda
   environment:
@@ -97,6 +102,7 @@ metadataCaptionExtractionTrigger:
   lambdaInsights: true
   layers:
     - Ref: UWFFastTrackUtilityLambdaLayer
+    - ${cf:uwf-${opt:stage}-${opt:region}-fsp-common-utility-${opt:stage}.UWFFSPCommonUtilityLayerLambdaLayerQualifiedArn}
   tags:
     Service: lambda
   environment:

@@ -3,8 +3,10 @@ import logging
 import os, boto3
 import hashlib
 import uuid
-import shared.utils.db_utils as db
+from shared.utils import const
 import time
+
+from uwf_fsp_common_utility.aws.dynamodb.dynamodb_utils import store_data_in_table
 
 
 logger = logging.getLogger()
@@ -12,6 +14,7 @@ logger.setLevel(logging.INFO)
 
 sfArn = os.environ['sfArn']
 client = boto3.client('stepfunctions')
+segmentation_details_table = os.getenv(const.SEGMENTATION_DETAILS_TABLE)
 
 def handler(event, context):
     print('Event of triggering metadata and caption extraction: ', event)
@@ -33,7 +36,7 @@ def handler(event, context):
                     extension = key.split(".")[1]
                     if extension in ['mov', 'mxf']:
                         request_map = prepare_request_for_metadata_and_caption_extraction(bucket_name, key, hash_id, dsid)
-                        db.save_request_details({'srId': hash_id, 'dsid': dsid})
+                        store_data_in_table({'srId': hash_id, 'dsid': dsid})
                         invoke_service(request_map, hash_id, dsid)
 
 

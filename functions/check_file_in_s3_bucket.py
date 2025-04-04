@@ -11,10 +11,13 @@ import shared.utils.const as const
 from shared.utils.s3util import read_from_s3
 from dateutil import parser
 import shared.utils.db_utils as db
+from uwf_fsp_common_utility.aws.dynamodb.dynamodb_utils import get_records_by_primary_key
 
 
 logger = logging.getLogger()
 logger.setLevel(logging.DEBUG)
+
+segmentation_details_table = os.getenv('segmentationDetailsTable')
 
 # fallbackProviderDetails : {
 # 	"s3Bucket" =
@@ -74,7 +77,8 @@ def handler(event, context):
                 return event
             s3_file_path = const.S_3_S.format(bucket_name, file)
             hash_id = str(hashlib.md5(s3_file_path.encode()).hexdigest())
-            req_info = db.fetch_request_info_by_id(hash_id, prefix)
+            # req_info = db.fetch_request_info_by_id(hash_id, prefix)
+            req_info = get_records_by_primary_key(segmentation_details_table, {'hashId': hash_id, 'dsid': prefix})
             if bool(req_info):
                 metadata_extraction_status = req_info.get('metadataExtractionStatus')
                 caption_extraction_status = req_info.get('captionExtractionStatus')

@@ -13,3 +13,4 @@ SOURCES = 'sources'
 KIND = 'kind'
 METADATA_EXTRACT = 'metadata-extract'
 VIDEO = "video"
+SEGMENTATION_DETAILS_TABLE = "segmentationDetailsTable"

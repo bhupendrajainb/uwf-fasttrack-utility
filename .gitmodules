@@ -1,0 +1,3 @@
+[submodule "uwf_fsp_common_utility"]
+	path = uwf_fsp_common_utility
+	url = https://github.com/vc-uwf/uwf_fsp_common_utility.git
