@@ -11,7 +11,7 @@ import shared.utils.const as const
 from shared.utils.s3util import read_from_s3
 from dateutil import parser
 import shared.utils.db_utils as db
-from uwf_fsp_common_utility.aws.dynamodb.dynamodb_utils import get_records_by_primary_key
+from uwf_fsp_common_utility.aws.dynamodb.dynamodb_utils import get_records_by_primary_key, store_data_in_table
 
 
 logger = logging.getLogger()
@@ -65,6 +65,11 @@ def handler(event, context):
             event['file'] = file
             s3_file_path = const.S_3_S.format(bucket_name, file)
             hash_id = str(hashlib.md5(s3_file_path.encode()).hexdigest())
+            correlation_data = event.get(const.CORRELATION_DATA)
+            external_reference_id = correlation_data.get('externalReferenceId')
+            work_order_code = correlation_data.get('workorderCode')
+            line_item_id = external_reference_id.split("_")[1]
+            store_data_in_table(segmentation_details_table, {'hashID': hash_id, 'dsid': prefix, 'workOrderCode': work_order_code, 'lineItemId': line_item_id})
             event['hashId'] = hash_id
             # event['metadata_file'] = metadata_file
             if bool(s3_type) and s3_type.lower() == 'caption':
@@ -79,7 +84,7 @@ def handler(event, context):
                 event.update({const.CORRELATION_DATA: correlation_data})
                 return event
             # req_info = db.fetch_request_info_by_id(hash_id, prefix)
-            req_info = get_records_by_primary_key(segmentation_details_table, {'hashID': hash_id, 'dsid': prefix})
+            req_info = get_records_by_primary_key(segmentation_details_table, {'hashID': hash_id, 'dsid': prefix})[0]
             if bool(req_info):
                 metadata_extraction_status = req_info.get('metadataExtractionStatus')
                 caption_extraction_status = req_info.get('captionExtractionStatus')
