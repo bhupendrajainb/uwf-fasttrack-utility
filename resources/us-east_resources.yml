@@ -59,6 +59,22 @@ Resources:
         - Key: Service
           Value: sqs
 
+  segmentationDetailsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: "uwf-${self:provider.stage}-segmentation-details-table"
+      BillingMode: "PAY_PER_REQUEST"
+      AttributeDefinitions:
+        - AttributeName: "hashID"
+          AttributeType: "S"
+        - AttributeName: "dsid"
+          AttributeType: "S"
+      KeySchema:
+        - AttributeName: "hashID"
+          KeyType: "HASH"
+        - AttributeName: "dsid"
+          KeyType: "RANGE"
+
 Outputs:
   UWFFastTrackUtilityLambdaLayerS3Key:
     Export:
