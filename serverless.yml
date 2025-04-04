@@ -95,6 +95,7 @@ provider:
     env: ${opt:stage}
     stage: ${opt:stage}
     region: ${opt:region}
+    segmentationDetailsTable: uwf-${param:key}-segmentation-details-table
 
 plugins:
   - serverless-plugin-resource-tagging
