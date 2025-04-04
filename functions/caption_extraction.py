@@ -37,7 +37,7 @@ def handler(event, context):
             correlation_data = body.get('correlationData')
             # req_info = db.fetch_request_info_by_id(correlation_data.get('request_asset_obj').get('request_id'), correlation_data.get('request_asset_obj').get('crid'))
             # req_info = db.fetch_request_info_by_id(correlation_data.get('request_id'), correlation_data.get('id'))
-            key_dict = {"hashId": correlation_data.get('request_id'), 'dsid': correlation_data.get('id')}
+            key_dict = {"hashID": correlation_data.get('request_id'), 'dsid': correlation_data.get('id')}
             req_info = get_records_by_primary_key(segmentation_details_table, key_dict)
             status = body.get('status')
             if bool(status) and status.lower() in ['succeeded', 'failed']:
@@ -77,7 +77,7 @@ def handler(event, context):
             id = input.get('dsid')
 
         # req_info = db.fetch_request_info_by_id(request_id, id)
-        key_dict = {'hashId': request_id, 'dsid': id}
+        key_dict = {'hashID': request_id, 'dsid': id}
         req_info = get_records_by_primary_key(segmentation_details_table, key_dict)
         print("req_info", req_info)
         print("taskToken", event.get("taskToken"))

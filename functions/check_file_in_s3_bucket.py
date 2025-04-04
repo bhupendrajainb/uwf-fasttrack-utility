@@ -78,7 +78,7 @@ def handler(event, context):
             s3_file_path = const.S_3_S.format(bucket_name, file)
             hash_id = str(hashlib.md5(s3_file_path.encode()).hexdigest())
             # req_info = db.fetch_request_info_by_id(hash_id, prefix)
-            req_info = get_records_by_primary_key(segmentation_details_table, {'hashId': hash_id, 'dsid': prefix})
+            req_info = get_records_by_primary_key(segmentation_details_table, {'hashID': hash_id, 'dsid': prefix})
             if bool(req_info):
                 metadata_extraction_status = req_info.get('metadataExtractionStatus')
                 caption_extraction_status = req_info.get('captionExtractionStatus')
