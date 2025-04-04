@@ -63,6 +63,9 @@ def handler(event, context):
                 raise Exception('No files found in S3 for ' + s3_type + ' with prefix ' + prefix)
         else:
             event['file'] = file
+            s3_file_path = const.S_3_S.format(bucket_name, file)
+            hash_id = str(hashlib.md5(s3_file_path.encode()).hexdigest())
+            event['hashId'] = hash_id
             # event['metadata_file'] = metadata_file
             if bool(s3_type) and s3_type.lower() == 'caption':
                 event['video_file'] = video_file
@@ -75,8 +78,6 @@ def handler(event, context):
                 correlation_data['request_asset_obj'] = json.dumps(event)
                 event.update({const.CORRELATION_DATA: correlation_data})
                 return event
-            s3_file_path = const.S_3_S.format(bucket_name, file)
-            hash_id = str(hashlib.md5(s3_file_path.encode()).hexdigest())
             # req_info = db.fetch_request_info_by_id(hash_id, prefix)
             req_info = get_records_by_primary_key(segmentation_details_table, {'hashID': hash_id, 'dsid': prefix})
             if bool(req_info):
