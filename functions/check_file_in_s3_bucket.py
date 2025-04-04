@@ -60,7 +60,7 @@ def handler(event, context):
                 raise Exception('No files found in S3 for ' + s3_type + ' with prefix ' + prefix)
         else:
             event['file'] = file
-            event['metadata_file'] = metadata_file
+            # event['metadata_file'] = metadata_file
             if bool(s3_type) and s3_type.lower() == 'caption':
                 event['video_file'] = video_file
                 event['status'] = "Succeeded"
@@ -163,12 +163,7 @@ def lookup_file_in_s3_bucket(fallbackProviderDetails):
     allowed_format_for_type = json.loads(fallbackProviderDetails.get('jobType'))
 
     metadata_file_prefix = ''
-    metadata_files = ''
-    if prefix_type is not None and prefix_type == 'dsid':
-        if s3_prefix[-1].isdigit():
-            metadata_file_prefix = s3_prefix[0:-1]
-            metadata_files = get_files(bucket_name, s3_path, metadata_file_prefix, s3_selection)
-            print('Metadata files for dsid: ', metadata_files)
+    metadata_files = []
     files = get_files(bucket_name, s3_path, s3_prefix, s3_selection)
     print('lookup_file_in_s3_bucket-files: ', files)
     media_files = list(filter(lambda x: "json" not in x['Key'] and 'xml' not in x['Key'], files))
@@ -195,10 +190,7 @@ def lookup_file_in_s3_bucket(fallbackProviderDetails):
             for format in formats:
                 if format in file['Key'].lower():
                     if prefix_type == 'dsid':
-                        if bool(metadata_files):
-                            return file_name, metadata_files[0]['Key'], None
-                        else:
-                            return file_name, None, None
+                        return file_name, None, None
                     jsonFile = get_respective_metadata_file(bucket_name, '', file['Key'], metadata_files, s3_type)
                     if jsonFile != '':
                         print('Found file: ', file)
@@ -216,10 +208,7 @@ def lookup_file_in_s3_bucket(fallbackProviderDetails):
             for format in formats:
                 if format in file['Key'].lower():
                     if prefix_type == 'dsid':
-                        if bool(metadata_files):
-                            return file_name, metadata_files[0]['Key'], video_file_name
-                        else:
-                            return file_name, None, video_file_name
+                        return file_name, None, video_file_name
                     jsonFile = get_respective_metadata_file(bucket_name, language, file['Key'], metadata_files, s3_type)
                     if jsonFile != '':
                         print('Found file: ', file, ', required Language', language)
