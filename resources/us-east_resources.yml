@@ -62,7 +62,7 @@ Resources:
   segmentationDetailsTable:
     Type: AWS::DynamoDB::Table
     Properties:
-      TableName: "uwf-${self:provider.stage}-segmentation-details-table"
+      TableName: "uwf-${param:key}-segmentation-details-table"
       BillingMode: "PAY_PER_REQUEST"
       AttributeDefinitions:
         - AttributeName: "hashID"
