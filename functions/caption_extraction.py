@@ -14,7 +14,8 @@ from shared.config.fasttrack import config as err_config
 from shared import error
 from datetime import datetime
 
-from uwf_fsp_common_utility.aws.dynamodb.dynamodb_utils import get_records_by_primary_key, update_data_in_table
+from uwf_fsp_common_utility.aws.dynamodb.dynamodb_utils import get_records_by_primary_key, update_data_in_table, \
+    store_data_in_table
 
 logger = logging.getLogger()
 logger.setLevel(logging.DEBUG)
@@ -51,6 +52,15 @@ def handler(event, context):
                     'status': status
                 }
                 db.updated_caption_extraction_status_in_request_info(data)
+                req_info = \
+                get_records_by_primary_key(segmentation_details_table, {'hashID': hash_id, 'dsid': correlation_data.get('id')})
+                if bool(req_info):
+                    update_data_in_table(segmentation_details_table, {'hashID': hash_id, 'dsid': correlation_data.get('id')},
+                                         {'captionExtractionStatus': status, 'caption-sst-id': body.get('sst_id')})
+                else:
+                    store_data_in_table(segmentation_details_table,
+                                         {'hashID': hash_id, 'dsid': correlation_data.get('id'), 'captionExtractionStatus': status,
+                                          'caption-sst-id': body.get('sst_id')})
                 request_asset_obj = correlation_data.get('request_asset_obj')
                 if bool(request_asset_obj):
                     request_asset_obj = json.loads(request_asset_obj)

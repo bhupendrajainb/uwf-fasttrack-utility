@@ -60,8 +60,13 @@ def handler(event, context):
                         hash_id = str(hashlib.md5(s3_path.encode()).hexdigest())
                         sort_key_id = correlation_data.get('id')
                         if bool(asset_type) and asset_type.lower() not in ['caption']:
-                            store_data_in_table(segmentation_details_table, {'hashID': hash_id, 'dsid': sort_key_id, 'metadataExtractionResponse': json.dumps(ffprobe_metadata),
-                                                     'metadataExtractionStatus': 'Succeeded', 'sst-id': body.get('sst_id')})
+                            req_info = get_records_by_primary_key(segmentation_details_table, {'hashID': hash_id, 'dsid': sort_key_id})
+                            if bool(req_info):
+                                update_data_in_table(segmentation_details_table, {'hashID': hash_id, 'dsid': sort_key_id},
+                                                     {'metadataExtractionStatus': status, 'sst-id': body.get('sst_id')})
+                            else:
+                                store_data_in_table(segmentation_details_table, {'hashID': hash_id, 'dsid': sort_key_id, 'metadataExtractionResponse': json.dumps(ffprobe_metadata),
+                                                         'metadataExtractionStatus': status, 'sst-id': body.get('sst_id')})
                         print(f'Hash Id for file name: {s3_path} is {hash_id}')
                         response.update(request_asset_obj)
                         correlation_data['assetType'] = body.get('assetType')
