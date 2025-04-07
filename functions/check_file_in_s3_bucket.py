@@ -11,8 +11,8 @@ import shared.utils.const as const
 from shared.utils.s3util import read_from_s3
 from dateutil import parser
 import shared.utils.db_utils as db
-from uwf_fsp_common_utility.aws.dynamodb.dynamodb_utils import get_records_by_primary_key, store_data_in_table
-
+from uwf_fsp_common_utility.aws.dynamodb.dynamodb_utils import get_records_by_primary_key, store_data_in_table, \
+    update_data_in_table
 
 logger = logging.getLogger()
 logger.setLevel(logging.DEBUG)
@@ -41,6 +41,9 @@ allowed_format_for_type = {
 def handler(event, context):
     response = {}
     print('Event of S3 Check File: ', event)
+    task_token = event.get('taskToken')
+    event = event.get('input')
+
     validate_request(event)
     fallback_provider_details = event['fallbackProviderDetails']
     s3_type = fallback_provider_details['type']
@@ -57,6 +60,18 @@ def handler(event, context):
             time_zone_info = start_time.tzinfo
             current_date_time = datetime.now(tz=time_zone_info)
             if current_date_time < start_time:
+                s3_file_path = const.S_3_S.format(bucket_name, file)
+                hash_id = str(hashlib.md5(s3_file_path.encode()).hexdigest())
+                correlation_data = event.get(const.CORRELATION_DATA)
+                external_reference_id = correlation_data.get('externalReferenceId')
+                work_order_code = correlation_data.get('workorderCode')
+                line_item_id = external_reference_id.split("_")[1]
+                req_info = get_records_by_primary_key(segmentation_details_table, {'hashID': hash_id, 'dsid': prefix})
+                if bool(req_info):
+                    update_data_in_table(segmentation_details_table, {'hashID': hash_id, 'dsid': prefix}, {'checkAssetsTaskToken': task_token})
+                else:
+                    store_data_in_table(segmentation_details_table,
+                                        {'hashID': hash_id, 'dsid': prefix, 'workOrderCode': work_order_code, 'lineItemId': line_item_id, 'checkAssetsTaskToken': task_token})
                 event['isPollingRequired'] = True
                 event['waitTill'] = int(fallback_provider_details.get('waitTillForFastTrack', 120))
             else:
@@ -87,6 +102,15 @@ def handler(event, context):
                 correlation_data['assetType'] = event.get('assetType')
                 correlation_data['request_asset_obj'] = json.dumps(event)
                 event.update({const.CORRELATION_DATA: correlation_data})
+                try:
+                    sf_client = boto3.client('stepfunctions')
+                    sf_client.send_task_success(
+                        taskToken=task_token,
+                        output=json.dumps(event)
+                    )
+                except Exception as e:
+                    print("Error in send_task_success: ", e)
+                    return False
                 return event
             # req_info = db.fetch_request_info_by_id(hash_id, prefix)
             # req_info = get_records_by_primary_key(segmentation_details_table, {'hashID': hash_id, 'dsid': prefix})[0]
@@ -112,6 +136,16 @@ def handler(event, context):
             else:
                 event['isMetadataExtractionRequired'] = True
                 event['isCaptionExtractionRequired'] = True
+
+            try:
+                sf_client = boto3.client('stepfunctions')
+                sf_client.send_task_success(
+                    taskToken=task_token,
+                    output=json.dumps(event)
+                )
+            except Exception as e:
+                print("Error in send_task_success: ", e)
+                return False
 
         return event
     if file is not None:

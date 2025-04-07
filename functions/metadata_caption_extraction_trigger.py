@@ -6,7 +6,8 @@ import uuid
 from shared.utils import const
 import time
 
-from uwf_fsp_common_utility.aws.dynamodb.dynamodb_utils import store_data_in_table
+from uwf_fsp_common_utility.aws.dynamodb.dynamodb_utils import get_records_by_primary_key, store_data_in_table, \
+    update_data_in_table
 
 
 logger = logging.getLogger()
@@ -34,9 +35,24 @@ def handler(event, context):
                     print("Hash Id of uploaded file: ", hash_id)
                     dsid = key.split('.')[0]
                     extension = key.split(".")[1]
+                    req_info = get_records_by_primary_key(segmentation_details_table,
+                                                          {'hashID': hash_id, 'dsid': dsid})
+                    if bool(req_info):
+                        req_info = req_info[0]
+                        try:
+                            sf_client = boto3.client('stepfunctions')
+                            sf_client.send_task_success(
+                                taskToken=req_info.get("checkAssetsTaskToken"),
+                                output=json.dumps(event)
+                            )
+                        except Exception as e:
+                            print("Error in send_task_success: ", e)
+                            return False
+                    else:
+                        store_data_in_table(segmentation_details_table, {'hashID': hash_id, 'dsid': dsid})
                     if extension in ['mov', 'mxf']:
                         request_map = prepare_request_for_metadata_and_caption_extraction(bucket_name, key, hash_id, dsid)
-                        store_data_in_table(segmentation_details_table, {'hashID': hash_id, 'dsid': dsid})
+                        # store_data_in_table(segmentation_details_table, {'hashID': hash_id, 'dsid': dsid})
                         invoke_service(request_map, hash_id, dsid)
 
 
