@@ -56,6 +56,10 @@ def handler(event, context):
                     request_asset_obj = json.loads(request_asset_obj)
                     ffprobe_metadata = request_asset_obj.get('metadata')
                     response['metadata'] = ffprobe_metadata
+                    response.update(request_asset_obj)
+                    correlation_data['assetType'] = body.get('assetType')
+                    correlation_data['request_asset_obj'] = json.dumps(request_asset_obj)
+                    response.update({const.CORRELATION_DATA: correlation_data})
                 try:
                     STEP_FUNCTIONS_CLIENT.send_task_success(
                         taskToken=req_info.get("captionExtractionTaskToken"),
