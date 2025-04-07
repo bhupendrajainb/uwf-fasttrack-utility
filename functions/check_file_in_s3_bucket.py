@@ -75,6 +75,7 @@ def handler(event, context):
             else:
                 store_data_in_table(segmentation_details_table, {'hashID': hash_id, 'dsid': prefix, 'workOrderCode': work_order_code, 'lineItemId': line_item_id})
             event['hashId'] = hash_id
+            event['kind'] = ''
             # event['metadata_file'] = metadata_file
             if bool(s3_type) and s3_type.lower() == 'caption':
                 event['video_file'] = video_file

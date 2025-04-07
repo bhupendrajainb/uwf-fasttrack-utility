@@ -63,12 +63,13 @@ def handler(event, context):
                             req_info = get_records_by_primary_key(segmentation_details_table, {'hashID': hash_id, 'dsid': sort_key_id})
                             if bool(req_info):
                                 update_data_in_table(segmentation_details_table, {'hashID': hash_id, 'dsid': sort_key_id},
-                                                     {'metadataExtractionStatus': status, 'sst-id': body.get('sst_id')})
+                                                     {'metadataExtractionStatus': status})
                             else:
                                 store_data_in_table(segmentation_details_table, {'hashID': hash_id, 'dsid': sort_key_id, 'metadataExtractionResponse': json.dumps(ffprobe_metadata),
-                                                         'metadataExtractionStatus': status, 'sst-id': body.get('sst_id')})
+                                                         'metadataExtractionStatus': status})
                         print(f'Hash Id for file name: {s3_path} is {hash_id}')
                         response.update(request_asset_obj)
+                        response.update({'sst-id': ''})
                         correlation_data['assetType'] = body.get('assetType')
                         correlation_data['request_asset_obj'] = json.dumps(request_asset_obj)
                         response.update({const.CORRELATION_DATA: correlation_data})
