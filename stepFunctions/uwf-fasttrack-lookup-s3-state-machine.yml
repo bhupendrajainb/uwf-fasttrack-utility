@@ -29,8 +29,14 @@ uwfFastTrackUtilityStepFunction:
 
               File Lookup in S3:
                 Type: Task
-                Resource:
-                  Fn::GetAtt: [ checkFileInS3Bucket, Arn ]
+                Resource: arn:aws:states:::lambda:invoke.waitForTaskToken
+                Parameters:
+                  FunctionName:
+                    Fn::GetAtt: [ checkFileInS3Bucket, Arn ]
+                  Payload:
+                    executionId.$: $$.Execution.Name
+                    input.$: $
+                    taskToken.$: $$.Task.Token
                 Next: Is Polling Required?
                 Retry:
                   [
