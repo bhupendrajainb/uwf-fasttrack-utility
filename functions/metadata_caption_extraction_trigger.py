@@ -36,7 +36,7 @@ def handler(event, context):
                     extension = key.split(".")[1]
                     if extension in ['mov', 'mxf']:
                         request_map = prepare_request_for_metadata_and_caption_extraction(bucket_name, key, hash_id, dsid)
-                        store_data_in_table({'srId': hash_id, 'dsid': dsid})
+                        store_data_in_table(segmentation_details_table, {'hashID': hash_id, 'dsid': dsid})
                         invoke_service(request_map, hash_id, dsid)
 
 

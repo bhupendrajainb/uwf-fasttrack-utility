@@ -37,8 +37,8 @@ def handler(event, context):
             correlation_data = body.get('correlationData')
             # req_info = db.fetch_request_info_by_id(correlation_data.get('request_asset_obj').get('request_id'), correlation_data.get('request_asset_obj').get('crid'))
             # req_info = db.fetch_request_info_by_id(correlation_data.get('request_id'), correlation_data.get('id'))
-            key_dict = {"hashId": correlation_data.get('request_id'), 'dsid': correlation_data.get('id')}
-            req_info = get_records_by_primary_key(segmentation_details_table, key_dict)
+            key_dict = {"hashID": correlation_data.get('hashId'), 'dsid': correlation_data.get('id')}
+            req_info = get_records_by_primary_key(segmentation_details_table, key_dict)[0]
             status = body.get('status')
             if bool(status) and status.lower() in ['succeeded', 'failed']:
                 response = body
@@ -75,14 +75,18 @@ def handler(event, context):
         else:
             request_id = input.get('request_id')
 
+        hash_id = ''
+        if 'hashId' in input:
+            hash_id = input.get('hashId')
+
         if 'crid' in input:
             id = input.get('crid')
         else:
             id = input.get('dsid')
 
         # req_info = db.fetch_request_info_by_id(request_id, id)
-        key_dict = {'hashId': request_id, 'dsid': id}
-        req_info = get_records_by_primary_key(segmentation_details_table, key_dict)
+        key_dict = {'hashID': hash_id, 'dsid': id}
+        req_info = get_records_by_primary_key(segmentation_details_table, key_dict)[0]
         print("req_info", req_info)
         print("taskToken", event.get("taskToken"))
         req_info["captionExtractionTaskToken"] = event.get("taskToken")
@@ -135,6 +139,7 @@ def handler(event, context):
         request_map['attributes'] = attributes
 
         correlation_data[const.REQUEST_ID] = request_id
+        correlation_data['hashId'] = hash_id
         correlation_data['id'] = id
         correlation_data['assetType'] = input.get('assetType')
         correlation_data['file_path'] = file_name
