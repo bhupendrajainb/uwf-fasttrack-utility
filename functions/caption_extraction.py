@@ -56,11 +56,10 @@ def handler(event, context):
                 get_records_by_primary_key(segmentation_details_table, {'hashID': hash_id, 'dsid': correlation_data.get('id')})
                 if bool(req_info):
                     update_data_in_table(segmentation_details_table, {'hashID': hash_id, 'dsid': correlation_data.get('id')},
-                                         {'captionExtractionStatus': status, 'caption-sst-id': body.get('sst_id')})
+                                         {'captionExtractionStatus': status})
                 else:
                     store_data_in_table(segmentation_details_table,
-                                         {'hashID': hash_id, 'dsid': correlation_data.get('id'), 'captionExtractionStatus': status,
-                                          'caption-sst-id': body.get('sst_id')})
+                                         {'hashID': hash_id, 'dsid': correlation_data.get('id'), 'captionExtractionStatus': status})
                 request_asset_obj = correlation_data.get('request_asset_obj')
                 if bool(request_asset_obj):
                     request_asset_obj = json.loads(request_asset_obj)
