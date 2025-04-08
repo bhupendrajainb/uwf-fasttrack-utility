@@ -60,6 +60,12 @@ def handler(event, context):
             time_zone_info = start_time.tzinfo
             current_date_time = datetime.now(tz=time_zone_info)
             if current_date_time < start_time:
+                extension = ''
+                if s3_type.lower() == 'video':
+                    extension = 'mxf'
+                elif s3_type.lower() == 'caption':
+                    extension = 'scc'
+                file = prefix + "." + extension
                 s3_file_path = const.S_3_S.format(bucket_name, file)
                 hash_id = str(hashlib.md5(s3_file_path.encode()).hexdigest())
                 correlation_data = event.get(const.CORRELATION_DATA)
@@ -67,11 +73,9 @@ def handler(event, context):
                 work_order_code = correlation_data.get('workorderCode')
                 line_item_id = external_reference_id.split("_")[1]
                 req_info = get_records_by_primary_key(segmentation_details_table, {'hashID': hash_id, 'dsid': prefix})
-                if bool(req_info):
-                    update_data_in_table(segmentation_details_table, {'hashID': hash_id, 'dsid': prefix}, {'checkAssetsTaskToken': task_token})
-                else:
-                    store_data_in_table(segmentation_details_table,
-                                        {'hashID': hash_id, 'dsid': prefix, 'workOrderCode': work_order_code, 'lineItemId': line_item_id, 'checkAssetsTaskToken': task_token})
+
+                store_data_in_table(segmentation_details_table,
+                                    {'hashID': hash_id, 'dsid': prefix, 'workOrderCode': work_order_code, 'lineItemId': line_item_id, 'checkAssetsTaskToken': task_token, 'checkAssetsData': json.dumps(event)})
                 event['isPollingRequired'] = True
                 event['waitTill'] = int(fallback_provider_details.get('waitTillForFastTrack', 120))
             else:

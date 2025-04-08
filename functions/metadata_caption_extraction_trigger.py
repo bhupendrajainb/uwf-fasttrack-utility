@@ -39,11 +39,26 @@ def handler(event, context):
                                                           {'hashID': hash_id, 'dsid': dsid})
                     if bool(req_info):
                         req_info = req_info[0]
+                        response = json.loads(req_info.get("checkAssetsData"))
+                        response.update({'file': key})
+                        response.update({'status': 'Succeeded'})
+                        response.update({'sst_id': ''})
+                        response.update({'isMetadataExtractionRequired': True})
+                        response.update({'hashId': hash_id})
+                        material_type = response.get('assetType')
+                        correlation_data = response.get(const.CORRELATION_DATA)
+                        correlation_data['assetType'] = response.get('assetType')
+                        correlation_data['hashId'] = hash_id
+                        correlation_data['request_asset_obj'] = json.dumps(response)
+                        response.update({const.CORRELATION_DATA: correlation_data})
+                        if bool(material_type) and material_type.lower() == const.VIDEO:
+                            event['isCaptionExtractionRequired'] = True
+
                         try:
                             sf_client = boto3.client('stepfunctions')
                             sf_client.send_task_success(
                                 taskToken=req_info.get("checkAssetsTaskToken"),
-                                output=json.dumps(event)
+                                output=json.dumps(response)
                             )
                         except Exception as e:
                             print("Error in send_task_success: ", e)
