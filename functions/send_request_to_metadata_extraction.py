@@ -13,6 +13,7 @@ import shared.utils.db_utils as db
 from shared.config.fasttrack import config as err_config
 from shared import error
 from datetime import datetime
+from uwf_fsp_common_utility.aws.dynamodb.dynamodb_utils import get_records_by_primary_key, store_data_in_table, update_data_in_table
 
 logger = logging.getLogger()
 logger.setLevel(logging.DEBUG)
@@ -23,6 +24,7 @@ STEP_FUNCTIONS_CLIENT = boto3.client("stepfunctions", config=config)
 
 response_queue = os.getenv('slingshotResponseQueue')
 slingshot_request_queue = os.getenv('slingshotRequestQueue')
+segmentation_details_table = os.getenv(const.SEGMENTATION_DETAILS_TABLE)
 
 
 def handler(event, context):
@@ -36,8 +38,9 @@ def handler(event, context):
             correlation_data = body.get('correlationData')
             request_asset_obj = correlation_data.get('request_asset_obj')
             # req_info = db.fetch_request_info_by_id(correlation_data.get('request_asset_obj').get('request_id'), correlation_data.get('request_asset_obj').get('crid'))
-            req_info = db.fetch_request_info_by_id(correlation_data.get('request_id'), correlation_data.get('id'))
-
+            # req_info = db.fetch_request_info_by_id(correlation_data.get('request_id'), correlation_data.get('id'))
+            key_dict = {'hashID': correlation_data.get('hashId'), 'dsid': correlation_data.get('id')}
+            req_info = get_records_by_primary_key(segmentation_details_table, key_dict)[0]
             status = body.get('status')
             if bool(status) and status.lower() in ['succeeded', 'failed']:
                 if 'metadata' in body:
@@ -57,10 +60,17 @@ def handler(event, context):
                         hash_id = str(hashlib.md5(s3_path.encode()).hexdigest())
                         sort_key_id = correlation_data.get('id')
                         if bool(asset_type) and asset_type.lower() not in ['caption']:
-                            db.save_request_details({'srId': hash_id, 'dsid': sort_key_id, 'metadataExtractionResponse': json.dumps(ffprobe_metadata),
-                                                     'metadataExtractionStatus': 'Succeeded', 'sst-id': body.get('sst_id')})
+                            req_info = get_records_by_primary_key(segmentation_details_table, {'hashID': hash_id, 'dsid': sort_key_id})
+                            if bool(req_info):
+                                req_info = req_info[0]
+                                update_data_in_table(segmentation_details_table, {'hashID': hash_id, 'dsid': sort_key_id},
+                                                     {'metadataExtractionStatus': status})
+                            else:
+                                store_data_in_table(segmentation_details_table, {'hashID': hash_id, 'dsid': sort_key_id, 'metadataExtractionResponse': json.dumps(ffprobe_metadata),
+                                                         'metadataExtractionStatus': status})
                         print(f'Hash Id for file name: {s3_path} is {hash_id}')
                         response.update(request_asset_obj)
+                        response.update({'sst-id': ''})
                         correlation_data['assetType'] = body.get('assetType')
                         correlation_data['request_asset_obj'] = json.dumps(request_asset_obj)
                         response.update({const.CORRELATION_DATA: correlation_data})
@@ -80,19 +90,25 @@ def handler(event, context):
             request_id = input.get('parent_request_id')
         else:
             request_id = input.get('request_id')
+        hash_id = ''
+        if 'hashId' in input:
+            hash_id = input.get('hashId')
 
         if 'crid' in input:
             id = input.get('crid')
         else:
             id = input.get('dsid')
 
-        req_info = db.fetch_request_info_by_id(request_id, id)
+        # req_info = db.fetch_request_info_by_id(request_id, id)
+        key_dict = {'hashID': hash_id, 'dsid': id}
+        req_info = get_records_by_primary_key(segmentation_details_table, key_dict)[0]
         print("req_info", req_info)
         print("taskToken", event.get("taskToken"))
         req_info["metadataExtractionTaskToken"] = event.get("taskToken")
         req_info[const.UPDATEDON] = str(datetime.utcnow())
         try:
-            db.update_request_info_metadata_extraction_task_token(req_info)
+            # db.update_request_info_metadata_extraction_task_token(req_info)
+            update_data_in_table(segmentation_details_table, key_dict, {"metadataExtractionTaskToken": event.get("taskToken")})
         except Exception as e:
             exc_type, exc_obj, exc_tb = sys.exc_info()
             fname = os.path.split(exc_tb.tb_frame.f_code.co_filename)[1]
@@ -121,6 +137,7 @@ def handler(event, context):
         sources.append(file_name)
         correlation_data = input.get(const.CORRELATION_DATA, {})
         correlation_data[const.REQUEST_ID] = request_id
+        correlation_data['hashId'] = hash_id
         correlation_data['id'] = id
         correlation_data['assetType'] = input.get('assetType')
         correlation_data['request_asset_obj'] = json.dumps(input)

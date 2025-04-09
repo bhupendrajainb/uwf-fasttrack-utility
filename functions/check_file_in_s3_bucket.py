@@ -11,10 +11,13 @@ import shared.utils.const as const
 from shared.utils.s3util import read_from_s3
 from dateutil import parser
 import shared.utils.db_utils as db
-
+from uwf_fsp_common_utility.aws.dynamodb.dynamodb_utils import get_records_by_primary_key, store_data_in_table, \
+    update_data_in_table
 
 logger = logging.getLogger()
 logger.setLevel(logging.DEBUG)
+
+segmentation_details_table = os.getenv('segmentationDetailsTable')
 
 # fallbackProviderDetails : {
 # 	"s3Bucket" =
@@ -38,6 +41,9 @@ allowed_format_for_type = {
 def handler(event, context):
     response = {}
     print('Event of S3 Check File: ', event)
+    task_token = event.get('taskToken')
+    event = event.get('input')
+
     validate_request(event)
     fallback_provider_details = event['fallbackProviderDetails']
     s3_type = fallback_provider_details['type']
@@ -54,13 +60,42 @@ def handler(event, context):
             time_zone_info = start_time.tzinfo
             current_date_time = datetime.now(tz=time_zone_info)
             if current_date_time < start_time:
+                extension = ''
+                if s3_type.lower() == 'video':
+                    extension = 'mxf'
+                elif s3_type.lower() == 'caption':
+                    extension = 'scc'
+                file = prefix + "." + extension
+                s3_file_path = const.S_3_S.format(bucket_name, file)
+                hash_id = str(hashlib.md5(s3_file_path.encode()).hexdigest())
+                correlation_data = event.get(const.CORRELATION_DATA)
+                external_reference_id = correlation_data.get('externalReferenceId')
+                work_order_code = correlation_data.get('workorderCode')
+                line_item_id = external_reference_id.split("_")[1]
+                req_info = get_records_by_primary_key(segmentation_details_table, {'hashID': hash_id, 'dsid': prefix})
+
+                store_data_in_table(segmentation_details_table,
+                                    {'hashID': hash_id, 'dsid': prefix, 'workOrderCode': work_order_code, 'lineItemId': line_item_id, 'checkAssetsTaskToken': task_token, 'checkAssetsData': json.dumps(event)})
                 event['isPollingRequired'] = True
                 event['waitTill'] = int(fallback_provider_details.get('waitTillForFastTrack', 120))
             else:
                 raise Exception('No files found in S3 for ' + s3_type + ' with prefix ' + prefix)
         else:
             event['file'] = file
-            event['metadata_file'] = metadata_file
+            s3_file_path = const.S_3_S.format(bucket_name, file)
+            hash_id = str(hashlib.md5(s3_file_path.encode()).hexdigest())
+            correlation_data = event.get(const.CORRELATION_DATA)
+            external_reference_id = correlation_data.get('externalReferenceId')
+            work_order_code = correlation_data.get('workorderCode')
+            line_item_id = external_reference_id.split("_")[1]
+            req_info = get_records_by_primary_key(segmentation_details_table, {'hashID': hash_id, 'dsid': prefix})
+            if bool(req_info):
+                req_info = req_info[0]
+            else:
+                store_data_in_table(segmentation_details_table, {'hashID': hash_id, 'dsid': prefix, 'workOrderCode': work_order_code, 'lineItemId': line_item_id})
+            event['hashId'] = hash_id
+            event['kind'] = ''
+            # event['metadata_file'] = metadata_file
             if bool(s3_type) and s3_type.lower() == 'caption':
                 event['video_file'] = video_file
                 event['status'] = "Succeeded"
@@ -71,10 +106,18 @@ def handler(event, context):
                 correlation_data['assetType'] = event.get('assetType')
                 correlation_data['request_asset_obj'] = json.dumps(event)
                 event.update({const.CORRELATION_DATA: correlation_data})
+                try:
+                    sf_client = boto3.client('stepfunctions')
+                    sf_client.send_task_success(
+                        taskToken=task_token,
+                        output=json.dumps(event)
+                    )
+                except Exception as e:
+                    print("Error in send_task_success: ", e)
+                    return False
                 return event
-            s3_file_path = const.S_3_S.format(bucket_name, file)
-            hash_id = str(hashlib.md5(s3_file_path.encode()).hexdigest())
-            req_info = db.fetch_request_info_by_id(hash_id, prefix)
+            # req_info = db.fetch_request_info_by_id(hash_id, prefix)
+            # req_info = get_records_by_primary_key(segmentation_details_table, {'hashID': hash_id, 'dsid': prefix})[0]
             if bool(req_info):
                 metadata_extraction_status = req_info.get('metadataExtractionStatus')
                 caption_extraction_status = req_info.get('captionExtractionStatus')
@@ -97,6 +140,16 @@ def handler(event, context):
             else:
                 event['isMetadataExtractionRequired'] = True
                 event['isCaptionExtractionRequired'] = True
+
+            try:
+                sf_client = boto3.client('stepfunctions')
+                sf_client.send_task_success(
+                    taskToken=task_token,
+                    output=json.dumps(event)
+                )
+            except Exception as e:
+                print("Error in send_task_success: ", e)
+                return False
 
         return event
     if file is not None:
@@ -163,12 +216,7 @@ def lookup_file_in_s3_bucket(fallbackProviderDetails):
     allowed_format_for_type = json.loads(fallbackProviderDetails.get('jobType'))
 
     metadata_file_prefix = ''
-    metadata_files = ''
-    if prefix_type is not None and prefix_type == 'dsid':
-        if s3_prefix[-1].isdigit():
-            metadata_file_prefix = s3_prefix[0:-1]
-            metadata_files = get_files(bucket_name, s3_path, metadata_file_prefix, s3_selection)
-            print('Metadata files for dsid: ', metadata_files)
+    metadata_files = []
     files = get_files(bucket_name, s3_path, s3_prefix, s3_selection)
     print('lookup_file_in_s3_bucket-files: ', files)
     media_files = list(filter(lambda x: "json" not in x['Key'] and 'xml' not in x['Key'], files))
@@ -195,10 +243,7 @@ def lookup_file_in_s3_bucket(fallbackProviderDetails):
             for format in formats:
                 if format in file['Key'].lower():
                     if prefix_type == 'dsid':
-                        if bool(metadata_files):
-                            return file_name, metadata_files[0]['Key'], None
-                        else:
-                            return file_name, None, None
+                        return file_name, None, None
                     jsonFile = get_respective_metadata_file(bucket_name, '', file['Key'], metadata_files, s3_type)
                     if jsonFile != '':
                         print('Found file: ', file)
@@ -216,10 +261,7 @@ def lookup_file_in_s3_bucket(fallbackProviderDetails):
             for format in formats:
                 if format in file['Key'].lower():
                     if prefix_type == 'dsid':
-                        if bool(metadata_files):
-                            return file_name, metadata_files[0]['Key'], video_file_name
-                        else:
-                            return file_name, None, video_file_name
+                        return file_name, None, video_file_name
                     jsonFile = get_respective_metadata_file(bucket_name, language, file['Key'], metadata_files, s3_type)
                     if jsonFile != '':
                         print('Found file: ', file, ', required Language', language)

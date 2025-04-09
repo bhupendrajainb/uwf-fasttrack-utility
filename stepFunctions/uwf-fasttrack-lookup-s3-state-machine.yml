@@ -8,7 +8,7 @@ uwfFastTrackUtilityStepFunction:
     enabled: true
   tags:
     Service: step function
-  name: uwf-${opt:stage}-fasttrack-lookup-s3
+  name: uwf-${param:key}-fasttrack-lookup-s3
   definition:
     Comment: "This state machine will check file in s3 and will invoke metadata extraction"
     StartAt: "Error handling"
@@ -29,8 +29,14 @@ uwfFastTrackUtilityStepFunction:
 
               File Lookup in S3:
                 Type: Task
-                Resource:
-                  Fn::GetAtt: [ checkFileInS3Bucket, Arn ]
+                Resource: arn:aws:states:::lambda:invoke.waitForTaskToken
+                Parameters:
+                  FunctionName:
+                    Fn::GetAtt: [ checkFileInS3Bucket, Arn ]
+                  Payload:
+                    executionId.$: $$.Execution.Name
+                    input.$: $
+                    taskToken.$: $$.Task.Token
                 Next: Is Polling Required?
                 Retry:
                   [

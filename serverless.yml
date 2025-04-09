@@ -6,6 +6,7 @@ app: uwf-fasttrack-utility
 # You can pin your service to only deploy with a specific Serverless version
 # Check out our docs for more details
 frameworkVersion: '3'
+variableResolutionMode: 20210326
 custom:
   resources:
     us-east-1: ${file(./resources/us-east_resources.yml)}
@@ -48,7 +49,7 @@ provider:
   stage: ${opt:stage, 'dev'}
   region: ${opt:region, 'us-east-1'}
   stackName: uwf-fasttrack-utility-${param:key}
-  deploymentBucket: uwf-${opt:stage}-serverless-deployment-shared-artifacts-${opt:region}
+  deploymentBucket: uwf-dev-serverless-deployment-shared-artifacts-${opt:region}
   stackTags:
     ${file(./shared/tags/stack_tags.yml)}
   iam:
@@ -62,10 +63,12 @@ provider:
         - sqs:DeleteMessage
         - sqs:SendMessage
         - sqs:GetQueueAttributes
+        - sqs:GetQueueUrl
       Resource:
         - arn:aws:sqs:${self:provider.region}:${aws:accountId}:uwf-*-fasttrack-metadata-extraction*
         - arn:aws:sqs:${self:provider.region}:${aws:accountId}:uwf-*-fasttrack-caption-extraction*
         - arn:aws:sqs:${opt:region}:${aws:accountId}:uwf-*-smart-retrieval*
+        - arn:aws:sqs:${opt:region}:${aws:accountId}:uwf*
     #permission to start Step-function
     - Effect: Allow
       Action:
@@ -80,7 +83,7 @@ provider:
       Action:
         - "dynamodb:*"
       Resource:
-        - arn:aws:dynamodb:*:${aws:accountId}:table/uwf-${self:provider.stage}-uwf-*-smart-retrieval*
+        - arn:aws:dynamodb:*:${aws:accountId}:table/uwf-*
     #permission to call other Lambdas
     - Effect: Allow
       Action:
@@ -90,6 +93,9 @@ provider:
   environment:
     epd_host: ${file(./shared/env/${opt:stage}-${opt:region}-config.json):epd_host}
     env: ${opt:stage}
+    stage: ${opt:stage}
+    region: ${opt:region}
+    segmentationDetailsTable: uwf-${param:key}-segmentation-details-table
 
 plugins:
   - serverless-plugin-resource-tagging

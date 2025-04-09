@@ -1,6 +1,6 @@
-UWFFastTrack:
+UWFFastTrackUtility:
   path: layers/packages # required, path to layer contents on disk
-  name: ${opt:stage}-fasttrack-layer # optional, Deployed Lambda layer name
+  name: ${param:key}-fasttrack-utility-layer # optional, Deployed Lambda layer name
   description: Dependency related to FastTrack # optional, Description to publish to AWS
   compatibleRuntimes: # optional, a list of runtimes this layer is compatible with
     - python3.12

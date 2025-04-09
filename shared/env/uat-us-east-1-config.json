@@ -7,7 +7,7 @@
 	"REQUEST_DETAILS_TABLE_NAME" : "uwf-uat-smart-retrieval-request-details",
 	"STATUS_DETAILS_TABLE_NAME" : "uwf-uat-smart-retrieval-status-details",
 	"slingshotRequestQueue": "https://sqs.us-east-1.amazonaws.com/625692169445/uwf-uat-slingshot-service-request",
-	"slingshotResponseQueue": "https://sqs.us-east-1.amazonaws.com/625692169445/uwf-uat-smart-retrieval-metadata-extraction-response.fifo",
-	"slingshotCaptionExtractionResponseQueue": "https://sqs.us-east-1.amazonaws.com/625692169445/uwf-uat-smart-retrieval-caption-extraction-response.fifo",
+	"slingshotResponseQueue": "https://sqs.us-east-1.amazonaws.com/625692169445/uwf-uat-fasttrack-metadata-extraction-response.fifo",
+	"slingshotCaptionExtractionResponseQueue": "https://sqs.us-east-1.amazonaws.com/625692169445/uwf-uat-fasttrack-caption-extraction-response.fifo",
 	"epd_host": "http://endpoint-service.use1.stage.aws.viacbs.tech"
 }
