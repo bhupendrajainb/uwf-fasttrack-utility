@@ -55,6 +55,7 @@ def handler(event, context):
                 req_info = \
                 get_records_by_primary_key(segmentation_details_table, {'hashID': hash_id, 'dsid': correlation_data.get('id')})
                 if bool(req_info):
+                    req_info = req_info[0]
                     update_data_in_table(segmentation_details_table, {'hashID': hash_id, 'dsid': correlation_data.get('id')},
                                          {'captionExtractionStatus': status})
                 else:

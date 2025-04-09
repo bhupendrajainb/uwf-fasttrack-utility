@@ -62,6 +62,7 @@ def handler(event, context):
                         if bool(asset_type) and asset_type.lower() not in ['caption']:
                             req_info = get_records_by_primary_key(segmentation_details_table, {'hashID': hash_id, 'dsid': sort_key_id})
                             if bool(req_info):
+                                req_info = req_info[0]
                                 update_data_in_table(segmentation_details_table, {'hashID': hash_id, 'dsid': sort_key_id},
                                                      {'metadataExtractionStatus': status})
                             else:
