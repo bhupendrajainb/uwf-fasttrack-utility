@@ -92,6 +92,11 @@ provider:
         - codepipeline:PutJobSuccessResult
         - codepipeline:PutJobFailureResult
       Resource: "*"
+    - Effect: Allow
+      Action:
+        - sns:publish
+      Resource:
+          - arn:aws:sns:${self:provider.region}:${aws:accountId}:uwf-${opt:stage}-dashboard-operations
   environment:
     epd_host: ${file(./shared/env/${opt:stage}-${opt:region}-config.json):epd_host}
     env: ${opt:stage}

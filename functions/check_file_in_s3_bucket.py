@@ -83,6 +83,7 @@ def handler(event, context):
             else:
                 raise Exception('No files found in S3 for ' + s3_type + ' with prefix ' + prefix)
         else:
+            resume_node = True
             event['file'] = file
             step_info = event.get('stepInfo')
             step_info = []
@@ -135,6 +136,10 @@ def handler(event, context):
             if bool(req_info):
                 metadata_extraction_status = req_info.get('metadataExtractionStatus')
                 caption_extraction_status = req_info.get('captionExtractionStatus')
+                if bool(metadata_extraction_status) and metadata_extraction_status.lower() not in ['succeeded', 'failed']:
+                    resume_node = False
+                if bool(caption_extraction_status) and caption_extraction_status.lower() not in ['succeeded', 'failed']:
+                    resume_node = False
                 if not bool(metadata_extraction_status) or metadata_extraction_status.lower() == 'failed':
                     event['isMetadataExtractionRequired'] = True
                 else:
@@ -159,15 +164,16 @@ def handler(event, context):
                 update_data_in_table(segmentation_details_table,
                                      {'fileName': file, 'dsid': prefix},{'fasttrackStatus': 'succeeded'})
 
-            try:
-                sf_client = boto3.client('stepfunctions')
-                sf_client.send_task_success(
-                    taskToken=task_token,
-                    output=json.dumps(event)
-                )
-            except Exception as e:
-                print("Error in send_task_success: ", e)
-                return False
+            if resume_node:
+                try:
+                    sf_client = boto3.client('stepfunctions')
+                    sf_client.send_task_success(
+                        taskToken=task_token,
+                        output=json.dumps(event)
+                    )
+                except Exception as e:
+                    print("Error in send_task_success: ", e)
+                    return False
 
         return event
     if file is not None:

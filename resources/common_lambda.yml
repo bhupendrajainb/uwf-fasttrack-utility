@@ -110,7 +110,7 @@ metadataCaptionExtractionTrigger:
     slingshotResponseQueue: ${file(./shared/env/${opt:stage}-${opt:region}-config.json):slingshotCaptionExtractionResponseQueue}
     REQUEST_DETAILS_TABLE_NAME: ${file(./shared/env/${opt:stage}-${opt:region}-config.json):REQUEST_DETAILS_TABLE_NAME}
     STATUS_DETAILS_TABLE_NAME: ${file(./shared/env/${opt:stage}-${opt:region}-config.json):STATUS_DETAILS_TABLE_NAME}
-    sfArn: arn:aws:states:${self:provider.region}:${aws:accountId}:stateMachine:uwf-${self:provider.stage}-smart-retrieval-lookup-s3
+    sfArn: arn:aws:states:${self:provider.region}:${aws:accountId}:stateMachine:uwf-${self:provider.stage}-fasttrack-lookup-s3
     dashboardOperationSNS: arn:aws:sns:${self:provider.region}:${aws:accountId}:uwf-${self:provider.stage}-dashboard-operations
     fasttrackMetadataCaptionExtractionResponseQueue: ${file(./shared/env/${opt:stage}-${opt:region}-config.json):fasttrackMetadataCaptionExtractionResponseQueue}
   events:
