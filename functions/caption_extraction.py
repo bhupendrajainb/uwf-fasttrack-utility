@@ -1,6 +1,6 @@
 import logging
 import os
-
+import time
 import boto3
 import json
 import sys
@@ -38,32 +38,30 @@ def handler(event, context):
             correlation_data = body.get('correlationData')
             # req_info = db.fetch_request_info_by_id(correlation_data.get('request_asset_obj').get('request_id'), correlation_data.get('request_asset_obj').get('crid'))
             # req_info = db.fetch_request_info_by_id(correlation_data.get('request_id'), correlation_data.get('id'))
-            key_dict = {"hashID": correlation_data.get('hashId'), 'dsid': correlation_data.get('id')}
+            s3_file_path = correlation_data.get('file_path')
+            file_name = s3_file_path.split("/")[-1]
+            key_dict = {"fileName": file_name, 'dsid': correlation_data.get('id')}
             req_info = get_records_by_primary_key(segmentation_details_table, key_dict)[0]
             status = body.get('status')
             if bool(status) and status.lower() in ['succeeded', 'failed']:
                 response = body
                 s3_file_path = correlation_data.get('file_path')
+                file_name = s3_file_path.split("/")[-1]
                 req_info['status'] = status
-                hash_id = str(hashlib.md5(s3_file_path.encode()).hexdigest())
-                data = {
-                    'srId': hash_id,
-                    'dsid': correlation_data.get('id'),
-                    'status': status
-                }
-                db.updated_caption_extraction_status_in_request_info(data)
+                # hash_id = str(hashlib.md5(s3_file_path.encode()).hexdigest())
                 req_info = \
-                get_records_by_primary_key(segmentation_details_table, {'hashID': hash_id, 'dsid': correlation_data.get('id')})
+                get_records_by_primary_key(segmentation_details_table, {'fileName': file_name, 'dsid': correlation_data.get('id')})
                 if bool(req_info):
                     req_info = req_info[0]
-                    update_data_in_table(segmentation_details_table, {'hashID': hash_id, 'dsid': correlation_data.get('id')},
-                                         {'captionExtractionStatus': status})
+                    update_data_in_table(segmentation_details_table, {'fileName': file_name, 'dsid': correlation_data.get('id')},
+                                         {'captionExtractionStatus': status, 'fasttrackStatus': status})
                 else:
                     store_data_in_table(segmentation_details_table,
-                                         {'hashID': hash_id, 'dsid': correlation_data.get('id'), 'captionExtractionStatus': status})
+                                         {'fileName': file_name, 'dsid': correlation_data.get('id'), 'captionExtractionStatus': status, 'fasttrackStatus': status})
                 request_asset_obj = correlation_data.get('request_asset_obj')
                 if bool(request_asset_obj):
                     request_asset_obj = json.loads(request_asset_obj)
+                    request_asset_obj['status'] = status
                     ffprobe_metadata = request_asset_obj.get('metadata')
                     response['metadata'] = ffprobe_metadata
                     response.update(request_asset_obj)
@@ -80,14 +78,20 @@ def handler(event, context):
     else:
         input = event.get('input')
 
+        step_info = input.get('stepInfo')
+        if bool(step_info):
+            step_info.append({"step": "Caption Extraction",
+                              'requestSentOn': step_info[0].get('requestSentOn') if bool(step_info) else int(round(time.time() * 1000)),
+                              'requestCompletedOn': int(round(time.time() * 1000))})
+
+            input['stepInfo'] = step_info
+
         if 'parent_request_id' in input:
             request_id = input.get('parent_request_id')
         else:
             request_id = input.get('request_id')
 
-        hash_id = ''
-        if 'hashId' in input:
-            hash_id = input.get('hashId')
+        file_name = input.get('file')
 
         if 'crid' in input:
             id = input.get('crid')
@@ -95,7 +99,7 @@ def handler(event, context):
             id = input.get('dsid')
 
         # req_info = db.fetch_request_info_by_id(request_id, id)
-        key_dict = {'hashID': hash_id, 'dsid': id}
+        key_dict = {'fileName': file_name, 'dsid': id}
         req_info = get_records_by_primary_key(segmentation_details_table, key_dict)[0]
         print("req_info", req_info)
         print("taskToken", event.get("taskToken"))
@@ -149,7 +153,6 @@ def handler(event, context):
         request_map['attributes'] = attributes
 
         correlation_data[const.REQUEST_ID] = request_id
-        correlation_data['hashId'] = hash_id
         correlation_data['id'] = id
         correlation_data['assetType'] = input.get('assetType')
         correlation_data['file_path'] = file_name

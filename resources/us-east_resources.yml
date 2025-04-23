@@ -59,18 +59,44 @@ Resources:
         - Key: Service
           Value: sqs
 
+  fastTrackMetadataCaptionExtractionResponseSQS:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: uwf-${param:key}-fasttrack-metadata-caption-extraction-response.fifo
+      FifoQueue: True
+      VisibilityTimeout: 180
+      ReceiveMessageWaitTimeSeconds: 10
+      RedrivePolicy:
+        deadLetterTargetArn: !GetAtt fastTrackMetadataCaptionExtractionResponseSQSDLQ.Arn
+        maxReceiveCount: 3
+      Tags:
+        - Key: Service
+          Value: sqs
+
+  fastTrackMetadataCaptionExtractionResponseSQSDLQ:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: !Sub uwf-${param:key}-fasttrack-metadata-caption-extraction-response-DLQ.fifo
+      FifoQueue: True
+      VisibilityTimeout: 180
+      ReceiveMessageWaitTimeSeconds: 10
+      MessageRetentionPeriod: 604800
+      Tags:
+        - Key: Service
+          Value: sqs
+
   segmentationDetailsTable:
     Type: AWS::DynamoDB::Table
     Properties:
       TableName: "uwf-${param:key}-segmentation-details-table"
       BillingMode: "PAY_PER_REQUEST"
       AttributeDefinitions:
-        - AttributeName: "hashID"
+        - AttributeName: "fileName"
           AttributeType: "S"
         - AttributeName: "dsid"
           AttributeType: "S"
       KeySchema:
-        - AttributeName: "hashID"
+        - AttributeName: "fileName"
           KeyType: "HASH"
         - AttributeName: "dsid"
           KeyType: "RANGE"

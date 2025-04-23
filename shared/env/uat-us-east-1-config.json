@@ -9,5 +9,6 @@
 	"slingshotRequestQueue": "https://sqs.us-east-1.amazonaws.com/625692169445/uwf-uat-slingshot-service-request",
 	"slingshotResponseQueue": "https://sqs.us-east-1.amazonaws.com/625692169445/uwf-uat-fasttrack-metadata-extraction-response.fifo",
 	"slingshotCaptionExtractionResponseQueue": "https://sqs.us-east-1.amazonaws.com/625692169445/uwf-uat-fasttrack-caption-extraction-response.fifo",
+	"fasttrackMetadataCaptionExtractionResponseQueue": "https://sqs.us-east-1.amazonaws.com/625692169445/uwf-uat-fasttrack-metadata-caption-extraction-response.fifo",
 	"epd_host": "http://endpoint-service.use1.stage.aws.viacbs.tech"
 }

@@ -5,6 +5,7 @@ import boto3
 import json
 import sys
 import hashlib
+import time
 
 import shared.utils.const as const
 from botocore.config import Config
@@ -39,9 +40,8 @@ def handler(event, context):
             request_asset_obj = correlation_data.get('request_asset_obj')
             # req_info = db.fetch_request_info_by_id(correlation_data.get('request_asset_obj').get('request_id'), correlation_data.get('request_asset_obj').get('crid'))
             # req_info = db.fetch_request_info_by_id(correlation_data.get('request_id'), correlation_data.get('id'))
-            key_dict = {'hashID': correlation_data.get('hashId'), 'dsid': correlation_data.get('id')}
-            req_info = get_records_by_primary_key(segmentation_details_table, key_dict)[0]
             status = body.get('status')
+            req_info = {}
             if bool(status) and status.lower() in ['succeeded', 'failed']:
                 if 'metadata' in body:
                     response = body
@@ -57,18 +57,20 @@ def handler(event, context):
                         ffprobe_metadata = body.get('metadata')
                         response['metadata'] = ffprobe_metadata
                         s3_path = list(ffprobe_metadata.keys())[0]
+                        file_name = s3_path.split("/")[-1]
                         hash_id = str(hashlib.md5(s3_path.encode()).hexdigest())
                         sort_key_id = correlation_data.get('id')
-                        if bool(asset_type) and asset_type.lower() not in ['caption']:
-                            req_info = get_records_by_primary_key(segmentation_details_table, {'hashID': hash_id, 'dsid': sort_key_id})
-                            if bool(req_info):
-                                req_info = req_info[0]
-                                update_data_in_table(segmentation_details_table, {'hashID': hash_id, 'dsid': sort_key_id},
-                                                     {'metadataExtractionStatus': status})
-                            else:
-                                store_data_in_table(segmentation_details_table, {'hashID': hash_id, 'dsid': sort_key_id, 'metadataExtractionResponse': json.dumps(ffprobe_metadata),
-                                                         'metadataExtractionStatus': status})
-                        print(f'Hash Id for file name: {s3_path} is {hash_id}')
+                        file = correlation_data.get('file')
+                        # if bool(asset_type) and asset_type.lower() not in ['caption']:
+                        req_info = get_records_by_primary_key(segmentation_details_table, {'fileName': file, 'dsid': sort_key_id})
+                        if bool(req_info):
+                            req_info = req_info[0]
+                            update_data_in_table(segmentation_details_table, {'fileName': file, 'dsid': sort_key_id},
+                                                 {'metadataExtractionStatus': status, 'metadataExtractionResponse': json.dumps(ffprobe_metadata), 'fasttrackStatus': status})
+                        else:
+                            store_data_in_table(segmentation_details_table, {'fileName': file, 'dsid': sort_key_id, 'metadataExtractionResponse': json.dumps(ffprobe_metadata),
+                                                     'metadataExtractionStatus': status, 'fasttrackStatus': status})
+                        print(f'File Name for S3 Path: {s3_path} is {file}')
                         response.update(request_asset_obj)
                         response.update({'sst-id': ''})
                         correlation_data['assetType'] = body.get('assetType')
@@ -86,21 +88,28 @@ def handler(event, context):
     elif event.get("input") and event.get("executionId") and event.get("taskToken"):
         input = event.get('input')
 
+        file_name = input.get('file')
+
         if 'parent_request_id' in input:
             request_id = input.get('parent_request_id')
         else:
             request_id = input.get('request_id')
-        hash_id = ''
-        if 'hashId' in input:
-            hash_id = input.get('hashId')
 
         if 'crid' in input:
             id = input.get('crid')
         else:
             id = input.get('dsid')
 
+        step_info = input.get('stepInfo')
+        if bool(step_info):
+            step_info.append({"step": "Metadata Extraction",
+                              'requestSentOn': step_info[0].get('requestSentOn') if bool(step_info) else int(round(time.time() * 1000)),
+                              'requestCompletedOn': int(round(time.time() * 1000))})
+
+            input['stepInfo'] = step_info
+
         # req_info = db.fetch_request_info_by_id(request_id, id)
-        key_dict = {'hashID': hash_id, 'dsid': id}
+        key_dict = {'fileName': file_name, 'dsid': id}
         req_info = get_records_by_primary_key(segmentation_details_table, key_dict)[0]
         print("req_info", req_info)
         print("taskToken", event.get("taskToken"))
@@ -137,7 +146,7 @@ def handler(event, context):
         sources.append(file_name)
         correlation_data = input.get(const.CORRELATION_DATA, {})
         correlation_data[const.REQUEST_ID] = request_id
-        correlation_data['hashId'] = hash_id
+        correlation_data['file'] = file
         correlation_data['id'] = id
         correlation_data['assetType'] = input.get('assetType')
         correlation_data['request_asset_obj'] = json.dumps(input)

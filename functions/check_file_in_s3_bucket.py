@@ -5,6 +5,7 @@ from datetime import datetime
 import boto3
 import json
 import hashlib
+import time
 
 import shared.utils.const as const
 
@@ -67,33 +68,46 @@ def handler(event, context):
                     extension = 'scc'
                 file = prefix + "." + extension
                 s3_file_path = const.S_3_S.format(bucket_name, file)
-                hash_id = str(hashlib.md5(s3_file_path.encode()).hexdigest())
+                # hash_id = str(hashlib.md5(s3_file_path.encode()).hexdigest())
                 correlation_data = event.get(const.CORRELATION_DATA)
                 external_reference_id = correlation_data.get('externalReferenceId')
                 work_order_code = correlation_data.get('workorderCode')
                 line_item_id = external_reference_id.split("_")[1]
-                req_info = get_records_by_primary_key(segmentation_details_table, {'hashID': hash_id, 'dsid': prefix})
+                omf_order_id = external_reference_id.split("_")[0]
+                req_info = get_records_by_primary_key(segmentation_details_table, {'fileName': file, 'dsid': prefix})
 
                 store_data_in_table(segmentation_details_table,
-                                    {'hashID': hash_id, 'dsid': prefix, 'workOrderCode': work_order_code, 'lineItemId': line_item_id, 'checkAssetsTaskToken': task_token, 'checkAssetsData': json.dumps(event)})
+                                    {'fileName': file, 'dsid': prefix, 'workOrderCode': work_order_code, 'lineItemId': line_item_id, 'omfOrderId': omf_order_id,'checkAssetsTaskToken': task_token, 'checkAssetsData': json.dumps(event)})
                 event['isPollingRequired'] = True
                 event['waitTill'] = int(fallback_provider_details.get('waitTillForFastTrack', 120))
             else:
                 raise Exception('No files found in S3 for ' + s3_type + ' with prefix ' + prefix)
         else:
             event['file'] = file
+            step_info = event.get('stepInfo')
+            step_info = []
+            event['stepInfo'] = [
+                {
+                    "step": 'File Lookup in S3',
+                    'requestSentOn': step_info[0].get('requestSentOn') if bool(step_info) else int(round(time.time() * 1000)),
+                    'requestCompletedOn': int(round(time.time() * 1000))
+                }
+            ]
+
             s3_file_path = const.S_3_S.format(bucket_name, file)
-            hash_id = str(hashlib.md5(s3_file_path.encode()).hexdigest())
+            # hash_id = str(hashlib.md5(s3_file_path.encode()).hexdigest())
             correlation_data = event.get(const.CORRELATION_DATA)
             external_reference_id = correlation_data.get('externalReferenceId')
             work_order_code = correlation_data.get('workorderCode')
             line_item_id = external_reference_id.split("_")[1]
-            req_info = get_records_by_primary_key(segmentation_details_table, {'hashID': hash_id, 'dsid': prefix})
+            omf_order_id = external_reference_id.split("_")[0]
+            req_info = get_records_by_primary_key(segmentation_details_table, {'fileName': file, 'dsid': prefix})
             if bool(req_info):
                 req_info = req_info[0]
+                update_data_in_table(segmentation_details_table, {'fileName': file, 'dsid': prefix}, {'lineItemId': line_item_id, 'omfOrderId': omf_order_id})
             else:
-                store_data_in_table(segmentation_details_table, {'hashID': hash_id, 'dsid': prefix, 'workOrderCode': work_order_code, 'lineItemId': line_item_id})
-            event['hashId'] = hash_id
+                store_data_in_table(segmentation_details_table, {'fileName': file, 'dsid': prefix, 'workOrderCode': work_order_code, 'lineItemId': line_item_id, 'omfOrderId': omf_order_id})
+            # event['hashId'] = hash_id
             event['kind'] = ''
             # event['metadata_file'] = metadata_file
             if bool(s3_type) and s3_type.lower() == 'caption':
@@ -140,6 +154,10 @@ def handler(event, context):
             else:
                 event['isMetadataExtractionRequired'] = True
                 event['isCaptionExtractionRequired'] = True
+
+            if not event.get('isMetadataExtractionRequired') and not event.get('isCaptionExtractionRequired'):
+                update_data_in_table(segmentation_details_table,
+                                     {'fileName': file, 'dsid': prefix},{'fasttrackStatus': 'succeeded'})
 
             try:
                 sf_client = boto3.client('stepfunctions')
