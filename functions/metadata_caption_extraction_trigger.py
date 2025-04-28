@@ -134,8 +134,27 @@ def handler(event, context):
                                         cause=body.get('errorMessage')
                                     )
                                 elif body.get('status') == 'Succeeded':
+                                    metadata_extraction_status = req_info.get('metadataExtractionStatus')
+                                    caption_extraction_status = req_info.get('captionExtractionStatus')
                                     check_assets_token = req_info.get('checkAssetsTaskToken')
                                     response = json.loads(req_info.get("checkAssetsData"))
+                                    response.update({'file': file_name})
+                                    response.update({'status': 'Succeeded'})
+                                    response.update({'sst_id': ''})
+                                    response.update({'isMetadataExtractionRequired': True})
+                                    response.update({'fileName': file_name})
+                                    material_type = response.get('assetType')
+                                    correlation_data = response.get(const.CORRELATION_DATA)
+                                    correlation_data['assetType'] = response.get('assetType')
+                                    correlation_data['fileName'] = file_name
+                                    correlation_data['request_asset_obj'] = json.dumps(response)
+                                    response.update({const.CORRELATION_DATA: correlation_data})
+                                    if not bool(metadata_extraction_status) or metadata_extraction_status.lower() == 'failed':
+                                        response['isMetadataExtractionRequired'] = True
+                                    if bool(material_type) and material_type.lower() == const.VIDEO:
+                                        if not bool(metadata_extraction_status) or metadata_extraction_status.lower() == 'failed':
+                                            response['isCaptionExtractionRequired'] = True
+
                                     STEP_FUNCTIONS_CLIENT.send_task_success(
                                         taskToken=check_assets_token,
                                         output=json.dumps(response)

@@ -174,6 +174,11 @@ def handler(event, context):
                 except Exception as e:
                     print("Error in send_task_success: ", e)
                     return False
+            else:
+                update_data_in_table(segmentation_details_table,
+                                    {'fileName': file, 'dsid': prefix}, {'workOrderCode': work_order_code,
+                                     'lineItemId': line_item_id, 'omfOrderId': omf_order_id,
+                                     'checkAssetsTaskToken': task_token, 'checkAssetsData': json.dumps(event)})
 
         return event
     if file is not None:
