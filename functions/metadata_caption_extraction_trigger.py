@@ -9,6 +9,7 @@ import time
 from uwf_fsp_common_utility.aws.dynamodb.dynamodb_utils import get_records_by_primary_key, store_data_in_table, \
     update_data_in_table
 from uwf_fsp_common_utility.aws.sns.sns_utils import sns_publish_message
+from uwf_fsp_common_utility.aws.s3.s3_utils import copy_file_in_s3
 from shared.config.fasttrack import config
 from botocore.config import Config
 
@@ -40,6 +41,25 @@ def handler(event, context):
                     key = s3_object.get('key')
                     dsid = key.split('.')[0]
                     extension = key.split(".")[1]
+                    if bool(extension) and extension.lower() in ['jpg', 'jpeg']:
+                        req_info = get_records_by_primary_key(segmentation_details_table,
+                                                              {'fileName': key, 'dsid': 'dsid'})
+                        if bool(req_info):
+                            req_info = req_info[0]
+                            check_assets_token = req_info.get('checkAssetsTaskToken')
+                            destination_bucket = req_info.get('destinationBucket')
+                            destination_key = key_name = req_info.get('destinationKey')
+                            source_key_name = key_name.split("/")[-1]
+                            copy_file_in_s3(event.get('s3Bucket'), source_key_name, bucket_name, key_name)
+                            response = json.loads(req_info.get("checkAssetsData"))
+                            response['is_files_present'] = True
+                            STEP_FUNCTIONS_CLIENT.send_task_success(
+                                taskToken=check_assets_token,
+                                output=json.dumps(response)
+                            )
+                            return
+
+
                     req_info = get_records_by_primary_key(segmentation_details_table,
                                                           {'fileName': key, 'dsid': dsid})
                     if bool(req_info):
