@@ -55,38 +55,38 @@ def handler(event, context):
                             update_data_in_table(segmentation_details_table, {'fileName': key, 'dsid': dsid}, {"metadataExtractionStatus": "In Progress", "captionExtractionStatus": "In Progress", "fasttrackStatus": "In Progress"})
                             invoke_service(request_map, dsid)
                             return
-                        if bool(req_info.get('checkAssetsData')):
-                            response = json.loads(req_info.get("checkAssetsData"))
-                            response.update({'file': key})
-                            response.update({'status': 'Succeeded'})
-                            response.update({'sst_id': ''})
-                            response.update({'isMetadataExtractionRequired': True})
-                            response.update({'fileName': key})
-                            material_type = response.get('assetType')
-                            correlation_data = response.get(const.CORRELATION_DATA)
-                            correlation_data['assetType'] = response.get('assetType')
-                            correlation_data['fileName'] = key
-                            correlation_data['request_asset_obj'] = json.dumps(response)
-                            response.update({const.CORRELATION_DATA: correlation_data})
-                            if bool(material_type) and material_type.lower() == const.VIDEO:
-                                response['isCaptionExtractionRequired'] = True
-
-                            try:
-                                sf_client = boto3.client('stepfunctions')
-                                sf_client.send_task_success(
-                                    taskToken=req_info.get("checkAssetsTaskToken"),
-                                    output=json.dumps(response)
-                                )
-                            except Exception as e:
-                                print("Error in send_task_success: ", e)
-                                return False
-                        else:
-                            material_type = get_material_type(key)
-                            request_map = prepare_request_for_metadata_and_caption_extraction(bucket_name, key,
-                                                                                              dsid, material_type)
-                            # store_data_in_table(segmentation_details_table, {'hashID': hash_id, 'dsid': dsid})
-                            invoke_service(request_map, dsid)
-                            return
+                        # if bool(req_info.get('checkAssetsData')):
+                        #     response = json.loads(req_info.get("checkAssetsData"))
+                        #     response.update({'file': key})
+                        #     response.update({'status': 'Succeeded'})
+                        #     response.update({'sst_id': ''})
+                        #     response.update({'isMetadataExtractionRequired': True})
+                        #     response.update({'fileName': key})
+                        #     material_type = response.get('assetType')
+                        #     correlation_data = response.get(const.CORRELATION_DATA)
+                        #     correlation_data['assetType'] = response.get('assetType')
+                        #     correlation_data['fileName'] = key
+                        #     correlation_data['request_asset_obj'] = json.dumps(response)
+                        #     response.update({const.CORRELATION_DATA: correlation_data})
+                        #     if bool(material_type) and material_type.lower() == const.VIDEO:
+                        #         response['isCaptionExtractionRequired'] = True
+                        #
+                        #     try:
+                        #         sf_client = boto3.client('stepfunctions')
+                        #         sf_client.send_task_success(
+                        #             taskToken=req_info.get("checkAssetsTaskToken"),
+                        #             output=json.dumps(response)
+                        #         )
+                        #     except Exception as e:
+                        #         print("Error in send_task_success: ", e)
+                        #         return False
+                        # else:
+                        material_type = get_material_type(key)
+                        request_map = prepare_request_for_metadata_and_caption_extraction(bucket_name, key,
+                                                                                          dsid, material_type)
+                        # store_data_in_table(segmentation_details_table, {'hashID': hash_id, 'dsid': dsid})
+                        invoke_service(request_map, dsid)
+                        return
                     else:
                         store_data_in_table(segmentation_details_table, {'fileName': key, 'dsid': dsid})
 
@@ -136,29 +136,31 @@ def handler(event, context):
                                 elif body.get('status') == 'Succeeded':
                                     metadata_extraction_status = req_info.get('metadataExtractionStatus')
                                     caption_extraction_status = req_info.get('captionExtractionStatus')
-                                    check_assets_token = req_info.get('checkAssetsTaskToken')
-                                    response = json.loads(req_info.get("checkAssetsData"))
-                                    response.update({'file': file_name})
-                                    response.update({'status': 'Succeeded'})
-                                    response.update({'sst_id': ''})
-                                    response.update({'isMetadataExtractionRequired': True})
-                                    response.update({'fileName': file_name})
-                                    material_type = response.get('assetType')
-                                    correlation_data = response.get(const.CORRELATION_DATA)
-                                    correlation_data['assetType'] = response.get('assetType')
-                                    correlation_data['fileName'] = file_name
-                                    correlation_data['request_asset_obj'] = json.dumps(response)
-                                    response.update({const.CORRELATION_DATA: correlation_data})
-                                    if not bool(metadata_extraction_status) or metadata_extraction_status.lower() == 'failed':
-                                        response['isMetadataExtractionRequired'] = True
-                                    if bool(material_type) and material_type.lower() == const.VIDEO:
-                                        if not bool(metadata_extraction_status) or metadata_extraction_status.lower() == 'failed':
-                                            response['isCaptionExtractionRequired'] = True
 
-                                    STEP_FUNCTIONS_CLIENT.send_task_success(
-                                        taskToken=check_assets_token,
-                                        output=json.dumps(response)
-                                    )
+                                    check_assets_token = req_info.get('checkAssetsTaskToken')
+                                    if bool(req_info.get('checkAssetsData')):
+                                        response = json.loads(req_info.get("checkAssetsData"))
+                                        response.update({'file': file_name})
+                                        response.update({'status': 'Succeeded'})
+                                        response.update({'sst_id': ''})
+                                        response.update({'isMetadataExtractionRequired': True})
+                                        response.update({'fileName': file_name})
+                                        material_type = response.get('assetType')
+                                        correlation_data = response.get(const.CORRELATION_DATA)
+                                        correlation_data['assetType'] = response.get('assetType')
+                                        correlation_data['fileName'] = file_name
+                                        correlation_data['request_asset_obj'] = json.dumps(response)
+                                        response.update({const.CORRELATION_DATA: correlation_data})
+                                        if not bool(metadata_extraction_status) or metadata_extraction_status.lower() == 'failed':
+                                            response['isMetadataExtractionRequired'] = True
+                                        if bool(material_type) and material_type.lower() == const.VIDEO:
+                                            if not bool(metadata_extraction_status) or metadata_extraction_status.lower() == 'failed':
+                                                response['isCaptionExtractionRequired'] = True
+
+                                        STEP_FUNCTIONS_CLIENT.send_task_success(
+                                            taskToken=check_assets_token,
+                                            output=json.dumps(response)
+                                        )
 
 
 def prepare_request_for_metadata_and_caption_extraction(bucket_name, key, dsid, material_type):
