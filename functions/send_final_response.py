@@ -7,7 +7,7 @@ import shared.utils.sqs_invocation as sqs
 logger = logging.getLogger()
 logger.setLevel(logging.DEBUG)
 
-response_queue = os.getenv("smartRetrievalParentStepFunctionResponseQueue")
+sr_parent_sf_response_queue = os.getenv("smartRetrievalParentStepFunctionResponseQueue")
 
 
 def handler(event, context):
@@ -25,9 +25,14 @@ def handler(event, context):
         raise Exception(result.get('errorMessage'))
 
     print('Sending response to parent SF: ', result)
-    response = sqs.send_request_to_sqs_name(
+
+    if "responseQueue" in result:
+        response_queue = result.get("responseQueue")
+    else:
+        response_queue = sr_parent_sf_response_queue
+
+    response = sqs.send_to_sqs(
                 response_queue,
-                json.dumps(result),
-                "s3-check-file-response",
+                json.dumps(result)
             )
     return response

@@ -8,15 +8,23 @@ import time
 
 from uwf_fsp_common_utility.aws.dynamodb.dynamodb_utils import get_records_by_primary_key, store_data_in_table, \
     update_data_in_table
-
+from uwf_fsp_common_utility.aws.sns.sns_utils import sns_publish_message
+from uwf_fsp_common_utility.aws.s3.s3_utils import copy_file_in_s3
+from shared.config.fasttrack import config
+from botocore.config import Config
 
 logger = logging.getLogger()
 logger.setLevel(logging.INFO)
 
 sfArn = os.environ['sfArn']
+dashboard_operations_sns = os.getenv('dashboardOperationSNS')
 fasttrack_metadata_caption_extraction_response_queue = os.getenv('fasttrackMetadataCaptionExtractionResponseQueue')
 client = boto3.client('stepfunctions')
 segmentation_details_table = os.getenv(const.SEGMENTATION_DETAILS_TABLE)
+
+botocore_config = Config(retries={"mode": "standard"})
+
+STEP_FUNCTIONS_CLIENT = boto3.client("stepfunctions", config=botocore_config)
 
 def handler(event, context):
     print('Event of triggering metadata and caption extraction: ', event)
@@ -33,42 +41,72 @@ def handler(event, context):
                     key = s3_object.get('key')
                     dsid = key.split('.')[0]
                     extension = key.split(".")[1]
+                    if bool(extension) and extension.lower() in ['jpg', 'jpeg']:
+                        req_info = get_records_by_primary_key(segmentation_details_table,
+                                                              {'fileName': key, 'dsid': 'dsid'})
+                        if bool(req_info):
+                            req_info = req_info[0]
+                            check_assets_token = req_info.get('checkAssetsTaskToken')
+                            destination_bucket = req_info.get('destinationBucket')
+                            destination_key = key_name = req_info.get('destinationKey')
+                            source_key_name = key_name.split("/")[-1]
+                            copy_file_in_s3(event.get('s3Bucket'), source_key_name, bucket_name, key_name)
+                            response = json.loads(req_info.get("checkAssetsData"))
+                            response['is_files_present'] = True
+                            STEP_FUNCTIONS_CLIENT.send_task_success(
+                                taskToken=check_assets_token,
+                                output=json.dumps(response)
+                            )
+                            return
+
+
                     req_info = get_records_by_primary_key(segmentation_details_table,
                                                           {'fileName': key, 'dsid': dsid})
                     if bool(req_info):
                         req_info = req_info[0]
-                        if bool(req_info.get('checkAssetsData')):
-                            response = json.loads(req_info.get("checkAssetsData"))
-                            response.update({'file': key})
-                            response.update({'status': 'Succeeded'})
-                            response.update({'sst_id': ''})
-                            response.update({'isMetadataExtractionRequired': True})
-                            response.update({'fileName': key})
-                            material_type = response.get('assetType')
-                            correlation_data = response.get(const.CORRELATION_DATA)
-                            correlation_data['assetType'] = response.get('assetType')
-                            correlation_data['fileName'] = key
-                            correlation_data['request_asset_obj'] = json.dumps(response)
-                            response.update({const.CORRELATION_DATA: correlation_data})
-                            if bool(material_type) and material_type.lower() == const.VIDEO:
-                                event['isCaptionExtractionRequired'] = True
-
-                            try:
-                                sf_client = boto3.client('stepfunctions')
-                                sf_client.send_task_success(
-                                    taskToken=req_info.get("checkAssetsTaskToken"),
-                                    output=json.dumps(response)
-                                )
-                            except Exception as e:
-                                print("Error in send_task_success: ", e)
-                                return False
-                        else:
+                        fasttrack_status = req_info.get('fasttrackStatus')
+                        if bool(fasttrack_status) and (fasttrack_status.lower() == 'failed' or fasttrack_status.lower() == 'succeeded'):
+                            resubmit_request = prepare_line_item_resubmit_request(req_info)
+                            sns_publish_message(resubmit_request, dashboard_operations_sns, 'json')
                             material_type = get_material_type(key)
-                            request_map = prepare_request_for_metadata_and_caption_extraction(bucket_name, key,
-                                                                                              dsid, material_type)
+                            request_map = prepare_request_for_metadata_and_caption_extraction(bucket_name, key, dsid,
+                                                                                              material_type)
                             # store_data_in_table(segmentation_details_table, {'hashID': hash_id, 'dsid': dsid})
+                            update_data_in_table(segmentation_details_table, {'fileName': key, 'dsid': dsid}, {"metadataExtractionStatus": "In Progress", "captionExtractionStatus": "In Progress", "fasttrackStatus": "In Progress"})
                             invoke_service(request_map, dsid)
                             return
+                        # if bool(req_info.get('checkAssetsData')):
+                        #     response = json.loads(req_info.get("checkAssetsData"))
+                        #     response.update({'file': key})
+                        #     response.update({'status': 'Succeeded'})
+                        #     response.update({'sst_id': ''})
+                        #     response.update({'isMetadataExtractionRequired': True})
+                        #     response.update({'fileName': key})
+                        #     material_type = response.get('assetType')
+                        #     correlation_data = response.get(const.CORRELATION_DATA)
+                        #     correlation_data['assetType'] = response.get('assetType')
+                        #     correlation_data['fileName'] = key
+                        #     correlation_data['request_asset_obj'] = json.dumps(response)
+                        #     response.update({const.CORRELATION_DATA: correlation_data})
+                        #     if bool(material_type) and material_type.lower() == const.VIDEO:
+                        #         response['isCaptionExtractionRequired'] = True
+                        #
+                        #     try:
+                        #         sf_client = boto3.client('stepfunctions')
+                        #         sf_client.send_task_success(
+                        #             taskToken=req_info.get("checkAssetsTaskToken"),
+                        #             output=json.dumps(response)
+                        #         )
+                        #     except Exception as e:
+                        #         print("Error in send_task_success: ", e)
+                        #         return False
+                        # else:
+                        material_type = get_material_type(key)
+                        request_map = prepare_request_for_metadata_and_caption_extraction(bucket_name, key,
+                                                                                          dsid, material_type)
+                        # store_data_in_table(segmentation_details_table, {'hashID': hash_id, 'dsid': dsid})
+                        invoke_service(request_map, dsid)
+                        return
                     else:
                         store_data_in_table(segmentation_details_table, {'fileName': key, 'dsid': dsid})
 
@@ -81,14 +119,68 @@ def handler(event, context):
                     if records:
                         for record in records:
                             body = json.loads(record.get('body'))
-                            if 'error' in body:
-                                pass
-                            elif body.get('status') == 'Failed':
-                                pass
-                            elif body.get('status') == 'Succeeded':
-                                pass
-                            else:
-                                pass
+                            file_name = body.get('file')
+                            dsid = body.get('dsid')
+                            req_info = get_records_by_primary_key(segmentation_details_table,
+                                                                  {'fileName': file_name, 'dsid': dsid})
+                            if bool(req_info):
+                                req_info = req_info[0]
+                                if 'error' in body:
+                                    update_data_in_table(segmentation_details_table,
+                                                         {'fileName': body.get('file'), 'dsid': body.get('dsid')},
+                                                         {'fasttrackStatus': 'Failed'})
+                                    error_obj = body.get('error')
+                                    if 'Cause' in error_obj.keys():
+                                        error_json = json.loads(error_obj['Cause'])
+                                        error_message = error_json.get('errorMessage')
+                                        error_code = 'SR500'
+                                    else:
+                                        error_message = config["errors"]['GENERIC_DESCRIPTIVE_ERROR_MESSAGE'][
+                                            'msg']
+                                        error_code = config["errors"]['GENERIC_DESCRIPTIVE_ERROR_MESSAGE']['code']
+                                    STEP_FUNCTIONS_CLIENT.send_task_failure(
+                                        taskToken=req_info.get("checkAssetTaskToken"),
+                                        error=error_code,
+                                        cause=error_message
+                                    )
+                                    update_data_in_table(segmentation_details_table, {'fileName': body.get('file'), 'dsid': body.get('dsid')}, {'fasttrackStatus': 'Failed'})
+                                elif body.get('status') == 'Failed':
+                                    update_data_in_table(segmentation_details_table,
+                                                         {'fileName': body.get('file'), 'dsid': body.get('dsid')},
+                                                         {'fasttrackStatus': 'Failed'})
+                                    STEP_FUNCTIONS_CLIENT.send_task_failure(
+                                        taskToken=req_info.get("checkAssetTaskToken"),
+                                        error=body.get('errorCode'),
+                                        cause=body.get('errorMessage')
+                                    )
+                                elif body.get('status') == 'Succeeded':
+                                    metadata_extraction_status = req_info.get('metadataExtractionStatus')
+                                    caption_extraction_status = req_info.get('captionExtractionStatus')
+
+                                    check_assets_token = req_info.get('checkAssetsTaskToken')
+                                    if bool(req_info.get('checkAssetsData')):
+                                        response = json.loads(req_info.get("checkAssetsData"))
+                                        response.update({'file': file_name})
+                                        response.update({'status': 'Succeeded'})
+                                        response.update({'sst_id': ''})
+                                        response.update({'isMetadataExtractionRequired': True})
+                                        response.update({'fileName': file_name})
+                                        material_type = response.get('assetType')
+                                        correlation_data = response.get(const.CORRELATION_DATA)
+                                        correlation_data['assetType'] = response.get('assetType')
+                                        correlation_data['fileName'] = file_name
+                                        correlation_data['request_asset_obj'] = json.dumps(response)
+                                        response.update({const.CORRELATION_DATA: correlation_data})
+                                        if not bool(metadata_extraction_status) or metadata_extraction_status.lower() == 'failed':
+                                            response['isMetadataExtractionRequired'] = True
+                                        if bool(material_type) and material_type.lower() == const.VIDEO:
+                                            if not bool(metadata_extraction_status) or metadata_extraction_status.lower() == 'failed':
+                                                response['isCaptionExtractionRequired'] = True
+
+                                        STEP_FUNCTIONS_CLIENT.send_task_success(
+                                            taskToken=check_assets_token,
+                                            output=json.dumps(response)
+                                        )
 
 
 def prepare_request_for_metadata_and_caption_extraction(bucket_name, key, dsid, material_type):
@@ -119,3 +211,17 @@ def invoke_service(request, dsid):
 def get_material_type(file_name):
     extension = file_name.split(".")[-1]
     return const.VIDEO if extension.lower() == 'mxf' else const.CAPTION
+
+
+def prepare_line_item_resubmit_request(data):
+    line_item_resubmit_request = dict()
+    line_item = dict()
+    line_items = list()
+    line_item_resubmit_request['type'] = 'line-resubmit'
+    line_item['lineItemId'] = data.get('lineItemId')
+    line_item['omfOrderId'] = data.get('omfOrderId')
+    line_item['reEncode'] = True
+    line_item['uwfInstance'] = 'shared10'
+    line_items.append(line_item)
+    line_item_resubmit_request['lineItems'] = line_items
+    return line_item_resubmit_request

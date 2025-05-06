@@ -236,6 +236,10 @@ config = {
         "DATA_ISSUE": {
             "code": "SR400",
             "msg": "{} empty for VMS material_id: {}"
-        }
+        },
+        "GENERIC_DESCRIPTIVE_ERROR_MESSAGE": {
+            "code": "SR500",
+            "msg": "Technical error occurred while processing request in FastTrack Utility. Please contact UWF Team."
+        },
     }
 }
