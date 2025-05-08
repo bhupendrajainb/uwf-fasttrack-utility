@@ -15,3 +15,4 @@ METADATA_EXTRACT = 'metadata-extract'
 VIDEO = "video"
 SEGMENTATION_DETAILS_TABLE = "segmentationDetailsTable"
 CAPTION = "caption"
+WAITING = "WAITING"

@@ -122,3 +122,23 @@ metadataCaptionExtractionTrigger:
   description: Send Request to Slingshot for Metadata Extraction
   memorySize: 1024
   timeout: 180
+
+
+pollForFastTrack:
+  name: uwf-fasttrack-utility-${param:key}-pollForFastTrack
+  handler: functions/poll_for_fasttrack.handler
+  lambdaInsights: true
+  layers:
+    - Ref: UWFFastTrackUtilityLambdaLayer
+    - ${cf:uwf-${opt:stage}-${opt:region}-fsp-common-utility-${opt:stage}.UWFFSPCommonUtilityLayerLambdaLayerQualifiedArn}
+  tags:
+    Service: lambda
+  environment:
+    sfArn: arn:aws:states:${self:provider.region}:${aws:accountId}:stateMachine:uwf-${self:provider.stage}-fasttrack-lookup-s3
+    fasttrack_bucket: fasttrack-submission-master-storage-${self:provider.stage}-${self:provider.region}
+  events:
+    - eventBridge:
+        schedule: ${file(./shared/env/${opt:stage}-${opt:region}-config.json):TOKEN_ROTATE_RATE}
+  description: Send Request to Slingshot for Metadata Extraction
+  memorySize: 1024
+  timeout: 180

@@ -174,7 +174,7 @@ def handler(event, context):
                                         if not bool(metadata_extraction_status) or metadata_extraction_status.lower() == 'failed':
                                             response['isMetadataExtractionRequired'] = True
                                         if bool(material_type) and material_type.lower() == const.VIDEO:
-                                            if not bool(metadata_extraction_status) or metadata_extraction_status.lower() == 'failed':
+                                            if not bool(caption_extraction_status) or caption_extraction_status.lower() == 'failed':
                                                 response['isCaptionExtractionRequired'] = True
 
                                         STEP_FUNCTIONS_CLIENT.send_task_success(
