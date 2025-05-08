@@ -22,18 +22,20 @@ STEP_FUNCTIONS_CLIENT = boto3.client("stepfunctions", config=botocore_config)
 
 def handler(event, context):
     files = get_all_files_in_s3(bucket_name=fasttrack_bucket, prefix='')
-    print(f"Files in bucket {fasttrack_bucket}:")
+    print(f"Files in bucket {fasttrack_bucket}: {files}")
     for file in files:
         file_name = file['Key']
         dsid = file_name.split('.')[0]
         extension = file_name.split(".")[-1]
-        req_info = get_records_by_primary_key(segmentation_details_table, {'fileName': file, 'dsid': dsid})
+        req_info = get_records_by_primary_key(segmentation_details_table, {'fileName': file_name, 'dsid': dsid})
         if bool(req_info):
             req_info = req_info[0]
             check_assets_token = req_info.get('checkAssetsTaskToken')
             destination_bucket = req_info.get('destinationBucket')
             destination_key = key_name = req_info.get('destinationKey')
-            response = json.loads(req_info.get("checkAssetsData"))
+            response = dict()
+            if "checkAssetsData" in req_info:
+                response = json.loads(req_info.get("checkAssetsData"))
             fasttrack_status = req_info.get('fasttrackStatus', '')
             if bool(fasttrack_status) and fasttrack_status.lower() == 'waiting':
                 if bool(extension) and extension.lower() in ['jpg', 'jpeg', 'png']:
