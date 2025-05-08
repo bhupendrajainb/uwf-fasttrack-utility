@@ -75,7 +75,10 @@ provider:
         - states:StartExecution
         - states:SendTaskSuccess
         - states:SendTaskFailure
-      Resource: arn:aws:states:${self:provider.region}:${aws:accountId}:stateMachine:uwf-${param:key}-fasttrack-lookup-s3
+      Resource:
+        - arn:aws:states:${self:provider.region}:${aws:accountId}:stateMachine:uwf-${param:key}-fasttrack-lookup-s3
+        - arn:aws:states:${self:provider.region}:${aws:accountId}:stateMachine:uwf-${param:key}-event-watcher-utility
+
     - Effect: Allow
       Action:
         - s3:*

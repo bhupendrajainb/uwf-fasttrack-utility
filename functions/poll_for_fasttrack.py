@@ -21,7 +21,7 @@ STEP_FUNCTIONS_CLIENT = boto3.client("stepfunctions", config=botocore_config)
 
 
 def handler(event, context):
-    files = get_all_files_in_s3(bucket_name=fasttrack_bucket, prefix=None)
+    files = get_all_files_in_s3(bucket_name=fasttrack_bucket, prefix='')
     print(f"Files in bucket {fasttrack_bucket}:")
     for file in files:
         file_name = file['Key']
