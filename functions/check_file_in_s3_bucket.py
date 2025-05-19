@@ -77,7 +77,7 @@ def handler(event, context):
                 req_info = get_records_by_primary_key(segmentation_details_table, {'fileName': file, 'dsid': prefix})
 
                 store_data_in_table(segmentation_details_table,
-                                    {'fileName': file, 'dsid': prefix, 'workOrderCode': work_order_code, 'lineItemId': line_item_id, 'omfOrderId': omf_order_id,'checkAssetsTaskToken': task_token, 'checkAssetsData': json.dumps(event)})
+                                    {'fileName': file, 'dsid': prefix, 'workOrderCode': work_order_code, 'lineItemId': line_item_id, 'omfOrderId': omf_order_id,'checkAssetsTaskToken': task_token, 'checkAssetsData': json.dumps(event), 'fasttrackStatus': const.WAITING})
                 event['isPollingRequired'] = True
                 event['waitTill'] = int(fallback_provider_details.get('waitTillForFastTrack', 120))
             else:
@@ -262,7 +262,7 @@ def lookup_file_in_s3_bucket(fallbackProviderDetails):
         filtered_rendition_media_files.sort(key=lambda x: int(x.get('Key').split(".")[0].split("_")[-1].replace("R", "").replace("r", "")), reverse=True)
 
     if prefix_type == 'dsid':
-        filtered_rendition_media_files = media_files
+        filtered_rendition_media_files = list(filter(lambda x: x['Key'].split(".")[0] == s3_prefix, media_files))
 
     for file in filtered_rendition_media_files:
         file_name = file['Key']

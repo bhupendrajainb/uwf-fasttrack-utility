@@ -50,7 +50,7 @@ def handler(event, context):
                             destination_bucket = req_info.get('destinationBucket')
                             destination_key = key_name = req_info.get('destinationKey')
                             source_key_name = key_name.split("/")[-1]
-                            copy_file_in_s3(event.get('s3Bucket'), source_key_name, bucket_name, key_name)
+                            copy_file_in_s3(bucket_name, source_key_name, destination_bucket, destination_key)
                             response = json.loads(req_info.get("checkAssetsData"))
                             response['is_files_present'] = True
                             STEP_FUNCTIONS_CLIENT.send_task_success(
@@ -174,7 +174,7 @@ def handler(event, context):
                                         if not bool(metadata_extraction_status) or metadata_extraction_status.lower() == 'failed':
                                             response['isMetadataExtractionRequired'] = True
                                         if bool(material_type) and material_type.lower() == const.VIDEO:
-                                            if not bool(metadata_extraction_status) or metadata_extraction_status.lower() == 'failed':
+                                            if not bool(caption_extraction_status) or caption_extraction_status.lower() == 'failed':
                                                 response['isCaptionExtractionRequired'] = True
 
                                         STEP_FUNCTIONS_CLIENT.send_task_success(
