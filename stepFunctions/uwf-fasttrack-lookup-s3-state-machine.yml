@@ -65,9 +65,24 @@ uwfFastTrackUtilityStepFunction:
                             },
                           ]
                       Send Response:
-                        Type: Fail
-                        Error: Custom Exception
-                        Cause: File lookup completed
+                        Type: Task
+                        Resource:
+                          Fn::GetAtt: [ sendFileLookupResponse, Arn ]
+                        Next: Parallel
+                        Retry:
+                          [
+                            {
+                              ErrorEquals:
+                                [
+                                  "Lambda.ServiceException",
+                                  "Lambda.AWSLambdaException",
+                                  "Lambda.SdkClientException",
+                                ],
+                              IntervalSeconds: 20,
+                              MaxAttempts: 2,
+                              BackoffRate: 2,
+                            },
+                          ]
                   - StartAt: Timeout Wait
                     States:
                       Timeout Wait:
