@@ -163,7 +163,7 @@ consolidateResponse:
 
 sendFileLookupResponse:
   name: uwf-fasttrack-utility-${param:key}-sendFileLookupResponse
-  handler: functions/send_file_lookup_response.py.handler
+  handler: functions/send_file_lookup_response.handler
   lambdaInsights: true
   layers:
     - Ref: UWFFastTrackUtilityLambdaLayer
