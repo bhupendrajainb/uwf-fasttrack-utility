@@ -24,51 +24,56 @@ uwfFastTrackUtilityStepFunction:
                   - And:
                       - Variable: $.fallbackProviderDetails
                         IsPresent: true
-                    Next: File Lookup in S3
+                    Next: Parallel Lookup
                 Default: Parallel
 
-              File Lookup in S3:
-                Type: Task
-                Resource: arn:aws:states:::lambda:invoke.waitForTaskToken
-                Parameters:
-                  FunctionName:
-                    Fn::GetAtt: [ checkFileInS3Bucket, Arn ]
-                  Payload:
-                    executionId.$: $$.Execution.Name
-                    input.$: $
-                    taskToken.$: $$.Task.Token
-                Next: Is Polling Required?
-                Retry:
-                  [
-                    {
-                      ErrorEquals:
-                        [
-                            "States.Timeout",
-                            "Lambda.ServiceException",
-                            "Lambda.AWSLambdaException",
-                            "Lambda.SdkClientException",
-                        ],
-                      IntervalSeconds: 20,
-                      MaxAttempts: 3,
-                      BackoffRate: 3,
-                    },
-                  ]
+              Parallel Lookup:
+                Type: Parallel
+                Next: Parallel
+                Catch:
+                  - ErrorEquals:
+                      - States.ALL
+                    ResultPath: $.error
+                    Next: Send Final Response
+                Branches:
+                  - StartAt: File Lookup in S3
+                    States:
+                      File Lookup in S3:
+                        Type: Task
+                        Resource: arn:aws:states:::lambda:invoke.waitForTaskToken
+                        Parameters:
+                          FunctionName:
+                            Fn::GetAtt: [ checkFileInS3Bucket, Arn ]
+                          Payload:
+                            executionId.$: $$.Execution.Name
+                            input.$: $
+                            taskToken.$: $$.Task.Token
+                        End: true
+                        Retry:
+                          [
+                            {
+                              ErrorEquals:
+                                [
+                                  "States.Timeout",
+                                  "Lambda.ServiceException",
+                                  "Lambda.AWSLambdaException",
+                                  "Lambda.SdkClientException",
+                                ],
+                              IntervalSeconds: 20,
+                              MaxAttempts: 3,
+                              BackoffRate: 3,
+                            },
+                          ]
+                  - StartAt: Timeout Wait
+                    States:
+                      Timeout Wait:
+                        Type: Wait
+                        TimestampPath: $.fallbackProviderDetails.flightStartTime
+                        Next: Timeout Reached
 
-              Is Polling Required?:
-                Type: Choice
-                Choices:
-                  - And:
-                      - Variable: $.isPollingRequired
-                        IsPresent: true
-                      - Variable: $.isPollingRequired
-                        BooleanEquals: true
-                    Next: Wait For Polling
-                Default: Parallel
-
-              Wait For Polling:
-                Type: Wait
-                SecondsPath: $.waitTill
-                Next: File Lookup in S3
+                      Timeout Reached:
+                        Type: Fail
+                        Cause: Timeout Reached before getting the file
 
               Parallel:
                 Type: Parallel
