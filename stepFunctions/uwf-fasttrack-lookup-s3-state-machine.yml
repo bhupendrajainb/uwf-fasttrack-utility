@@ -34,7 +34,7 @@ uwfFastTrackUtilityStepFunction:
                   - ErrorEquals:
                       - States.ALL
                     ResultPath: $.error
-                    Next: Send Final Response
+                    Next: Consolidate Response
                 Branches:
                   - StartAt: File Lookup in S3
                     States:
@@ -48,7 +48,7 @@ uwfFastTrackUtilityStepFunction:
                             executionId.$: $$.Execution.Name
                             input.$: $
                             taskToken.$: $$.Task.Token
-                        End: true
+                        Next: Send Response
                         Retry:
                           [
                             {
@@ -64,6 +64,10 @@ uwfFastTrackUtilityStepFunction:
                               BackoffRate: 3,
                             },
                           ]
+                      Send Response:
+                        Type: Fail
+                        Error: Custom Exception
+                        Cause: File lookup completed
                   - StartAt: Timeout Wait
                     States:
                       Timeout Wait:
@@ -74,6 +78,27 @@ uwfFastTrackUtilityStepFunction:
                       Timeout Reached:
                         Type: Fail
                         Cause: Timeout Reached before getting the file
+
+              Consolidate Response:
+                Type: Task
+                Resource:
+                  Fn::GetAtt: [ consolidateResponse, Arn ]
+                Next: Parallel
+                Retry:
+                  [
+                    {
+                      ErrorEquals:
+                        [
+                          "Lambda.ServiceException",
+                          "Lambda.AWSLambdaException",
+                          "Lambda.SdkClientException",
+                        ],
+                      IntervalSeconds: 20,
+                      MaxAttempts: 2,
+                      BackoffRate: 2,
+                    },
+                  ]
+
 
               Parallel:
                 Type: Parallel
