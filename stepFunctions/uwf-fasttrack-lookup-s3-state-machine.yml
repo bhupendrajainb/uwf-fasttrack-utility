@@ -66,6 +66,7 @@ uwfFastTrackUtilityStepFunction:
                           ]
                       Send Response:
                         Type: Task
+                        End: true
                         Resource:
                           Fn::GetAtt: [ sendFileLookupResponse, Arn ]
                         Next: Parallel
