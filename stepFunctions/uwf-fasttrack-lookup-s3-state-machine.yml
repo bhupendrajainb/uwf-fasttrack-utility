@@ -83,8 +83,13 @@ uwfFastTrackUtilityStepFunction:
                               BackoffRate: 2,
                             },
                           ]
-                  - StartAt: Timeout Wait
+                  - StartAt: Custom Wait
                     States:
+                      Custom Wait:
+                        Type: Wait
+                        Seconds: 180
+                        Next: Timeout Wait
+
                       Timeout Wait:
                         Type: Wait
                         TimestampPath: $.fallbackProviderDetails.flightStartTime
@@ -92,6 +97,7 @@ uwfFastTrackUtilityStepFunction:
 
                       Timeout Reached:
                         Type: Fail
+                        Error: Timeout
                         Cause: Timeout Reached before getting the file
 
               Consolidate Response:
