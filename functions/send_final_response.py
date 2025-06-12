@@ -26,8 +26,8 @@ def handler(event, context):
 
     print('Sending response to parent SF: ', result)
 
-    if "responseQueue" in result:
-        response_queue = result.get("responseQueue")
+    if "response_queue" in result:
+        response_queue = result.get("response_queue")
     else:
         response_queue = sr_parent_sf_response_queue
 

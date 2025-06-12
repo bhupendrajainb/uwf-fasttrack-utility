@@ -14,8 +14,8 @@ sr_parent_sf_response_queue = os.getenv("smartRetrievalParentStepFunctionRespons
 def handler(event, context):
     print('Event of Error Handler: ', event)
 
-    if "responseQueue" in event:
-        response_queue = event.get('responseQueue')
+    if "response_queue" in event:
+        response_queue = event.get('response_queue')
     else:
         response_queue = sr_parent_sf_response_queue
 

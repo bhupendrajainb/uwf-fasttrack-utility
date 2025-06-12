@@ -191,7 +191,7 @@ def prepare_request_for_metadata_and_caption_extraction(bucket_name, key, dsid, 
     request['s3Bucket'] = bucket_name
     request['file'] = key
     request['isMetadataExtractionRequired'] = True
-    request['responseQueue'] = fasttrack_metadata_caption_extraction_response_queue
+    request['response_queue'] = fasttrack_metadata_caption_extraction_response_queue
     if bool(material_type) and material_type.lower() == const.VIDEO:
         request['isCaptionExtractionRequired'] = True
     return request
