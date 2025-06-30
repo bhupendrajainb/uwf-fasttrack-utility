@@ -163,7 +163,8 @@ def handler(event, context):
                                         response.update({'file': file_name})
                                         response.update({'status': 'Succeeded'})
                                         response.update({'sst_id': ''})
-                                        response.update({'isMetadataExtractionRequired': True})
+                                        response.update({'kind': ''})
+                                        response.update({'isMetadataExtractionRequired': False})
                                         response.update({'fileName': file_name})
                                         material_type = response.get('assetType')
                                         correlation_data = response.get(const.CORRELATION_DATA)
@@ -173,6 +174,8 @@ def handler(event, context):
                                         response.update({const.CORRELATION_DATA: correlation_data})
                                         if not bool(metadata_extraction_status) or metadata_extraction_status.lower() == 'failed':
                                             response['isMetadataExtractionRequired'] = True
+                                            if bool(material_type) and material_type.lower() == const.CAPTION:
+                                                response['video_file'] = file_name.split(".")[0] + ".mxf"
                                         if bool(material_type) and material_type.lower() == const.VIDEO:
                                             if not bool(caption_extraction_status) or caption_extraction_status.lower() == 'failed':
                                                 response['isCaptionExtractionRequired'] = True
@@ -187,13 +190,15 @@ def prepare_request_for_metadata_and_caption_extraction(bucket_name, key, dsid, 
     request = dict()
     request['request_id'] = key
     request['dsid'] = dsid
-    request['assetType'] = 'video'
+    request['assetType'] = material_type.lower()
     request['s3Bucket'] = bucket_name
     request['file'] = key
     request['isMetadataExtractionRequired'] = True
     request['response_queue'] = fasttrack_metadata_caption_extraction_response_queue
     if bool(material_type) and material_type.lower() == const.VIDEO:
         request['isCaptionExtractionRequired'] = True
+    if bool(material_type) and material_type.lower() == const.CAPTION:
+        request['video_file'] = key.split(".")[0] + ".mxf"
     return request
 
 
