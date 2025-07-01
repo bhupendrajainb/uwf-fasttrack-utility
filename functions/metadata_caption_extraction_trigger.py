@@ -166,6 +166,8 @@ def handler(event, context):
                                         response.update({'kind': ''})
                                         response.update({'isMetadataExtractionRequired': False})
                                         response.update({'fileName': file_name})
+                                        response.update({'source': 's3'})
+                                        response.update({'metadata': json.loads(req_info.get('metadataExtractionResponse'))})
                                         material_type = response.get('assetType')
                                         correlation_data = response.get(const.CORRELATION_DATA)
                                         correlation_data['assetType'] = response.get('assetType')
