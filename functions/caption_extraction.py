@@ -44,8 +44,10 @@ def handler(event, context):
             key_dict = {"fileName": file_name, 'dsid': correlation_data.get('id')}
             status_key_dict = {"fileName": file_name, const.LINE_ITEM_ID: correlation_data.get(const.LINE_ITEM_ID)}
             req_info = get_records_by_primary_key(segmentation_details_table, key_dict)[0]
-            status_req_info = get_records_by_primary_key(segmentation_status_table, status_key_dict)[0]
-            task_token = status_req_info.get('captionExtractionTaskToken')
+            status_req_info = get_records_by_primary_key(segmentation_status_table, status_key_dict)
+            if bool(status_req_info):
+                status_req_info = list(filter(lambda x: x.get(const.LINE_ITEM_ID) == line_item_id, status_req_info))[0]
+                task_token = status_req_info.get('captionExtractionTaskToken')
 
             status = body.get('status')
             if bool(status) and status.lower() in ['succeeded', 'failed']:
@@ -106,15 +108,20 @@ def handler(event, context):
         # req_info = db.fetch_request_info_by_id(request_id, id)
         line_item_id = event.get(const.LINE_ITEM_ID)
         key_dict = {'fileName': file_name, const.LINE_ITEM_ID: line_item_id}
-        req_info = get_records_by_primary_key(segmentation_status_table, key_dict)[0]
+        req_info = get_records_by_primary_key(segmentation_status_table, key_dict)
         print("req_info", req_info)
         print("taskToken", event.get("taskToken"))
-        req_info["captionExtractionTaskToken"] = event.get("taskToken")
-        req_info[const.UPDATEDON] = str(datetime.utcnow())
 
         try:
             # db.update_request_info_caption_extraction_task_token(req_info)
-            update_data_in_table(segmentation_status_table, key_dict, {"captionExtractionTaskToken": event.get("taskToken")})
+            if bool(req_info):
+                req_info = req_info[0]
+                req_info["captionExtractionTaskToken"] = event.get("taskToken")
+                req_info[const.UPDATEDON] = str(datetime.utcnow())
+                update_data_in_table(segmentation_status_table, key_dict, {"captionExtractionTaskToken": event.get("taskToken")})
+            else:
+                data_dict = {'fileName': file_name, const.LINE_ITEM_ID: line_item_id, "captionExtractionTaskToken": event.get("taskToken")}
+                store_data_in_table(segmentation_status_table, data_dict)
         except Exception as e:
             exc_type, exc_obj, exc_tb = sys.exc_info()
             fname = os.path.split(exc_tb.tb_frame.f_code.co_filename)[1]
