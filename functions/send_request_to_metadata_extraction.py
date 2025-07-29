@@ -26,6 +26,7 @@ STEP_FUNCTIONS_CLIENT = boto3.client("stepfunctions", config=config)
 response_queue = os.getenv('slingshotResponseQueue')
 slingshot_request_queue = os.getenv('slingshotRequestQueue')
 segmentation_details_table = os.getenv(const.SEGMENTATION_DETAILS_TABLE)
+segmentation_status_table = os.getenv(const.SEGMENTATION_STATUS_TABLE)
 
 
 def handler(event, context):
@@ -61,8 +62,13 @@ def handler(event, context):
                         hash_id = str(hashlib.md5(s3_path.encode()).hexdigest())
                         sort_key_id = correlation_data.get('id')
                         file = correlation_data.get('file')
+                        line_item_id = correlation_data.get(const.LINE_ITEM_ID)
                         # if bool(asset_type) and asset_type.lower() not in ['caption']:
                         req_info = get_records_by_primary_key(segmentation_details_table, {'fileName': file, 'dsid': sort_key_id})
+                        status_req_info = get_records_by_primary_key(segmentation_status_table, {'fileName': file, const.LINE_ITEM_ID: line_item_id})
+                        if bool(status_req_info):
+                            status_req_info = list(filter(lambda x: x.get(const.LINE_ITEM_ID) == line_item_id, status_req_info))[0]
+                            task_token = status_req_info.get('metadataExtractionTaskToken')
                         if bool(req_info):
                             req_info = req_info[0]
                             update_data_in_table(segmentation_details_table, {'fileName': file, 'dsid': sort_key_id},
@@ -80,7 +86,7 @@ def handler(event, context):
                     response = body
                 try:
                     STEP_FUNCTIONS_CLIENT.send_task_success(
-                        taskToken=req_info.get("metadataExtractionTaskToken"),
+                        taskToken=task_token,
                         output=json.dumps(response)
                     )
                 except Exception as e:
@@ -109,15 +115,20 @@ def handler(event, context):
             input['stepInfo'] = step_info
 
         # req_info = db.fetch_request_info_by_id(request_id, id)
-        key_dict = {'fileName': file_name, 'dsid': id}
-        req_info = get_records_by_primary_key(segmentation_details_table, key_dict)[0]
-        print("req_info", req_info)
+        line_item_id = input.get(const.LINE_ITEM_ID)
+        # key_dict = {'fileName': file_name, const.LINE_ITEM_ID: line_item_id}
+        # req_info = get_records_by_primary_key(segmentation_status_table, key_dict)[0]
+        # print("req_info", req_info)
         print("taskToken", event.get("taskToken"))
-        req_info["metadataExtractionTaskToken"] = event.get("taskToken")
-        req_info[const.UPDATEDON] = str(datetime.utcnow())
+        # req_info["metadataExtractionTaskToken"] = event.get("taskToken")
+        # req_info[const.UPDATEDON] = str(datetime.utcnow())
+        data_dict = {'fileName': file_name,
+                     const.LINE_ITEM_ID: line_item_id,
+                     "metadataExtractionTaskToken": event.get("taskToken"),
+                     const.UPDATEDON: str(datetime.utcnow())}
         try:
             # db.update_request_info_metadata_extraction_task_token(req_info)
-            update_data_in_table(segmentation_details_table, key_dict, {"metadataExtractionTaskToken": event.get("taskToken")})
+            store_data_in_table(segmentation_status_table, data_dict)
         except Exception as e:
             exc_type, exc_obj, exc_tb = sys.exc_info()
             fname = os.path.split(exc_tb.tb_frame.f_code.co_filename)[1]
@@ -149,6 +160,7 @@ def handler(event, context):
         correlation_data['file'] = file
         correlation_data['id'] = id
         correlation_data['assetType'] = input.get('assetType')
+        correlation_data[const.LINE_ITEM_ID] = line_item_id
         correlation_data['request_asset_obj'] = json.dumps(input)
         request_map.update({const.CORRELATION_DATA: correlation_data})
         request_map.update({const.SOURCES: sources})

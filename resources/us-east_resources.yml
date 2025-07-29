@@ -101,6 +101,22 @@ Resources:
         - AttributeName: "dsid"
           KeyType: "RANGE"
 
+  segmentationStatusTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: "uwf-${param:key}-segmentation-status-table"
+      BillingMode: "PAY_PER_REQUEST"
+      AttributeDefinitions:
+        - AttributeName: "fileName"
+          AttributeType: "S"
+        - AttributeName: "lineItemId"
+          AttributeType: "S"
+      KeySchema:
+        - AttributeName: "fileName"
+          KeyType: "HASH"
+        - AttributeName: "lineItemId"
+          KeyType: "RANGE"
+
 Outputs:
   UWFFastTrackUtilityLambdaLayerS3Key:
     Export:
