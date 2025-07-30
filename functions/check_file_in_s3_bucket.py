@@ -112,6 +112,7 @@ def handler(event, context):
             # event['hashId'] = hash_id
             event['kind'] = ''
             # event['metadata_file'] = metadata_file
+            event[const.LINE_ITEM_ID] = line_item_id
             if bool(s3_type) and s3_type.lower() == 'caption':
                 event['video_file'] = video_file
                 event['status'] = "Succeeded"
@@ -208,8 +209,6 @@ def handler(event, context):
             file_lookup_response['metadata_file'] = metadata_file
             event['metadata_file'] = metadata_file
         print('file_lookup_response: ', file_lookup_response)
-    
-
     return event
 
 
