@@ -42,7 +42,8 @@ def handler(event, context):
             s3_file_path = correlation_data.get('file_path')
             file_name = s3_file_path.split("/")[-1]
             key_dict = {"fileName": file_name, 'dsid': correlation_data.get('id')}
-            status_key_dict = {"fileName": file_name, const.LINE_ITEM_ID: correlation_data.get(const.LINE_ITEM_ID)}
+            line_item_id = correlation_data.get(const.LINE_ITEM_ID)
+            status_key_dict = {"fileName": file_name, const.LINE_ITEM_ID: line_item_id}
             req_info = get_records_by_primary_key(segmentation_details_table, key_dict)[0]
             status_req_info = get_records_by_primary_key(segmentation_status_table, status_key_dict)
             if bool(status_req_info):
@@ -106,7 +107,7 @@ def handler(event, context):
             id = input.get('dsid')
 
         # req_info = db.fetch_request_info_by_id(request_id, id)
-        line_item_id = event.get(const.LINE_ITEM_ID)
+        line_item_id = input.get(const.LINE_ITEM_ID)
         key_dict = {'fileName': file_name, const.LINE_ITEM_ID: line_item_id}
         req_info = get_records_by_primary_key(segmentation_status_table, key_dict)
         print("req_info", req_info)
