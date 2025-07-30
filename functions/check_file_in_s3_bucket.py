@@ -51,6 +51,7 @@ def handler(event, context):
     prefix_type = fallback_provider_details.get('prefixType')
     bucket_name = fallback_provider_details['s3Bucket']
     prefix = fallback_provider_details.get('prefix')
+    caption_extraction_config_val = fallback_provider_details.get('captionExtraction', "")
     file, metadata_file, video_file = (lookup_file_in_s3_bucket(event['fallbackProviderDetails']))
     file_lookup_response = {}
     event['source'] = 's3'
@@ -111,7 +112,6 @@ def handler(event, context):
             # event['hashId'] = hash_id
             event['kind'] = ''
             # event['metadata_file'] = metadata_file
-            event[const.LINE_ITEM_ID] = line_item_id
             if bool(s3_type) and s3_type.lower() == 'caption':
                 event['video_file'] = video_file
                 event['status'] = "Succeeded"
@@ -161,6 +161,9 @@ def handler(event, context):
                 event['isMetadataExtractionRequired'] = True
                 event['isCaptionExtractionRequired'] = True
 
+            if not caption_extraction_config_val == const.CAPTION_EXTRACTION:
+                event['isCaptionExtractionRequired'] = False
+
             if not event.get('isMetadataExtractionRequired') and not event.get('isCaptionExtractionRequired'):
                 update_data_in_table(segmentation_details_table,
                                      {'fileName': file, 'dsid': prefix},{'fasttrackStatus': 'succeeded'})
@@ -205,6 +208,8 @@ def handler(event, context):
             file_lookup_response['metadata_file'] = metadata_file
             event['metadata_file'] = metadata_file
         print('file_lookup_response: ', file_lookup_response)
+    
+
     return event
 
 
