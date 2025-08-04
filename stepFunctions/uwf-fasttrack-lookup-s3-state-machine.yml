@@ -77,8 +77,14 @@ uwfFastTrackUtilityStepFunction:
                       Read Segmentation Information:
                         Type: Task
                         Next: Send Response
-                        Resource:
-                          Fn::GetAtt: [ readSegmentationInformation, Arn ]
+                        Resource: arn:aws:states:::lambda:invoke.waitForTaskToken
+                        Parameters:
+                          FunctionName:
+                            Fn::GetAtt: [ readSegmentationInformation, Arn ]
+                          Payload:
+                            executionId.$: $$.Execution.Name
+                            input.$: $
+                            taskToken.$: $$.Task.Token
                         Retry:
                           [
                             {
