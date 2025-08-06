@@ -68,10 +68,10 @@ uwfFastTrackUtilityStepFunction:
                         Type: Choice
                         Choices:
                           - And:
-                              - Variable: $.isSegmentationInfoRequired
+                              - Variable: $.fallbackProviderDetails.requestType
                                 IsPresent: true
-                              - Variable: $.isSegmentationInfoRequired
-                                BooleanEquals: true
+                              - Variable: $.fallbackProviderDetails.requestType
+                                StringEquals: segmentation
                             Next: Read Segmentation Information
                         Default: Send Response
                       Read Segmentation Information:

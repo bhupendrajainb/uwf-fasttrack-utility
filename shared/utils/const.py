@@ -21,3 +21,4 @@ LINE_ITEM_ID = "lineItemId"
 CAPTION_EXTRACTION = 'CaptionExtraction'
 METADATA_FILE = "metadata_file"
 METADATA_CONTENT = "metadata_content"
+SEGMENTATION_PREFIX = "segmentationPrefix"

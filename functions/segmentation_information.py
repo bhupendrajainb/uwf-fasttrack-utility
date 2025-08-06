@@ -29,8 +29,9 @@ def handler(event, context):
     fallback_provider_details = event.get('fallbackProviderDetails')
     s3_type = fallback_provider_details['type']
     bucket_name = fallback_provider_details['s3Bucket']
-    prefix = fallback_provider_details.get('prefix')
-    extension = fallback_provider_details.get('suffix')
+    prefix = fallback_provider_details.get(const.SEGMENTATION_PREFIX)
+    allowed_format_for_type = json.loads(fallback_provider_details.get('jobType'))
+    extension = allowed_format_for_type.get(const.METADATA)[0]
     metadata_file_name = f"{prefix}.{extension}"
     metadata_file = check_file_exists_in_s3(bucket_name, metadata_file_name)
     if not bool(metadata_file):
