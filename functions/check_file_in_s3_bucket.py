@@ -51,6 +51,7 @@ def handler(event, context):
     prefix_type = fallback_provider_details.get('prefixType')
     bucket_name = fallback_provider_details['s3Bucket']
     prefix = fallback_provider_details.get('prefix')
+    caption_extraction_config_val = fallback_provider_details.get('captionExtraction', "")
     file, metadata_file, video_file = (lookup_file_in_s3_bucket(event['fallbackProviderDetails']))
     file_lookup_response = {}
     event['source'] = 's3'
@@ -160,6 +161,9 @@ def handler(event, context):
             else:
                 event['isMetadataExtractionRequired'] = True
                 event['isCaptionExtractionRequired'] = True
+
+            if not caption_extraction_config_val == const.CAPTION_EXTRACTION:
+                event['isCaptionExtractionRequired'] = False
 
             if not event.get('isMetadataExtractionRequired') and not event.get('isCaptionExtractionRequired'):
                 update_data_in_table(segmentation_details_table,

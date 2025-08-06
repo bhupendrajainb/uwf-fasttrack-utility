@@ -18,5 +18,6 @@ CAPTION = "caption"
 WAITING = "WAITING"
 SEGMENTATION_STATUS_TABLE = "segmentationStatusTable"
 LINE_ITEM_ID = "lineItemId"
+CAPTION_EXTRACTION = 'CaptionExtraction'
 METADATA_FILE = "metadata_file"
 METADATA_CONTENT = "metadata_content"

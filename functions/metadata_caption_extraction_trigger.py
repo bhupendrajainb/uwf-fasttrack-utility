@@ -226,8 +226,10 @@ def prepare_request_for_metadata_and_caption_extraction(bucket_name, key, dsid, 
 
 
 def invoke_service(request, dsid):
-    execution_id = str(uuid.uuid4()) + "-" + str(int(time.time())) + "-" + dsid
+    current_timestamp = str(int(time.time()))
+    execution_id = str(uuid.uuid4()) + "-" + current_timestamp + "-" + dsid
     request["executionId"] = execution_id
+    request[const.LINE_ITEM_ID] = current_timestamp
     args = {"stateMachineArn": sfArn, "name": execution_id, "input": json.dumps(request)}
 
     print(client.start_execution(**args))
