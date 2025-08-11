@@ -111,7 +111,6 @@ provider:
 plugins:
   - serverless-plugin-resource-tagging
   - serverless-plugin-ifelse
-  - serverless-plugin-lambda-insights
   - serverless-step-functions
 
 package:

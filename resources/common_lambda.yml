@@ -1,7 +1,6 @@
 checkFileInS3Bucket:
   name: uwf-fasttrack-utility-${param:key}-checkFileInS3Bucket
   handler: functions/check_file_in_s3_bucket.handler
-  lambdaInsights: true
   layers:
     - Ref: UWFFastTrackUtilityLambdaLayer
     - ${cf:uwf-${opt:stage}-${opt:region}-fsp-common-utility-${opt:stage}.UWFFSPCommonUtilityLayerLambdaLayerQualifiedArn}
@@ -18,7 +17,6 @@ checkFileInS3Bucket:
 sendRequestToMetadataExtraction:
   name: uwf-fasttrack-utility-${param:key}-sendRequestToMetadataExtraction
   handler: functions/send_request_to_metadata_extraction.handler
-  lambdaInsights: true
   layers:
     - Ref: UWFFastTrackUtilityLambdaLayer
     - ${cf:uwf-${opt:stage}-${opt:region}-fsp-common-utility-${opt:stage}.UWFFSPCommonUtilityLayerLambdaLayerQualifiedArn}
@@ -42,7 +40,6 @@ sendRequestToMetadataExtraction:
 sendFinalResponse:
   name: uwf-fasttrack-utility-${param:key}-sendFinalResponse
   handler: functions/send_final_response.handler
-  lambdaInsights: true
   layers:
     - Ref: UWFFastTrackUtilityLambdaLayer
     - ${cf:uwf-${opt:stage}-${opt:region}-fsp-common-utility-${opt:stage}.UWFFSPCommonUtilityLayerLambdaLayerQualifiedArn}
@@ -58,7 +55,6 @@ sendFinalResponse:
 errorHandlerCheckFileinS3SF:
   name: uwf-fasttrack-utility-${param:key}-errorHandlerCheckFileinS3SF
   handler: functions/error_handler.handler
-  lambdaInsights: true
   layers:
     - Ref: UWFFastTrackUtilityLambdaLayer
     - ${cf:uwf-${opt:stage}-${opt:region}-fsp-common-utility-${opt:stage}.UWFFSPCommonUtilityLayerLambdaLayerQualifiedArn}
@@ -74,7 +70,6 @@ errorHandlerCheckFileinS3SF:
 captionExtraction:
   name: uwf-fasttrack-utility-${param:key}-captionExtraction
   handler: functions/caption_extraction.handler
-  lambdaInsights: true
   layers:
     - Ref: UWFFastTrackUtilityLambdaLayer
     - ${cf:uwf-${opt:stage}-${opt:region}-fsp-common-utility-${opt:stage}.UWFFSPCommonUtilityLayerLambdaLayerQualifiedArn}
@@ -99,7 +94,6 @@ captionExtraction:
 metadataCaptionExtractionTrigger:
   name: uwf-fasttrack-utility-${param:key}-metadataCaptionExtractionTrigger
   handler: functions/metadata_caption_extraction_trigger.handler
-  lambdaInsights: true
   layers:
     - Ref: UWFFastTrackUtilityLambdaLayer
     - ${cf:uwf-${opt:stage}-${opt:region}-fsp-common-utility-${opt:stage}.UWFFSPCommonUtilityLayerLambdaLayerQualifiedArn}
@@ -127,7 +121,6 @@ metadataCaptionExtractionTrigger:
 pollForFastTrack:
   name: uwf-fasttrack-utility-${param:key}-pollForFastTrack
   handler: functions/poll_for_fasttrack.handler
-  lambdaInsights: true
   layers:
     - Ref: UWFFastTrackUtilityLambdaLayer
     - ${cf:uwf-${opt:stage}-${opt:region}-fsp-common-utility-${opt:stage}.UWFFSPCommonUtilityLayerLambdaLayerQualifiedArn}
@@ -147,7 +140,6 @@ pollForFastTrack:
 consolidateResponse:
   name: uwf-fasttrack-utility-${param:key}-consolidateResponse
   handler: functions/consolidate_response.handler
-  lambdaInsights: true
   layers:
     - Ref: UWFFastTrackUtilityLambdaLayer
     - ${cf:uwf-${opt:stage}-${opt:region}-fsp-common-utility-${opt:stage}.UWFFSPCommonUtilityLayerLambdaLayerQualifiedArn}
@@ -164,7 +156,6 @@ consolidateResponse:
 sendFileLookupResponse:
   name: uwf-fasttrack-utility-${param:key}-sendFileLookupResponse
   handler: functions/send_file_lookup_response.handler
-  lambdaInsights: true
   layers:
     - Ref: UWFFastTrackUtilityLambdaLayer
     - ${cf:uwf-${opt:stage}-${opt:region}-fsp-common-utility-${opt:stage}.UWFFSPCommonUtilityLayerLambdaLayerQualifiedArn}
