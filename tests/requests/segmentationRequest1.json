@@ -1,0 +1,72 @@
+{
+  "isDependentMaterialOptional": true,
+  "languages": [
+    "en-US",
+    "ko-KR",
+    "en-GB"
+  ],
+  "provider": "vidispine",
+  "assetId": "HDSS2606A",
+  "chooseAlternateSource": false,
+  "audioLanguage": [
+    "en-US",
+    "ko-KR",
+    "en-GB"
+  ],
+  "restorePath": "s3://uwf-fsp-wip-uat-us-east-1/cachedLocation",
+  "fallBackProvider": "S3",
+  "fallbackProviderDetails": {
+    "path": "",
+    "prefixType": "dsid",
+    "flightStartTime": "2025-06-24T00:00:00Z",
+    "selection": "dateAscending",
+    "requestType": "segmentation",
+    "prefix": "HDSS2606A",
+    "waitTillForFastTrack": "1800",
+    "language": null,
+    "type": "Video",
+    "jobType": "{\"video\":[\"mov\",\"mxf\"],\"caption\":[\"scc\",\"timed text\",\"timedtext\"],\"subtitle\":[\"scc\",\"vtt\"],\"metadata\": [\"json\"]}",
+    "s3Bucket": "fasttrack-submission-master-storage-uat-us-east-1"
+  },
+  "skipDownload": false,
+  "assetType": "video",
+  "responseQueue": "https://sqs.us-east-1.amazonaws.com/625692169445/uwf-uat-smart-retrieval-response-shared10",
+  "enableNewVidispineAPI": true,
+  "allowSubmissionMaster": false,
+  "delay": 0,
+  "enableDubCardRestAPICallLogic": "true",
+  "isVMSRequest": false,
+  "isBarcodeRequest": false,
+  "request_id": "89242ae3-a30c-42af-8109-d4aaf3702d50-HDSS2606A",
+  "priority": 1,
+  "rushReason": "NA",
+  "correlationData": {
+    "externalReferenceId": "201680417_201680418",
+    "correlationData": "PTSFASTSEG1108T1_295d7f26-34fd-4f10-8177-d217b909e2cc",
+    "processInstanceId": "870efcf5-769b-11f0-86f7-124e73f1868b",
+    "workorderCode": "PTSFASTSEG1108T1",
+    "sourceSystem": "UWF4",
+    "ignoreErrorAndProcess": true
+  },
+  "enableVMSRestAPI": true,
+  "reEncode": true,
+  "present_in_central_repo": false,
+  "material_id": null,
+  "video_material_id": null,
+  "source": "s3",
+  "parent_request_id": "870efcf5-769b-11f0-86f7-124e73f1868b-201680418-PTSFASTSEG1108T1",
+  "dsid": "HDSS2606A",
+  "stepInfo": [
+    {
+      "step": "File Lookup in S3",
+      "requestSentOn": 1754907119582,
+      "requestCompletedOn": 1754907119582
+    }
+  ],
+  "Repository": "vidispine",
+  "file": "HDSS2606A.mov",
+  "kind": "",
+  "lineItemId": "201680418",
+  "isMetadataExtractionRequired": true,
+  "isCaptionExtractionRequired": false
+}
