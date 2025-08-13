@@ -1,4 +1,6 @@
 {
+  "taskToken": "TESTTOKEN",
+  "input": {
   "isDependentMaterialOptional": true,
   "languages": [
     "en-US",
@@ -69,4 +71,5 @@
   "lineItemId": "201680418",
   "isMetadataExtractionRequired": true,
   "isCaptionExtractionRequired": false
+}
 }
