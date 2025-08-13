@@ -29,7 +29,7 @@ def handler(event, context):
     fallback_provider_details = event.get('fallbackProviderDetails')
     s3_type = fallback_provider_details['type']
     bucket_name = fallback_provider_details['s3Bucket']
-    prefix = fallback_provider_details.get(const.SEGMENTATION_PREFIX)
+    prefix = fallback_provider_details.get('prefix')
     allowed_format_for_type = json.loads(fallback_provider_details.get('jobType'))
     extension = allowed_format_for_type.get(const.METADATA)[0]
     metadata_file_name = f"{prefix}.{extension}"

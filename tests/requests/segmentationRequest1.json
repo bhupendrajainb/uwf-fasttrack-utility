@@ -70,6 +70,58 @@
   "kind": "",
   "lineItemId": "201680418",
   "isMetadataExtractionRequired": true,
-  "isCaptionExtractionRequired": false
+  "isCaptionExtractionRequired": false,
+    "metadata": {
+    "s3://fasttrack-submission-master-storage-uat-us-east-1/HDSS2606A.mov": {
+      "audioBitsPerSample": "24",
+      "audioSampleRate": "48000",
+      "chromaSubsampling": "4:2:2",
+      "colorSpace": "YUV",
+      "dropFrame": "False",
+      "duration": "1439.104",
+      "fileExtension": "mov",
+      "fileFormat": "MOV",
+      "fileRuntime": "00:23:59.104",
+      "fileSize": "30836611128",
+      "frameCount": "34504",
+      "frameRate": "23.98",
+      "height": "1080",
+      "pictureAverageFrameRate": "23.98",
+      "pictureBitRate": "162196956",
+      "pictureCodec": "ProRes",
+      "pictureCodecIdentifier": "apch",
+      "pictureDisplayAspectRatio": "16:9",
+      "pictureFrameRate": "23.98",
+      "pictureHeight": "1080",
+      "pictureWidth": "1920",
+      "pixelAspectRatio": "1.000",
+      "primaryAudioCodec": "PCM",
+      "scanType": "Progressive",
+      "startSmpte": "00:58:27:00",
+      "startTimecode": "00:58:27:00",
+      "trackChannels": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "videoStartTime": "3510.507",
+      "width": "1920",
+      "audioPid": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ]
+    }
+  }
 }
 }
