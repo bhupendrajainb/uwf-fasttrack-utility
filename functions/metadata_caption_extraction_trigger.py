@@ -9,7 +9,7 @@ import time
 from uwf_fsp_common_utility.aws.dynamodb.dynamodb_utils import get_records_by_primary_key, store_data_in_table, \
     update_data_in_table
 from uwf_fsp_common_utility.aws.sns.sns_utils import sns_publish_message
-from uwf_fsp_common_utility.aws.s3.s3_utils import copy_file_in_s3
+from uwf_fsp_common_utility.aws.s3.s3_utils import copy_file_in_s3, read_from_s3
 from shared.config.fasttrack import config
 from botocore.config import Config
 
@@ -59,6 +59,27 @@ def handler(event, context):
                             )
                             return
 
+                    if bool(extension) and extension.lower() in ['json']:
+                        req_info = get_records_by_primary_key(segmentation_details_table,
+                                                              {'fileName': key, 'dsid': 'dsid'})
+                        if bool(req_info):
+                            req_info = req_info[0]
+                            check_assets_token = req_info.get('checkAssetsTaskToken')
+                            response = json.loads(req_info.get("checkAssetsData"))
+                            if const.METADATA in response:
+                                metadata = response.get(const.METADATA)
+                                metadata_response = read_from_s3(bucket, key)
+                                for key, value in metadata.items():
+                                    value[const.METADATA_CONTENT] = metadata_response
+                                    metadata[key] = value
+                                response[const.METADATA] = metadata
+                            else:
+                                response[const.METADATA_FILE] = key
+                            STEP_FUNCTIONS_CLIENT.send_task_success(
+                                taskToken=check_assets_token,
+                                output=json.dumps(response)
+                            )
+                            return
 
                     req_info = get_records_by_primary_key(segmentation_details_table,
                                                           {'fileName': key, 'dsid': dsid})

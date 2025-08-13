@@ -15,6 +15,7 @@ from shared.config.fasttrack import config as err_config
 from shared import error
 from datetime import datetime
 from uwf_fsp_common_utility.aws.dynamodb.dynamodb_utils import get_records_by_primary_key, store_data_in_table, update_data_in_table
+from uwf_fsp_common_utility.aws.s3.s3_utils import read_from_s3
 
 logger = logging.getLogger()
 logger.setLevel(logging.DEBUG)
@@ -56,6 +57,10 @@ def handler(event, context):
                         else:
                             bucket_name = request_asset_obj.get('s3Bucket')
                         ffprobe_metadata = body.get('metadata')
+                        if const.METADATA_FILE in request_asset_obj:
+                            metadata_file_name = request_asset_obj.get(const.METADATA_FILE)
+                            metadata_file_response = read_from_s3(bucket_name, metadata_file_name)
+                            ffprobe_metadata[const.METADATA_CONTENT] = metadata_file_response
                         response['metadata'] = ffprobe_metadata
                         s3_path = list(ffprobe_metadata.keys())[0]
                         file_name = s3_path.split("/")[-1]

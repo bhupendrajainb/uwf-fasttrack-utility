@@ -48,7 +48,7 @@ uwfFastTrackUtilityStepFunction:
                             executionId.$: $$.Execution.Name
                             input.$: $
                             taskToken.$: $$.Task.Token
-                        Next: Send Response
+                        Next: Is Segmentation Required
                         Retry:
                           [
                             {
@@ -62,6 +62,41 @@ uwfFastTrackUtilityStepFunction:
                               IntervalSeconds: 20,
                               MaxAttempts: 3,
                               BackoffRate: 3,
+                            },
+                          ]
+                      Is Segmentation Required:
+                        Type: Choice
+                        Choices:
+                          - And:
+                              - Variable: $.fallbackProviderDetails.requestType
+                                IsPresent: true
+                              - Variable: $.fallbackProviderDetails.requestType
+                                StringEquals: segmentation
+                            Next: Read Segmentation Information
+                        Default: Send Response
+                      Read Segmentation Information:
+                        Type: Task
+                        Next: Send Response
+                        Resource: arn:aws:states:::lambda:invoke.waitForTaskToken
+                        Parameters:
+                          FunctionName:
+                            Fn::GetAtt: [ readSegmentationInformation, Arn ]
+                          Payload:
+                            executionId.$: $$.Execution.Name
+                            input.$: $
+                            taskToken.$: $$.Task.Token
+                        Retry:
+                          [
+                            {
+                              ErrorEquals:
+                                [
+                                  "Lambda.ServiceException",
+                                  "Lambda.AWSLambdaException",
+                                  "Lambda.SdkClientException",
+                                ],
+                              IntervalSeconds: 20,
+                              MaxAttempts: 2,
+                              BackoffRate: 2,
                             },
                           ]
                       Send Response:
