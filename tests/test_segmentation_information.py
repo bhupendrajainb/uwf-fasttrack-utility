@@ -10,6 +10,8 @@ def test_segmentation_request(monkeypatch, event, context):
     monkeypatch.setenv('epd_host', 'http://endpoint-service.use1.stage.aws.viacbs.tech')
     from functions import segmentation_information
     monkeypatch.setattr(segmentation_information, "check_file_exists_in_s3", lambda *args, **kwargs: True)
+    monkeypatch.setattr(segmentation_information, "update_data_in_table", lambda *args, **kwargs: True)
+    monkeypatch.setattr(segmentation_information, "store_data_in_table", lambda *args, **kwargs: True)
     segmentation_response = segmentation_information.handler(event, context)
     print('Segmentation Response: ', segmentation_response)
     # ddiff = DeepDiff(fasttrack_video_slingshot_request, expected_slingshot_request, ignore_order=True)
