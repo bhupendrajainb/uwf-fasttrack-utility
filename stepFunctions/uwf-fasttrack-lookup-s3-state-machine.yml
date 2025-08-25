@@ -117,7 +117,7 @@ uwfFastTrackUtilityStepFunction:
                             executionId.$: $$.Execution.Name
                             input.$: $
                             taskToken.$: $$.Task.Token
-                        Next: Is Segmentation Required
+                        Next: Send Response
                         Retry:
                           [
                             {
