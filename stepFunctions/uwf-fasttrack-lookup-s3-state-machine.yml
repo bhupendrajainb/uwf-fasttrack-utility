@@ -31,7 +31,7 @@ uwfFastTrackUtilityStepFunction:
                 Type: Task
                 Resource:
                   Fn::GetAtt: [ checkFileInS3Bucket, Arn ]
-                Next: Is Segmentation Required
+                Next: File Found ?
                 Retry:
                   [
                     {
