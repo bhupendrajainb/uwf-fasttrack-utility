@@ -24,8 +24,77 @@ uwfFastTrackUtilityStepFunction:
                   - And:
                       - Variable: $.fallbackProviderDetails
                         IsPresent: true
-                    Next: Parallel Lookup
+                    Next: File Lookup in S3
                 Default: Parallel
+
+              File Lookup in S3:
+                Type: Task
+                Resource:
+                  Fn::GetAtt: [ checkFileInS3Bucket, Arn ]
+                Next: Is Segmentation Required
+                Retry:
+                  [
+                    {
+                      ErrorEquals:
+                        [
+                          "States.Timeout",
+                          "Lambda.ServiceException",
+                          "Lambda.AWSLambdaException",
+                          "Lambda.SdkClientException",
+                        ],
+                      IntervalSeconds: 20,
+                      MaxAttempts: 3,
+                      BackoffRate: 3,
+                    },
+                  ]
+
+              File Found ?:
+                Type: Choice
+                Choices:
+                  - And:
+                      - Variable: $.isFilePresent
+                        IsPresent: True
+                      - Variable: $.isFilePresent
+                        BooleanEquals: False
+                    Next: Parallel Lookup
+                Default: Is Segmentation Required
+
+              Is Segmentation Required:
+                Type: Choice
+                Choices:
+                  - And:
+                      - Variable: $.fallbackProviderDetails.requestType
+                        IsPresent: true
+                      - Variable: $.fallbackProviderDetails.requestType
+                        StringEquals: segmentation
+                    Next: Read Segmentation Information
+                Default: Parallel
+
+              Read Segmentation Information:
+                Type: Task
+                Next: Parallel
+                Resource: arn:aws:states:::lambda:invoke.waitForTaskToken
+                Parameters:
+                  FunctionName:
+                    Fn::GetAtt: [ readSegmentationInformation, Arn ]
+                  Payload:
+                    executionId.$: $$.Execution.Name
+                    input.$: $
+                    taskToken.$: $$.Task.Token
+                Retry:
+                  [
+                    {
+                      ErrorEquals:
+                        [
+                          "Lambda.ServiceException",
+                          "Lambda.AWSLambdaException",
+                          "Lambda.SdkClientException",
+                        ],
+                      IntervalSeconds: 20,
+                      MaxAttempts: 2,
+                      BackoffRate: 2,
+                    },
+                  ]
 
               Parallel Lookup:
                 Type: Parallel
@@ -36,14 +105,14 @@ uwfFastTrackUtilityStepFunction:
                     ResultPath: $.error
                     Next: Consolidate Response
                 Branches:
-                  - StartAt: File Lookup in S3
+                  - StartAt: Wait for File in S3
                     States:
-                      File Lookup in S3:
+                      Wait for File in S3:
                         Type: Task
                         Resource: arn:aws:states:::lambda:invoke.waitForTaskToken
                         Parameters:
                           FunctionName:
-                            Fn::GetAtt: [ checkFileInS3Bucket, Arn ]
+                            Fn::GetAtt: [ waitForFileInS3, Arn ]
                           Payload:
                             executionId.$: $$.Execution.Name
                             input.$: $
@@ -64,41 +133,7 @@ uwfFastTrackUtilityStepFunction:
                               BackoffRate: 3,
                             },
                           ]
-                      Is Segmentation Required:
-                        Type: Choice
-                        Choices:
-                          - And:
-                              - Variable: $.fallbackProviderDetails.requestType
-                                IsPresent: true
-                              - Variable: $.fallbackProviderDetails.requestType
-                                StringEquals: segmentation
-                            Next: Read Segmentation Information
-                        Default: Send Response
-                      Read Segmentation Information:
-                        Type: Task
-                        Next: Send Response
-                        Resource: arn:aws:states:::lambda:invoke.waitForTaskToken
-                        Parameters:
-                          FunctionName:
-                            Fn::GetAtt: [ readSegmentationInformation, Arn ]
-                          Payload:
-                            executionId.$: $$.Execution.Name
-                            input.$: $
-                            taskToken.$: $$.Task.Token
-                        Retry:
-                          [
-                            {
-                              ErrorEquals:
-                                [
-                                  "Lambda.ServiceException",
-                                  "Lambda.AWSLambdaException",
-                                  "Lambda.SdkClientException",
-                                ],
-                              IntervalSeconds: 20,
-                              MaxAttempts: 2,
-                              BackoffRate: 2,
-                            },
-                          ]
+
                       Send Response:
                         Type: Task
                         End: true

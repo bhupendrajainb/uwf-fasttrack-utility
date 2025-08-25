@@ -4,7 +4,6 @@ from datetime import datetime
 
 import boto3
 import json
-import hashlib
 import time
 
 import shared.utils.const as const
@@ -19,6 +18,8 @@ logger = logging.getLogger()
 logger.setLevel(logging.DEBUG)
 
 segmentation_details_table = os.getenv('segmentationDetailsTable')
+segmentation_status_table = os.getenv(const.SEGMENTATION_STATUS_TABLE)
+
 
 # fallbackProviderDetails : {
 # 	"s3Bucket" =
@@ -42,9 +43,6 @@ allowed_format_for_type = {
 def handler(event, context):
     response = {}
     print('Event of S3 Check File: ', event)
-    task_token = event.get('taskToken')
-    event = event.get('input')
-
     validate_request(event)
     fallback_provider_details = event['fallbackProviderDetails']
     s3_type = fallback_provider_details['type']
@@ -62,31 +60,11 @@ def handler(event, context):
             time_zone_info = start_time.tzinfo
             current_date_time = datetime.now(tz=time_zone_info)
             if current_date_time < start_time:
-                extension = ''
-                if s3_type.lower() == 'video':
-                    extension = 'mxf'
-                elif s3_type.lower() == 'caption':
-                    extension = 'scc'
-                file = prefix + "." + extension
-                s3_file_path = const.S_3_S.format(bucket_name, file)
-                # hash_id = str(hashlib.md5(s3_file_path.encode()).hexdigest())
-                correlation_data = event.get(const.CORRELATION_DATA)
-                external_reference_id = correlation_data.get('externalReferenceId')
-                work_order_code = correlation_data.get('workorderCode')
-                line_item_id = external_reference_id.split("_")[1]
-                omf_order_id = external_reference_id.split("_")[0]
-                req_info = get_records_by_primary_key(segmentation_details_table, {'fileName': file, 'dsid': prefix})
-
-                store_data_in_table(segmentation_details_table,
-                                    {'fileName': file, 'dsid': prefix, 'workOrderCode': work_order_code, 'lineItemId': line_item_id, 'omfOrderId': omf_order_id,'checkAssetsTaskToken': task_token, 'checkAssetsData': json.dumps(event), 'fasttrackStatus': const.WAITING})
-                event['isPollingRequired'] = True
-                event['waitTill'] = int(fallback_provider_details.get('waitTillForFastTrack', 120))
+                event[const.IS_FILE_PRESENT] = False
             else:
-                raise Exception('No files found in S3 for ' + s3_type + ' with prefix ' + prefix)
+                raise Exception(f'No files found in FastTrack Bucket {bucket_name} for {s3_type} with prefix {prefix}')
         else:
-            resume_node = True
             event['file'] = file
-            step_info = event.get('stepInfo')
             step_info = []
             event['stepInfo'] = [
                 {
@@ -97,19 +75,17 @@ def handler(event, context):
             ]
 
             s3_file_path = const.S_3_S.format(bucket_name, file)
-            # hash_id = str(hashlib.md5(s3_file_path.encode()).hexdigest())
             correlation_data = event.get(const.CORRELATION_DATA)
             external_reference_id = correlation_data.get('externalReferenceId')
             work_order_code = correlation_data.get('workorderCode')
             line_item_id = external_reference_id.split("_")[1]
             omf_order_id = external_reference_id.split("_")[0]
-            req_info = get_records_by_primary_key(segmentation_details_table, {'fileName': file, 'dsid': prefix})
+            req_info = get_records_by_primary_key(segmentation_status_table, {'fileName': file, 'lineItemId': line_item_id})
             if bool(req_info):
                 req_info = req_info[0]
-                update_data_in_table(segmentation_details_table, {'fileName': file, 'dsid': prefix}, {'lineItemId': line_item_id, 'omfOrderId': omf_order_id})
+                update_data_in_table(segmentation_status_table, {'fileName': file, 'lineItemId': line_item_id}, {'omfOrderId': omf_order_id})
             else:
-                store_data_in_table(segmentation_details_table, {'fileName': file, 'dsid': prefix, 'workOrderCode': work_order_code, 'lineItemId': line_item_id, 'omfOrderId': omf_order_id})
-            # event['hashId'] = hash_id
+                store_data_in_table(segmentation_status_table, {'fileName': file, 'lineItemId': line_item_id, 'workOrderCode': work_order_code, 'omfOrderId': omf_order_id})
             event['kind'] = ''
             # event['metadata_file'] = metadata_file
             event[const.LINE_ITEM_ID] = line_item_id
@@ -123,18 +99,7 @@ def handler(event, context):
                 correlation_data['assetType'] = event.get('assetType')
                 correlation_data['request_asset_obj'] = json.dumps(event)
                 event.update({const.CORRELATION_DATA: correlation_data})
-                try:
-                    sf_client = boto3.client('stepfunctions')
-                    sf_client.send_task_success(
-                        taskToken=task_token,
-                        output=json.dumps(event)
-                    )
-                except Exception as e:
-                    print("Error in send_task_success: ", e)
-                    return False
                 return event
-            # req_info = db.fetch_request_info_by_id(hash_id, prefix)
-            # req_info = get_records_by_primary_key(segmentation_details_table, {'hashID': hash_id, 'dsid': prefix})[0]
             if bool(req_info):
                 metadata_extraction_status = req_info.get('metadataExtractionStatus')
                 caption_extraction_status = req_info.get('captionExtractionStatus')
@@ -168,22 +133,6 @@ def handler(event, context):
             if not event.get('isMetadataExtractionRequired') and not event.get('isCaptionExtractionRequired'):
                 update_data_in_table(segmentation_details_table,
                                      {'fileName': file, 'dsid': prefix},{'fasttrackStatus': 'succeeded'})
-
-            if resume_node:
-                try:
-                    sf_client = boto3.client('stepfunctions')
-                    sf_client.send_task_success(
-                        taskToken=task_token,
-                        output=json.dumps(event)
-                    )
-                except Exception as e:
-                    print("Error in send_task_success: ", e)
-                    return False
-            else:
-                update_data_in_table(segmentation_details_table,
-                                    {'fileName': file, 'dsid': prefix}, {'workOrderCode': work_order_code,
-                                     'lineItemId': line_item_id, 'omfOrderId': omf_order_id,
-                                     'checkAssetsTaskToken': task_token, 'checkAssetsData': json.dumps(event)})
 
         return event
     if file is not None:
