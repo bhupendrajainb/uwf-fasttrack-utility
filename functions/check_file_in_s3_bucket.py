@@ -62,7 +62,7 @@ def handler(event, context):
             if current_date_time < start_time:
                 event[const.IS_FILE_PRESENT] = False
             else:
-                raise Exception(f'No files found in FastTrack Bucket {bucket_name} for {s3_type} with prefix {prefix}')
+                raise Exception(f'No files found in Bucket {bucket_name} for {s3_type} with {prefix}')
         else:
             event['file'] = file
             step_info = []
