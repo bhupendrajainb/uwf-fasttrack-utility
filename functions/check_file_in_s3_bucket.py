@@ -80,12 +80,12 @@ def handler(event, context):
             work_order_code = correlation_data.get('workorderCode')
             line_item_id = external_reference_id.split("_")[1]
             omf_order_id = external_reference_id.split("_")[0]
-            req_info = get_records_by_primary_key(segmentation_status_table, {'fileName': file, 'lineItemId': line_item_id})
+            req_info = get_records_by_primary_key(segmentation_details_table, {'fileName': file, 'dsid': prefix})
             if bool(req_info):
                 req_info = req_info[0]
-                update_data_in_table(segmentation_status_table, {'fileName': file, 'lineItemId': line_item_id}, {'omfOrderId': omf_order_id})
+                update_data_in_table(segmentation_details_table, {'fileName': file, 'dsid': prefix}, {'lineItemId': line_item_id, 'omfOrderId': omf_order_id})
             else:
-                store_data_in_table(segmentation_status_table, {'fileName': file, 'lineItemId': line_item_id, 'workOrderCode': work_order_code, 'omfOrderId': omf_order_id})
+                store_data_in_table(segmentation_details_table, {'fileName': file, 'dsid': prefix, 'workOrderCode': work_order_code, 'lineItemId': line_item_id, 'omfOrderId': omf_order_id})
             event['kind'] = ''
             # event['metadata_file'] = metadata_file
             event[const.LINE_ITEM_ID] = line_item_id
