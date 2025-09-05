@@ -1,0 +1,102 @@
+{
+  "executionId": "0a6e14d3-da2f-4ad4-99e3-2b9838af2832-HDSS2606A",
+  "taskToken": "TESTTOKEN",
+  "input": {
+    "Repository": "vidispine",
+    "allowSubmissionMaster": "False",
+    "assetId": "HDSS2606A",
+    "assetType": "caption",
+    "chooseAlternateSource": "False",
+    "correlationData": {
+      "assetType": "caption",
+      "correlationData": "PTSFASTSEG2608T1_81b179e9-4b51-491f-9b28-08c49d8f8dfa",
+      "externalReferenceId": "201703920_201703923",
+      "file": "HDSS2606A.scc",
+      "id": "HDSS2606A",
+      "ignoreErrorAndProcess": "True",
+      "lineItemId": "201703923",
+      "processInstanceId": "f87ab600-8288-11f0-90d6-12d58a490a2b",
+      "request_asset_obj": "{\"isDependentMaterialOptional\": \"True\", \"languages\": [\"en-US\"], \"provider\": \"vidispine\", \"assetId\": \"HDSS2606A\", \"chooseAlternateSource\": \"False\", \"restorePath\": \"s3://uwf-fsp-wip-uat-us-east-1/cachedLocation\", \"fallBackProvider\": \"S3\", \"fallbackProviderDetails\": {\"path\": \"\", \"prefixType\": \"dsid\", \"flightStartTime\": \"2025-06-24T00:00:00Z\", \"selection\": \"dateAscending\", \"requestType\": \"segmentation\", \"prefix\": \"HDSS2606A\", \"captionExtraction\": \"timed-text-convert\", \"waitTillForFastTrack\": \"1800\", \"language\": \"en-US\", \"type\": \"Caption\", \"jobType\": {\"video\": [\"mov\", \"mxf\"], \"caption\": [\"scc\", \"timed text\", \"timedtext\"], \"subtitle\": [\"scc\", \"vtt\"], \"metadata\": [\"json\"]}, \"s3Bucket\": \"fasttrack-submission-master-storage-uat-us-east-1\"}, \"skipDownload\": \"False\", \"assetType\": \"caption\", \"responseQueue\": \"https://sqs.us-east-1.amazonaws.com/625692169445/uwf-uat-smart-retrieval-response-shared10\", \"enableNewVidispineAPI\": \"True\", \"allowSubmissionMaster\": \"False\", \"use_subtitle_source\": \"False\", \"delay\": 60, \"enableDubCardRestAPICallLogic\": \"True\", \"isVMSRequest\": \"False\", \"isBarcodeRequest\": \"False\", \"request_id\": \"0a6e14d3-da2f-4ad4-99e3-2b9838af2832-HDSS2606A\", \"priority\": 1, \"rushReason\": \"NA\", \"correlationData\": {\"externalReferenceId\": \"201703920_201703923\", \"correlationData\": \"PTSFASTSEG2608T1_81b179e9-4b51-491f-9b28-08c49d8f8dfa\", \"processInstanceId\": \"f87ab600-8288-11f0-90d6-12d58a490a2b\", \"workorderCode\": \"PTSFASTSEG2608T1\", \"sourceSystem\": \"UWF4\", \"ignoreErrorAndProcess\": \"True\", \"assetType\": \"caption\", \"request_asset_obj\": {\"isDependentMaterialOptional\": \"True\", \"languages\": [\"en-US\"], \"provider\": \"vidispine\", \"assetId\": \"HDSS2606A\", \"chooseAlternateSource\": \"False\", \"restorePath\": \"s3://uwf-fsp-wip-uat-us-east-1/cachedLocation\", \"fallBackProvider\": \"S3\", \"fallbackProviderDetails\": {\"path\": \"\", \"prefixType\": \"dsid\", \"flightStartTime\": \"2025-06-24T00:00:00Z\", \"selection\": \"dateAscending\", \"requestType\": \"segmentation\", \"prefix\": \"HDSS2606A\", \"captionExtraction\": \"timed-text-convert\", \"waitTillForFastTrack\": \"1800\", \"language\": \"en-US\", \"type\": \"Caption\", \"jobType\": \"{\"video\":[\"mov\",\"mxf\"],\"caption\":[\"scc\",\"timed text\",\"timedtext\"],\"subtitle\":[\"scc\",\"vtt\"],\"metadata\": [\"json\"]}\", \"s3Bucket\": \"fasttrack-submission-master-storage-uat-us-east-1\"}, \"skipDownload\": \"False\", \"assetType\": \"caption\", \"responseQueue\": \"https://sqs.us-east-1.amazonaws.com/625692169445/uwf-uat-smart-retrieval-response-shared10\", \"enableNewVidispineAPI\": \"True\", \"allowSubmissionMaster\": \"False\", \"use_subtitle_source\": \"False\", \"delay\": 60, \"enableDubCardRestAPICallLogic\": \"True\", \"isVMSRequest\": \"False\", \"isBarcodeRequest\": \"False\", \"request_id\": \"0a6e14d3-da2f-4ad4-99e3-2b9838af2832-HDSS2606A\", \"priority\": 1, \"rushReason\": \"NA\", \"correlationData\": {\"externalReferenceId\": \"201703920_201703923\", \"correlationData\": \"PTSFASTSEG2608T1_81b179e9-4b51-491f-9b28-08c49d8f8dfa\", \"processInstanceId\": \"f87ab600-8288-11f0-90d6-12d58a490a2b\", \"workorderCode\": \"PTSFASTSEG2608T1\", \"sourceSystem\": \"UWF4\", \"ignoreErrorAndProcess\": \"True\", \"assetType\": \"caption\"}, \"enableVMSRestAPI\": \"True\", \"reEncode\": \"True\", \"present_in_central_repo\": \"False\", \"material_id\": null, \"video_material_id\": null, \"source\": \"s3\", \"parent_request_id\": \"f87ab600-8288-11f0-90d6-12d58a490a2b-201703923-PTSFASTSEG2608T1\", \"dsid\": \"HDSS2606A\", \"stepInfo\": [{\"step\": \"File Lookup in S3\", \"requestSentOn\": 1756218607162, \"requestCompletedOn\": 1756218607162}], \"Repository\": \"vidispine\", \"file\": \"HDSS2606A.scc\", \"kind\": \"\", \"lineItemId\": \"201703923\", \"video_file\": \"HDSS2606A.mov\", \"status\": \"Succeeded\", \"sst_id\": \"\", \"isMetadataExtractionRequired\": \"True\"}, \"request_id\": \"f87ab600-8288-11f0-90d6-12d58a490a2b-201703923-PTSFASTSEG2608T1\", \"file\": \"HDSS2606A.scc\", \"id\": \"HDSS2606A\", \"lineItemId\": \"201703923\"}, \"enableVMSRestAPI\": \"True\", \"reEncode\": \"True\", \"present_in_central_repo\": \"False\", \"material_id\": null, \"video_material_id\": null, \"source\": \"s3\", \"parent_request_id\": \"f87ab600-8288-11f0-90d6-12d58a490a2b-201703923-PTSFASTSEG2608T1\", \"dsid\": \"HDSS2606A\", \"stepInfo\": [{\"step\": \"File Lookup in S3\", \"requestSentOn\": 1756218607162, \"requestCompletedOn\": 1756218607162}, {\"step\": \"Metadata Extraction\", \"requestSentOn\": 1756218607162, \"requestCompletedOn\": 1756826023019}], \"Repository\": \"vidispine\", \"file\": \"HDSS2606A.scc\", \"kind\": \"\", \"lineItemId\": \"201703923\", \"video_file\": \"HDSS2606A.mov\", \"status\": \"Succeeded\", \"sst_id\": \"\", \"isMetadataExtractionRequired\": \"True\", \"metadata_file\": \"HDSS2606A.json\"}",
+      "request_id": "f87ab600-8288-11f0-90d6-12d58a490a2b-201703923-PTSFASTSEG2608T1",
+      "sourceSystem": "UWF4",
+      "workorderCode": "PTSFASTSEG2608T1"
+    },
+    "delay": 60,
+    "dsid": "HDSS2606A",
+    "enableDubCardRestAPICallLogic": "True",
+    "enableNewVidispineAPI": "True",
+    "enableVMSRestAPI": "True",
+    "fallBackProvider": "S3",
+    "fallbackProviderDetails": {
+      "captionExtraction": "timed-text-convert",
+      "flightStartTime": "2025-06-24T00:00:00Z",
+      "jobType": {
+        "caption": [
+          "scc",
+          "timed text",
+          "timedtext"
+        ],
+        "metadata": [
+          "json"
+        ],
+        "subtitle": [
+          "scc",
+          "vtt"
+        ],
+        "video": [
+          "mov",
+          "mxf"
+        ]
+      },
+      "language": "en-US",
+      "path": "",
+      "prefix": "HDSS2606A",
+      "prefixType": "dsid",
+      "requestType": "segmentation",
+      "s3Bucket": "fasttrack-submission-master-storage-uat-us-east-1",
+      "selection": "dateAscending",
+      "type": "Caption",
+      "waitTillForFastTrack": "1800"
+    },
+    "file": "HDSS2606A.scc",
+    "isBarcodeRequest": "False",
+    "isDependentMaterialOptional": "True",
+    "isMetadataExtractionRequired": "True",
+    "isVMSRequest": "False",
+    "kind": "",
+    "languages": [
+      "en-US"
+    ],
+    "lineItemId": "201703923",
+    "material_id": null,
+    "metadata_file": "HDSS2606A.json",
+    "parent_request_id": "f87ab600-8288-11f0-90d6-12d58a490a2b-201703923-PTSFASTSEG2608T1",
+    "present_in_central_repo": "False",
+    "priority": 1,
+    "provider": "vidispine",
+    "reEncode": "True",
+    "request_id": "0a6e14d3-da2f-4ad4-99e3-2b9838af2832-HDSS2606A",
+    "responseQueue": "https://sqs.us-east-1.amazonaws.com/625692169445/uwf-uat-smart-retrieval-response-shared10",
+    "restorePath": "s3://uwf-fsp-wip-uat-us-east-1/cachedLocation",
+    "rushReason": "NA",
+    "skipDownload": "False",
+    "source": "s3",
+    "sst_id": "",
+    "status": "Succeeded",
+    "stepInfo": [
+      {
+        "requestCompletedOn": 1756218607162,
+        "requestSentOn": 1756218607162,
+        "step": "File Lookup in S3"
+      },
+      {
+        "requestCompletedOn": 1756826023019,
+        "requestSentOn": 1756218607162,
+        "step": "Metadata Extraction"
+      }
+    ],
+    "use_subtitle_source": "False",
+    "video_file": "HDSS2606A.mov",
+    "video_material_id": null
+  }
+}
