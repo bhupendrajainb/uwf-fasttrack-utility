@@ -1,0 +1,81 @@
+{
+  "executionId": "f3a7ef85-4ac7-452a-a983-5a1c7bac89a1-1756802987-HDJ30086A4",
+  "input": {
+    "correlationData": {
+      "executionId": "102f05e4-7d0e-4ed1-b0bb-e9b576d4d613",
+      "file": "HDJ30086A4.mxf",
+      "lineItemId": "1756802987",
+      "id": "HDJ30086A4",
+      "request_asset_obj": "{\"request_id\": \"HDJ30086A4.mxf\", \"dsid\": \"HDJ30086A4\", \"assetType\": \"video\", \"s3Bucket\": \"fasttrack-submission-master-storage-uat-us-east-1\", \"file\": \"HDJ30086A4.mxf\", \"isMetadataExtractionRequired\": true, \"response_queue\": \"https://sqs.us-east-1.amazonaws.com/625692169445/uwf-uat-fasttrack-metadata-caption-extraction-response.fifo\", \"isCaptionExtractionRequired\": true, \"executionId\": \"f3a7ef85-4ac7-452a-a983-5a1c7bac89a1-1756802987-HDJ30086A4\", \"lineItemId\": \"1756802987\"}",
+      "request_id": "HDJ30086A4.mxf",
+      "wfResponseSqs": "https://sqs.us-east-1.amazonaws.com/625692169445/uwf-uat-fasttrack-metadata-extraction-response.fifo",
+      "assetType": "video"
+    },
+    "sst_id": "sst-uat-us-east-1-14cf90f6-c22c-46bd-8964-b50bcba5a212",
+    "status": "Succeeded",
+    "percentageComplete": 100,
+    "kind": "metadata-extract",
+    "executionId": "f3a7ef85-4ac7-452a-a983-5a1c7bac89a1-1756802987-HDJ30086A4",
+    "metadata": {
+      "s3://fasttrack-submission-master-storage-uat-us-east-1/HDJ30086A4.mxf": {
+        "audioBitsPerSample": "24",
+        "audioSampleRate": "48000",
+        "chromaSubsampling": "4:2:2",
+        "colorSpace": "YUV",
+        "dropFrame": "True",
+        "duration": "47.447",
+        "fileExtension": "mxf",
+        "fileFormat": "MXF",
+        "fileRuntime": "00:00:47.447",
+        "fileSize": "327061504",
+        "frameCount": "1422",
+        "frameRate": "29.97",
+        "height": "1080",
+        "pictureAverageFrameRate": "29.97",
+        "pictureBitRate": "50000000",
+        "pictureCodec": "MPEG Video",
+        "pictureCodecIdentifier": "0D01030102046001-0401020201040300",
+        "pictureDisplayAspectRatio": "16:9",
+        "pictureFrameRate": "29.97",
+        "pictureHeight": "1080",
+        "pictureWidth": "1920",
+        "pixelAspectRatio": "1.000",
+        "primaryAudioCodec": "PCM",
+        "scanType": "Interlaced",
+        "startSmpte": "01:24:23;12",
+        "startTimecode": "01:24:23;12",
+        "timedTextLanguages": [
+          "en",
+          "en"
+        ],
+        "timedTextStreamCount": "1",
+        "trackChannels": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "videoBitDepth": "8",
+        "videoStartTime": "5063.392",
+        "width": "1920",
+        "audioPid": [
+          3,
+          4,
+          5,
+          6
+        ]
+      }
+    },
+    "request_id": "HDJ30086A4.mxf",
+    "dsid": "HDJ30086A4",
+    "assetType": "video",
+    "s3Bucket": "fasttrack-submission-master-storage-uat-us-east-1",
+    "file": "HDJ30086A4.mxf",
+    "isMetadataExtractionRequired": true,
+    "response_queue": "https://sqs.us-east-1.amazonaws.com/625692169445/uwf-uat-fasttrack-metadata-caption-extraction-response.fifo",
+    "isCaptionExtractionRequired": true,
+    "lineItemId": "1756802987",
+    "sst-id": ""
+  },
+  "taskToken": "TESTTOKEN"
+}

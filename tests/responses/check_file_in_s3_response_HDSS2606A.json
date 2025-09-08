@@ -1,0 +1,71 @@
+{
+  "isDependentMaterialOptional": true,
+  "languages": [
+    "en-US"
+  ],
+  "provider": "vidispine",
+  "assetId": "HDSS2606A",
+  "chooseAlternateSource": false,
+  "restorePath": "s3://uwf-fsp-wip-uat-us-east-1/cachedLocation",
+  "fallBackProvider": "S3",
+  "fallbackProviderDetails": {
+    "path": "",
+    "prefixType": "dsid",
+    "flightStartTime": "2025-06-24T00:00:00Z",
+    "selection": "dateAscending",
+    "requestType": "segmentation",
+    "prefix": "HDSS2606A",
+    "captionExtraction": "timed-text-convert",
+    "waitTillForFastTrack": "1800",
+    "language": "en-US",
+    "type": "Caption",
+    "jobType": "{\"video\":[\"mov\",\"mxf\"],\"caption\":[\"scc\",\"timed text\",\"timedtext\"],\"subtitle\":[\"scc\",\"vtt\"],\"metadata\": [\"json\"]}",
+    "s3Bucket": "fasttrack-submission-master-storage-uat-us-east-1"
+  },
+  "skipDownload": false,
+  "assetType": "caption",
+  "responseQueue": "https://sqs.us-east-1.amazonaws.com/625692169445/uwf-uat-smart-retrieval-response-shared10",
+  "enableNewVidispineAPI": true,
+  "allowSubmissionMaster": false,
+  "use_subtitle_source": false,
+  "delay": 60,
+  "enableDubCardRestAPICallLogic": "true",
+  "isVMSRequest": false,
+  "isBarcodeRequest": false,
+  "request_id": "0a6e14d3-da2f-4ad4-99e3-2b9838af2832-HDSS2606A",
+  "priority": 1,
+  "rushReason": "NA",
+  "correlationData": {
+    "externalReferenceId": "201703920_201703923",
+    "correlationData": "PTSFASTSEG2608T1_81b179e9-4b51-491f-9b28-08c49d8f8dfa",
+    "processInstanceId": "f87ab600-8288-11f0-90d6-12d58a490a2b",
+    "workorderCode": "PTSFASTSEG2608T1",
+    "sourceSystem": "UWF4",
+    "ignoreErrorAndProcess": true,
+    "assetType": "caption",
+    "request_asset_obj": "{\"isDependentMaterialOptional\": true, \"languages\": [\"en-US\"], \"provider\": \"vidispine\", \"assetId\": \"HDSS2606A\", \"chooseAlternateSource\": false, \"restorePath\": \"s3://uwf-fsp-wip-uat-us-east-1/cachedLocation\", \"fallBackProvider\": \"S3\", \"fallbackProviderDetails\": {\"path\": \"\", \"prefixType\": \"dsid\", \"flightStartTime\": \"2025-06-24T00:00:00Z\", \"selection\": \"dateAscending\", \"requestType\": \"segmentation\", \"prefix\": \"HDSS2606A\", \"captionExtraction\": \"timed-text-convert\", \"waitTillForFastTrack\": \"1800\", \"language\": \"en-US\", \"type\": \"Caption\", \"jobType\": \"{\\\"video\\\":[\\\"mov\\\",\\\"mxf\\\"],\\\"caption\\\":[\\\"scc\\\",\\\"timed text\\\",\\\"timedtext\\\"],\\\"subtitle\\\":[\\\"scc\\\",\\\"vtt\\\"],\\\"metadata\\\": [\\\"json\\\"]}\", \"s3Bucket\": \"fasttrack-submission-master-storage-uat-us-east-1\"}, \"skipDownload\": false, \"assetType\": \"caption\", \"responseQueue\": \"https://sqs.us-east-1.amazonaws.com/625692169445/uwf-uat-smart-retrieval-response-shared10\", \"enableNewVidispineAPI\": true, \"allowSubmissionMaster\": false, \"use_subtitle_source\": false, \"delay\": 60, \"enableDubCardRestAPICallLogic\": \"true\", \"isVMSRequest\": false, \"isBarcodeRequest\": false, \"request_id\": \"0a6e14d3-da2f-4ad4-99e3-2b9838af2832-HDSS2606A\", \"priority\": 1, \"rushReason\": \"NA\", \"correlationData\": {\"externalReferenceId\": \"201703920_201703923\", \"correlationData\": \"PTSFASTSEG2608T1_81b179e9-4b51-491f-9b28-08c49d8f8dfa\", \"processInstanceId\": \"f87ab600-8288-11f0-90d6-12d58a490a2b\", \"workorderCode\": \"PTSFASTSEG2608T1\", \"sourceSystem\": \"UWF4\", \"ignoreErrorAndProcess\": true, \"assetType\": \"caption\"}, \"enableVMSRestAPI\": true, \"reEncode\": true, \"present_in_central_repo\": false, \"material_id\": null, \"video_material_id\": null, \"source\": \"s3\", \"parent_request_id\": \"f87ab600-8288-11f0-90d6-12d58a490a2b-201703923-PTSFASTSEG2608T1\", \"dsid\": \"HDSS2606A\", \"stepInfo\": [{\"step\": \"File Lookup in S3\", \"requestSentOn\": 1756218607162, \"requestCompletedOn\": 1756218607162}], \"Repository\": \"vidispine\", \"file\": \"HDSS2606A.scc\", \"kind\": \"\", \"lineItemId\": \"201703923\", \"video_file\": \"HDSS2606A.mov\", \"status\": \"Succeeded\", \"sst_id\": \"\", \"isMetadataExtractionRequired\": true}"
+  },
+  "enableVMSRestAPI": true,
+  "reEncode": true,
+  "present_in_central_repo": false,
+  "material_id": null,
+  "video_material_id": null,
+  "source": "s3",
+  "parent_request_id": "f87ab600-8288-11f0-90d6-12d58a490a2b-201703923-PTSFASTSEG2608T1",
+  "dsid": "HDSS2606A",
+  "stepInfo": [
+    {
+      "step": "File Lookup in S3",
+      "requestSentOn": 1756218607162,
+      "requestCompletedOn": 1756218607162
+    }
+  ],
+  "Repository": "vidispine",
+  "file": "HDSS2606A.scc",
+  "kind": "",
+  "lineItemId": "201703923",
+  "video_file": "HDSS2606A.mov",
+  "status": "Succeeded",
+  "sst_id": "",
+  "isMetadataExtractionRequired": true
+}
