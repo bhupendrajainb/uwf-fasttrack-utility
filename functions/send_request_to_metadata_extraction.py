@@ -155,7 +155,8 @@ def handler(event, context):
             s3_bucket = input.get('s3Bucket')
         file_name = const.S_3_S.format(s3_bucket, file)
         asset_type = input.get('assetType')
-        if bool(asset_type) and asset_type.lower() == 'caption':
+        is_fasttrack_caption_conversion = fallback_provider_details.get(const.IS_FASTTRACK_CAPTION_CONVERSION)
+        if bool(asset_type) and asset_type.lower() == 'caption' and not bool(is_fasttrack_caption_conversion):
             video_file = input.get('video_file')
             video_file_name = const.S_3_S.format(s3_bucket, video_file)
             sources.append(video_file_name)
