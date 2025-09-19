@@ -201,3 +201,20 @@ waitForFileInS3:
   description: Wait for File in the S3 Bucket
   memorySize: 1024
   timeout: 180
+
+
+fasttrackRequestGeneration:
+  name: uwf-fasttrack-utility-${param:key}-fasttrackRequestGeneration
+  handler: functions/fasttrack_request_generation.handler
+  layers:
+    - Ref: UWFFastTrackUtilityLambdaLayer
+    - ${cf:uwf-${opt:stage}-${opt:region}-fsp-common-utility-${opt:stage}.UWFFSPCommonUtilityLayerLambdaLayerQualifiedArn}
+  tags:
+    Service: lambda
+  environment:
+    sfArn: arn:aws:states:${self:provider.region}:${aws:accountId}:stateMachine:uwf-${self:provider.stage}-fasttrack-lookup-s3
+    fasttrack_bucket: fasttrack-submission-master-storage-${self:provider.stage}-${self:provider.region}
+
+  description: FastTrack Request Generation
+  memorySize: 1024
+  timeout: 180
