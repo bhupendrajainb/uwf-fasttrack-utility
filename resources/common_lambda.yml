@@ -202,6 +202,26 @@ waitForFileInS3:
   memorySize: 1024
   timeout: 180
 
+fastTrackUtilityInvoker:
+  name: uwf-fasttrack-utility-${param:key}-fastTrackUtilityInvoker
+  handler: functions/fasttrack_utility_invoker.handler
+  layers:
+    - Ref: UWFFastTrackUtilityLambdaLayer
+    - ${cf:uwf-${opt:stage}-${opt:region}-fsp-common-utility-${opt:stage}.UWFFSPCommonUtilityLayerLambdaLayerQualifiedArn}
+  tags:
+    Service: lambda
+  environment:
+    ENV: ${opt:stage}
+    sfArn: arn:aws:states:${opt:region}:${aws:accountId}:stateMachine:uwf-${opt:stage}-fasttrack-lookup-s3
+  events:
+    - sqs:
+        arn:
+          Fn::GetAtt:
+            - fastTrackRequestSQSQueue
+            - Arn
+  description: Invoker for the FastTrack Utility Step function
+  memorySize: 1024
+  timeout: 180
 
 fasttrackRequestGeneration:
   name: uwf-fasttrack-utility-${param:key}-fasttrackRequestGeneration
