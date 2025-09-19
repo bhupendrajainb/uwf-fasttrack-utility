@@ -19,6 +19,7 @@ def handler(event, context):
     if is_fasttrack_caption_conversion:
         fallback_provider_details[const.IS_FASTTRACK_CAPTION_CONVERSION] = is_fasttrack_caption_conversion
         fallback_provider_details[const.PREFIX] = event.get(const.VERSION_CODE_DSID)
+        request_map["dsid"] = event.get(const.VERSION_CODE_DSID)
 
     utc_flight_start_time = flight_start_time[0:19] + "Z"
 
@@ -35,6 +36,7 @@ def handler(event, context):
 
     request_map[const.FALLBACK_PROVIDER_DETAILS] = fallback_provider_details
     request_map[const.S3_BUCKET] = activity_static_data.get(const.S3_BUCKET)
+    request_map["assetType"] = material_type
 
     output_params = dict()
     output_params[const.IS_FASTTRACK_CAPTION_CONVERSION] = True

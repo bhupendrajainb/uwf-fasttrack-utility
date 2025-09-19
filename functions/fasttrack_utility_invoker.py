@@ -1,3 +1,5 @@
+import copy
+
 import boto3
 import json
 import os
@@ -22,6 +24,8 @@ def handler(event, context):
 
 def invoke_service(sf_request):
     sf_arn = SF_ARN
+    response_queue = copy.deepcopy(sf_request.get("responseQueue"))
+    sf_request["response_queue"] = response_queue
     try:
         response = client.start_execution(
             stateMachineArn=sf_arn,
