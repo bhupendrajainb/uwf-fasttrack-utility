@@ -98,16 +98,16 @@ Resources:
         - Key: Service
           Value: sqs
 
-    fastTrackRequestSQSQueueDLQ:
-      Type: AWS::SQS::Queue
-      Properties:
-        QueueName: !Sub uwf-${param:key}-fasttrack-utility-request-DLQ
-        VisibilityTimeout: 180
-        ReceiveMessageWaitTimeSeconds: 10
-        MessageRetentionPeriod: 604800
-        Tags:
-          - Key: Service
-            Value: sqs
+  fastTrackRequestSQSQueueDLQ:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: !Sub uwf-${param:key}-fasttrack-utility-request-DLQ
+      VisibilityTimeout: 180
+      ReceiveMessageWaitTimeSeconds: 10
+      MessageRetentionPeriod: 604800
+      Tags:
+        - Key: Service
+          Value: sqs
 
   segmentationDetailsTable:
     Type: AWS::DynamoDB::Table
