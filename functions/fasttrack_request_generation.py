@@ -20,6 +20,7 @@ def handler(event, context):
         fallback_provider_details[const.IS_FASTTRACK_CAPTION_CONVERSION] = is_fasttrack_caption_conversion
         fallback_provider_details[const.PREFIX] = event.get(const.VERSION_CODE_DSID)
         request_map["dsid"] = event.get(const.VERSION_CODE_DSID)
+        request_map[const.LANGUAGE] = 'en-US'
         request_map["isAssetSelectionResponseRequired"] = True
 
     utc_flight_start_time = flight_start_time[0:19] + "Z"
