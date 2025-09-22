@@ -20,5 +20,7 @@ def handler(event, context):
     asset_selection_response["Dsids"] = dsids
     output_params = event.get(const.OUTPUT_PARAMS, {})
     output_params["assetSelectionResponse"] = asset_selection_response
+    output_params["state"] = "Completed"
+    output_params["status"] = "Completed"
     event[const.OUTPUT_PARAMS] = output_params
     return list(event)

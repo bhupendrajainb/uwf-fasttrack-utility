@@ -45,6 +45,8 @@ def handler(event, context):
     output_params[const.IS_FASTTRACK_CAPTION_CONVERSION] = True
     output_params[const.IS_FASTTRACK] = True
     output_params["isS3Source"] = True
+    output_params["state"] = "In Progress"
+    output_params["status"] = "In Progress"
     request_map[const.OUTPUT_PARAMS] = output_params
     return request_map
 
