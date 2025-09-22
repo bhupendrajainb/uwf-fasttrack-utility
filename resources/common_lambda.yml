@@ -238,15 +238,3 @@ fasttrackRequestGeneration:
   description: FastTrack Request Generation
   memorySize: 1024
   timeout: 180
-
-prepareAssetSelectionResponse:
-  name: uwf-fasttrack-utility-${param:key}-prepareAssetSelectionResponse
-  handler: functions/prepare_asset_selection_response.handler
-  layers:
-    - Ref: UWFFastTrackUtilityLambdaLayer
-    - ${cf:uwf-${opt:stage}-${opt:region}-fsp-common-utility-${opt:stage}.UWFFSPCommonUtilityLayerLambdaLayerQualifiedArn}
-  tags:
-    Service: lambda
-  description: FastTrack Request Generation
-  memorySize: 1024
-  timeout: 180

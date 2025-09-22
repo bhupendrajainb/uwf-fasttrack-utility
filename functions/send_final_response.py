@@ -3,6 +3,7 @@ import os
 import json
 
 import shared.utils.sqs_invocation as sqs
+from shared.utils import const
 
 logger = logging.getLogger()
 logger.setLevel(logging.DEBUG)
@@ -31,8 +32,35 @@ def handler(event, context):
     else:
         response_queue = sr_parent_sf_response_queue
 
+    output_params = result.get(const.OUTPUT_PARAMS, {})
+    output_params['state'] = "Completed"
+    output_params['status'] = "Completed"
+    is_fasttrack_caption_conversion = result.get("isFastTrackCaptionConversion")
+    if is_fasttrack_caption_conversion:
+        asset_selection_response = prepare_asset_selection_response(result)
+        output_params['assetSelectionResponse'] = asset_selection_response
+    result[const.OUTPUT_PARAMS] = output_params
+
     response = sqs.send_to_sqs(
                 response_queue,
                 json.dumps(result)
             )
     return response
+
+
+def prepare_asset_selection_response(request):
+    asset_selection_response = dict()
+    materials = dict()
+
+    fallback_provider_details = request.get(const.FALLBACK_PROVIDER_DETAILS)
+    dsid = fallback_provider_details.get(const.PREFIX)
+    materials[dict] = request.get(const.METADATA)
+
+    dsids = [{
+        "requestType": "Program Segment",
+        "dsid": dsid,
+    }]
+
+    asset_selection_response[const.MATERIALS] = materials
+    asset_selection_response["Dsids"] = dsids
+    return asset_selection_response

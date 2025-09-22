@@ -193,7 +193,7 @@ uwfFastTrackUtilityStepFunction:
 
               Parallel:
                 Type: Parallel
-                Next: Asset Selection Response Required?
+                Next: Send Final Response
                 Catch:
                   - ErrorEquals:
                       - States.ALL
@@ -251,37 +251,6 @@ uwfFastTrackUtilityStepFunction:
                             input.$: $
                             taskToken.$: $$.Task.Token
                         End: true
-
-              Asset Selection Response Required?:
-                Type: Choice
-                Choices:
-                  - And:
-                      - Variable: $.isAssetSelectionResponseRequired
-                        IsPresent: True
-                      - Variable: $.isAssetSelectionResponseRequired
-                        BooleanEquals: True
-                    Next: Prepare Asset Selection Response
-                Default: Send Final Response
-
-              Prepare Asset Selection Response:
-                Type: Task
-                Resource:
-                  Fn::GetAtt: [ prepareAssetSelectionResponse, Arn ]
-                Next: Send Final Response
-                Retry:
-                  [
-                    {
-                      ErrorEquals:
-                        [
-                          "Lambda.ServiceException",
-                          "Lambda.AWSLambdaException",
-                          "Lambda.SdkClientException",
-                        ],
-                      IntervalSeconds: 20,
-                      MaxAttempts: 2,
-                      BackoffRate: 2,
-                    },
-                  ]
 
               Send Final Response:
                 Type: Task
