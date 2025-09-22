@@ -193,7 +193,7 @@ uwfFastTrackUtilityStepFunction:
 
               Parallel:
                 Type: Parallel
-                Next: Send Final Response
+                Next: Asset Selection Response Required?
                 Catch:
                   - ErrorEquals:
                       - States.ALL
@@ -252,7 +252,7 @@ uwfFastTrackUtilityStepFunction:
                             taskToken.$: $$.Task.Token
                         End: true
 
-              Asset Selection Response Required ?:
+              Asset Selection Response Required?:
                 Type: Choice
                 Choices:
                   - And:
