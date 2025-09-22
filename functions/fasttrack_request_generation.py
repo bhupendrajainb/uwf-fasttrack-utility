@@ -19,7 +19,7 @@ def handler(event, context):
     if is_fasttrack_caption_conversion:
         fallback_provider_details[const.IS_FASTTRACK_CAPTION_CONVERSION] = is_fasttrack_caption_conversion
         fallback_provider_details[const.PREFIX] = event.get(const.VERSION_CODE_DSID)
-        fallback_provider_details[const.LANGUAGE] = 'en-US'
+        fallback_provider_details[const.LANGUAGE] = event.get("ccLanguage")
         request_map["dsid"] = event.get(const.VERSION_CODE_DSID)
 
         request_map["isAssetSelectionResponseRequired"] = True
