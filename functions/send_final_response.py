@@ -54,7 +54,12 @@ def prepare_asset_selection_response(request):
 
     fallback_provider_details = request.get(const.FALLBACK_PROVIDER_DETAILS)
     dsid = fallback_provider_details.get(const.PREFIX)
-    materials[dict] = request.get(const.METADATA)
+    materials[dsid] = request.get(const.METADATA)
+
+    material_urls = fallback_provider_details.get("materialURL")
+    if bool(material_urls):
+        selected_material_url = material_urls[0]
+        asset_selection_response["selectedMaterialUrl"] = selected_material_url
 
     dsids = [{
         "requestType": "Program Segment",
