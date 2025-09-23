@@ -25,6 +25,7 @@ def handler(event, context):
             error_cause = json.loads(error.get("Cause"))
             error_message = error_cause.get("errorMessage")
             output_params["errorMessage"] = error_message
+            event["errorMessage"] = error_message
 
 
     if "response_queue" in event:
