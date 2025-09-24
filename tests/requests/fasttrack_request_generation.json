@@ -1,0 +1,296 @@
+{
+  "materialURL": [
+    "http://endpoint-service.use1.stage.aws.viacbs.tech/endpoint-profile/api/v3/epd-service/4497401/material/4490660"
+  ],
+  "static_data": {
+  "allowedFormatTypeForDSID": {"video":["mov","mxf"],"caption":["scc","timed text","timedtext"],"subtitle":["scc","vtt"],"metadata": ["json"]},
+  "s3Bucket": "fasttrack-submission-master-storage-uat-us-east-1"
+},
+  "metadata": {
+    "tveItemName": "The Daily Show 30004 ",
+    "fileName": "COMEDYCENTRAL_THEDAILYSHOW_30037_HD",
+    "stitchSegments": [
+      {
+        "itemId": "",
+        "stitchGraphics": [],
+        "itemType": "",
+        "downConvertAspectRatio": "16:9",
+        "dsid": "HDJ30072A1",
+        "cc1LanguageId": "",
+        "tailPaddingFrames": "15",
+        "title": "The Daily Show (30004) January 9, 2025 [HD Multiplatform] HD Multiplatform",
+        "order": 1,
+        "assetType": "Program Segment",
+        "headPaddingFrames": "60"
+      },
+      {
+        "itemId": "",
+        "stitchGraphics": [],
+        "itemType": "",
+        "downConvertAspectRatio": "16:9",
+        "dsid": "HDJ30072A2",
+        "cc1LanguageId": "",
+        "tailPaddingFrames": "15",
+        "title": "The Daily Show (30004) January 9, 2025 [HD Multiplatform] HD Multiplatform",
+        "order": 2,
+        "assetType": "Program Segment",
+        "headPaddingFrames": "15"
+      },
+      {
+        "itemId": "",
+        "stitchGraphics": [],
+        "itemType": "",
+        "downConvertAspectRatio": "16:9",
+        "dsid": "HDJ30072A3",
+        "cc1LanguageId": "",
+        "tailPaddingFrames": "60",
+        "title": "The Daily Show (30004) January 9, 2025 [HD Multiplatform] HD Multiplatform",
+        "order": 3,
+        "assetType": "Program Segment",
+        "headPaddingFrames": "15"
+      }
+    ],
+    "seriesTmsid": "SH045882210000",
+    "seriesOidTitle": "The Daily Show",
+    "episodeInternalNumber": "30004",
+    "profilename": "FasTrack STL 25",
+    "versionVmid": "",
+    "isCc": "true",
+    "seriesName": "The Daily Show",
+    "posterAssetID": "",
+    "priority": "High",
+    "languageCode": "en-US",
+    "episodeAirorder": "4",
+    "tags": [
+      "UWF4.0",
+      "LDGFSP",
+      "SHIPPINGDOCK",
+      "UWFDOMESTIC",
+      "UWFFASTTRACKCAPTIONCONVERSION"
+    ],
+    "quality": "",
+    "airingID": "",
+    "episodeCode": "435988",
+    "languageComponents": [
+      {
+        "componentType": "Caption",
+        "Type": "side-car",
+        "languageCode": "en-US",
+        "languageName": "English (United States)"
+      }
+    ],
+    "sourceContentTypeTag": "",
+    "poNumber": "",
+    "status": "",
+    "reEncode": "True",
+    "isFastTrack": true,
+    "regions": [
+      "US"
+    ],
+    "sortName": "The Daily Show 30004 January 9, 2025",
+    "distributionAssetType": "TV Full Episode",
+    "request_type": "oatc",
+    "episodeNumber": "30004",
+    "narrativeLanguagesToBeRendered": [],
+    "seriesTitle": "The Daily Show",
+    "dubbedLanguagesToBeRendered": [
+      "en-US"
+    ],
+    "ccLanguage": "en-US",
+    "UWFWorkflow": "UWFFASTTRACKCAPTIONCONVERSION",
+    "flightStartTime": "2025-05-10T00:00:00-05:00",
+    "partnerValidationURL": "",
+    "boxcoverAssetID": "",
+    "languageList": {
+      "languageCode": "en-US",
+      "languageName": "English (United States)"
+    },
+    "demandSystem": "PTS",
+    "tveItemC3": "",
+    "listOfOrders": [
+      {
+        "orderId": "FTSTL252409T1",
+        "Type": "Material"
+      }
+    ],
+    "lineItemId": "201733444",
+    "partnerName": "FastTrack STL 25",
+    "namebase": "COMEDYCENTRAL_THEDAILYSHOW_30037_HD",
+    "uwfInstance": "shared10",
+    "episodeVmid": "ca6d0f1f-9fc8-4840-a831-1a6d4db95617",
+    "fileListenerOnly": false,
+    "reuseOmf": "",
+    "seasonValue": "30",
+    "isTest": false,
+    "UniqueIDSeries": "COMEDYCENTRAL_THEDAILYSHOW",
+    "ratingValue": "TV-14",
+    "subtitleLanguagesToBeRendered": [],
+    "flightEndTime": "2099-12-31T00:00:00-05:00",
+    "versionSuffix": "HD Multiplatform",
+    "movieAssetID": "",
+    "sourceFileName": "",
+    "seriesCode": "67339",
+    "packageAssetID": "",
+    "seasonNumberVmid": "df841dad-bbdd-4f84-b7f3-cd8abb6f226d",
+    "versionName": "HD Multiplatform",
+    "seriesTitleWithFallback": "The Daily Show",
+    "seriesId": "67339",
+    "segmentDsid": "HDJ30072A1",
+    "validationOnly": false,
+    "contentType": "All",
+    "enableFastrack": "true",
+    "currentPackageStructure": {
+      "id": 4497701,
+      "package_preference_order": 1,
+      "_links": {
+        "self": {
+          "href": "http://endpoint-service.use1.stage.aws.viacbs.tech/endpoint-profile/api/v3/epd-service/4497401/package-structures/4497701"
+        }
+      },
+      "package_structure_url": "https://uat.contentplatform.viacom.com/endpoint-profile-db/package-structure/4497701;partnerProfileId=4497401"
+    },
+    "episodeTitle": "January 9, 2025",
+    "encodingPackageID": "FTSTL252409T1",
+    "seriesVmid": "51c2062d-a487-4ba6-9bc4-ce6cb3b26123",
+    "brandName": "Comedy Central",
+    "versionCodeDSID": "HDJ30094TEST",
+    "package": "FastTrack STL 25",
+    "isOATCOrder": true,
+    "demandSystemRequest": "s3://uwf-fsp-internal-uat-us-east-1/uwf/order_translator/oatc/FTSTL252409T1_multiStep.xml",
+    "multiStep": "caption,delivery",
+    "listofmaterial": [
+      "caption",
+      "delivery"
+    ],
+    "priorityValue": -1,
+    "sqs_response_queue": "https://sqs.us-east-1.amazonaws.com/625692169445/uwf-uat-oatc-order-translator-response-shared10",
+    "tveItemType": "TV Full Episode",
+    "processDate": "",
+    "priorityReason": "",
+    "routingKey": "wf.uwf.fsp.oatc.request",
+    "parentOmfOrderId": 201733443,
+    "UniqueIDSeason": "COMEDYCENTRAL_THEDAILYSHOW_SEASON_30",
+    "UniqueIDEpisode": "COMEDYCENTRAL_THEDAILYSHOW_30004_HD",
+    "episodeTmsid": "EP045882210399",
+    "workOrderCode": "FTSTL252409T1",
+    "seasonVmid": "df841dad-bbdd-4f84-b7f3-cd8abb6f226d",
+    "epdProfileName": "FasTrack STL 25",
+    "ownerChannelCode": "46",
+    "AtmosAudioLanguages": [],
+    "platform": "All",
+    "network": "Comedy Central",
+    "scheduleChannelCode": "46",
+    "UWFPartnerType": "UWFDOMESTIC",
+    "submittedBy": "PTS",
+    "requestType": "multiStep",
+    "staticMetadataURL": "http://endpoint-service.use1.stage.aws.viacbs.tech/endpoint-profile/api/v3/epd-service/static-metadata/4497401",
+    "seasonNumber": "30",
+    "userName": "Ritik",
+    "titleAssetID": "",
+    "versionCode": "1695203",
+    "networkAlias": "Comedy",
+    "step": "caption,delivery",
+    "embeddedSubtitleLanguages": [],
+    "productOidTitle": "January 9, 2025"
+  },
+  "isFastTrack": true,
+  "downstreamSystemName": "UWF",
+  "language": "en-US",
+  "episodeNumber": "30004",
+  "platform": "All",
+  "network": "Comedy Central",
+  "ccLanguage": "en-US",
+  "flightStartTime": "2025-05-10T00:00:00-05:00",
+  "isCc": "true",
+  "Dsids": [
+    {
+      "downConvertAspectRatio": "16:9",
+      "requestType": "Program Segment",
+      "dsid": "HDJ30072A1",
+      "tailPaddingFrames": "15",
+      "assetTitle": "The Daily Show (30004) January 9, 2025 [HD Multiplatform] HD Multiplatform",
+      "stitchGrpahics": [],
+      "assetType": "Program Segment",
+      "headPaddingFrames": "60"
+    },
+    {
+      "downConvertAspectRatio": "16:9",
+      "requestType": "Program Segment",
+      "dsid": "HDJ30072A2",
+      "tailPaddingFrames": "15",
+      "assetTitle": "The Daily Show (30004) January 9, 2025 [HD Multiplatform] HD Multiplatform",
+      "stitchGrpahics": [],
+      "assetType": "Program Segment",
+      "headPaddingFrames": "15"
+    },
+    {
+      "downConvertAspectRatio": "16:9",
+      "requestType": "Program Segment",
+      "dsid": "HDJ30072A3",
+      "tailPaddingFrames": "60",
+      "assetTitle": "The Daily Show (30004) January 9, 2025 [HD Multiplatform] HD Multiplatform",
+      "stitchGrpahics": [],
+      "assetType": "Program Segment",
+      "headPaddingFrames": "15"
+    }
+  ],
+  "technicalRequirementUrl": "http://endpoint-service.use1.stage.aws.viacbs.tech/endpoint-profile/api/v3/epd-service/4490660/technical-requirement/4497801",
+  "videoMaterialUrls": [
+    "http://endpoint-service.use1.stage.aws.viacbs.tech/endpoint-profile/api/v3/epd-service/4497401/material/4490659"
+  ],
+  "episodeTitle": "January 9, 2025",
+  "encodingPackageID": "FTSTL252409T1",
+  "versionCodeDSID": "HDJ30094TEST",
+  "package": "FastTrack STL 25",
+  "currentMaterial": {
+    "mappingId": 4490660,
+    "create_checksum_file": false,
+    "materialURL": "http://endpoint-service.use1.stage.aws.viacbs.tech/endpoint-profile/api/v3/epd-service/4497401/material/4490660",
+    "destination_template": {
+      "name": "UWFFSP us-east-1 DSID Language STL ",
+      "_links": {
+        "self": {
+          "href": "http://endpoint-service.use1.stage.aws.viacbs.tech/endpoint-profile/api/v3/epd-service/destination-template/4497651"
+        }
+      },
+      "id": 4497651
+    },
+    "preference_order": 1,
+    "active": true,
+    "optional": false,
+    "type": "Caption",
+    "technical_requirements_url": "http://endpoint-service.use1.stage.aws.viacbs.tech/endpoint-profile/api/v3/epd-service/4490660/technical-requirement/4497801",
+    "fast_track": true,
+    "name": "FastTrack STL 25 Captions",
+    "id": 4490609,
+    "technical_requirements": {
+      "_links": {
+        "self": {
+          "href": "http://endpoint-service.use1.stage.aws.viacbs.tech/endpoint-profile/api/v3/epd-service/4490660/technical-requirement/4497801"
+        }
+      },
+      "id": 4497801
+    },
+    "material_url": "https://uat.contentplatform.viacom.com/endpoint-profile-db/package-structure/4497701;partnerProfileId=4497401?materialType=Caption&pmmid=4490660",
+    "check_sum_required": false
+  },
+  "staticMetadataURL": "http://endpoint-service.use1.stage.aws.viacbs.tech/endpoint-profile/api/v3/epd-service/static-metadata/4497401",
+  "entityType": "All",
+  "materialType": "Caption",
+  "priority": "High",
+  "networkAlias": "Comedy",
+  "tags": [
+    "UWF4.0",
+    "LDGFSP",
+    "SHIPPINGDOCK",
+    "UWFDOMESTIC",
+    "UWFFASTTRACKCAPTIONCONVERSION"
+  ],
+  "priorityValue": -1,
+  "SRGreenInstance": false,
+  "testMode": false,
+  "priorityReason": "",
+  "isOnlyIngestionRequired": false,
+  "sourceContentTypeTag": "",
+  "reEncode": "True"
+}
