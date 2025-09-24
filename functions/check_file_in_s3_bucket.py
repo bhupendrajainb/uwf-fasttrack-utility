@@ -238,9 +238,11 @@ def lookup_file_in_s3_bucket(fallbackProviderDetails):
             language = fallbackProviderDetails['language']
             video_file_name = ''
             if prefix_type == 'dsid':
-                video_formats = allowed_format_for_type[const.VIDEO.lower()]
-                video_files = list(filter(lambda x: x['Key'].split(".")[-1].lower() in video_formats, filtered_rendition_media_files))
-                video_file_name = video_files[0]['Key']
+                is_fasttrack_caption_conversion = fallbackProviderDetails.get(const.IS_FASTTRACK_CAPTION_CONVERSION, False)
+                if not bool(is_fasttrack_caption_conversion):
+                    video_formats = allowed_format_for_type[const.VIDEO.lower()]
+                    video_files = list(filter(lambda x: x['Key'].split(".")[-1].lower() in video_formats, filtered_rendition_media_files))
+                    video_file_name = video_files[0]['Key']
             for format in formats:
                 if format in file['Key'].lower():
                     if prefix_type == 'dsid':
