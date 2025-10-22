@@ -71,6 +71,7 @@ def handler(event, context):
                     request_asset_obj = json.loads(request_asset_obj)
                     if bool(status) and status.lower() in ['failed']:
                         status = "Completed With Errors"
+                        request_asset_obj['status'] = status
                         response['status'] = status
                     ffprobe_metadata = request_asset_obj.get('metadata')
                     response['metadata'] = ffprobe_metadata
