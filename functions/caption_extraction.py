@@ -69,13 +69,15 @@ def handler(event, context):
                 request_asset_obj = correlation_data.get('request_asset_obj')
                 if bool(request_asset_obj):
                     request_asset_obj = json.loads(request_asset_obj)
-                    request_asset_obj['status'] = "Succeeded"
+                    if bool(status) and status.lower() in ['failed']:
+                        request_asset_obj['status'] = "Completed With Errors"
                     ffprobe_metadata = request_asset_obj.get('metadata')
                     response['metadata'] = ffprobe_metadata
                     response.update(request_asset_obj)
                     correlation_data['assetType'] = body.get('assetType')
                     correlation_data['request_asset_obj'] = json.dumps(request_asset_obj)
                     response.update({const.CORRELATION_DATA: correlation_data})
+                logger.info(f"Caption Extraction Status: {status}")
                 try:
                     STEP_FUNCTIONS_CLIENT.send_task_success(
                         taskToken=task_token,
