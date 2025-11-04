@@ -147,7 +147,7 @@ def handler(event, context):
         request_map = dict()
         sources = []
         file = input.get('file')
-        fallback_provider_details = input.get('fallbackProviderDetails')
+        fallback_provider_details = input.get('fallbackProviderDetails', {})
         s3_bucket = ''
         if fallback_provider_details:
             s3_bucket = fallback_provider_details.get('s3Bucket')

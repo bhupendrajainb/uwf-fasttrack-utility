@@ -35,7 +35,7 @@ def handler(event, context):
     output_params = result.get(const.OUTPUT_PARAMS, {})
     output_params['state'] = "Completed"
     output_params['status'] = "Completed"
-    fallback_provider_details = result.get(const.FALLBACK_PROVIDER_DETAILS)
+    fallback_provider_details = result.get(const.FALLBACK_PROVIDER_DETAILS, {})
     is_fasttrack_caption_conversion = fallback_provider_details.get("isFastTrackCaptionConversion")
     if is_fasttrack_caption_conversion:
         asset_selection_response = prepare_asset_selection_response(result)
