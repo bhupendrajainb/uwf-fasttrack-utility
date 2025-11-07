@@ -127,8 +127,8 @@ def handler(event, context):
                 event['isMetadataExtractionRequired'] = True
                 event['isCaptionExtractionRequired'] = True
 
-            # if not caption_extraction_config_val == const.CAPTION_EXTRACTION:
-            #     event['isCaptionExtractionRequired'] = False
+            if caption_extraction_config_val == const.TIMED_TEXT_CONVERT:
+                event['isCaptionExtractionRequired'] = False
 
             if not event.get('isMetadataExtractionRequired') and not event.get('isCaptionExtractionRequired'):
                 update_data_in_table(segmentation_details_table,
