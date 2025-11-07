@@ -127,7 +127,7 @@ def handler(event, context):
                 event['isMetadataExtractionRequired'] = True
                 event['isCaptionExtractionRequired'] = True
 
-            # if caption_extraction_config_val == const.TIMED_TEXT_CONVERT:
+            # if not caption_extraction_config_val == const.CAPTION_EXTRACTION:
                 # event['isCaptionExtractionRequired'] = False
 
             if not event.get('isMetadataExtractionRequired') and not event.get('isCaptionExtractionRequired'):
