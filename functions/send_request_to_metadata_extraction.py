@@ -60,7 +60,8 @@ def handler(event, context):
                         if const.METADATA_FILE in request_asset_obj:
                             metadata_file_name = request_asset_obj.get(const.METADATA_FILE)
                             metadata_file_response = read_from_s3(bucket_name, metadata_file_name)
-                            ffprobe_metadata[const.METADATA_CONTENT] = metadata_file_response
+                            for data in ffprobe_metadata.keys():
+                                ffprobe_metadata[data][const.METADATA_CONTENT] = metadata_file_response
                         response['metadata'] = ffprobe_metadata
                         s3_path = list(ffprobe_metadata.keys())[0]
                         file_name = s3_path.split("/")[-1]
