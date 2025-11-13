@@ -1,0 +1,177 @@
+{
+  "validatedSegments": {
+    "occurrences": [
+      {
+        "category": "Black",
+        "name": "Black",
+        "segmentDSID": "",
+        "location": {
+          "start": "00:58:27:00",
+          "end": "00:58:29:23"
+        }
+      },
+      {
+        "category": "Bars and Tone",
+        "name": "Bars and Tone",
+        "segmentDSID": "",
+        "location": {
+          "start": "00:58:30:00",
+          "end": "00:59:29:23"
+        }
+      },
+      {
+        "category": "Black",
+        "name": "Black",
+        "segmentDSID": "",
+        "location": {
+          "start": "00:59:30:00",
+          "end": "00:59:39:23"
+        }
+      },
+      {
+        "category": "Head Slate",
+        "name": "Head Slate",
+        "segmentDSID": "",
+        "location": {
+          "start": "00:59:40:00",
+          "end": "00:59:49:23"
+        }
+      },
+      {
+        "category": "Black",
+        "name": "Black",
+        "segmentDSID": "",
+        "location": {
+          "start": "00:59:50:00",
+          "end": "00:59:59:23"
+        }
+      },
+      {
+        "category": "Company/Production Logo",
+        "name": "Company/Production Logo",
+        "segmentDSID": "",
+        "location": {
+          "start": "01:00:00:00",
+          "end": "01:00:02:23"
+        }
+      },
+      {
+        "category": "Generic Intro",
+        "name": "Generic Intro",
+        "segmentDSID": "",
+        "location": {
+          "start": "01:00:03:00",
+          "end": "01:00:34:23"
+        }
+      },
+      {
+        "category": "Skip Intro",
+        "name": "Skip Intro",
+        "segmentDSID": "",
+        "location": {
+          "start": "01:00:03:00",
+          "end": "01:00:34:23"
+        }
+      },
+      {
+        "category": "Black",
+        "name": "Black",
+        "segmentDSID": "",
+        "location": {
+          "start": "01:00:35:00",
+          "end": "01:00:36:23"
+        }
+      },
+      {
+        "category": "Program",
+        "name": "Program",
+        "segmentDSID": "HDSS2606A1",
+        "location": {
+          "start": "01:00:37:00",
+          "end": "01:09:32:04"
+        }
+      },
+      {
+        "category": "Black",
+        "name": "Black",
+        "segmentDSID": "",
+        "location": {
+          "start": "01:09:32:05",
+          "end": "01:09:34:02"
+        }
+      },
+      {
+        "category": "Program",
+        "name": "Program",
+        "segmentDSID": "HDSS2606A2",
+        "location": {
+          "start": "01:09:34:03",
+          "end": "01:15:56:11"
+        }
+      },
+      {
+        "category": "Black",
+        "name": "Black",
+        "segmentDSID": "",
+        "location": {
+          "start": "01:15:56:12",
+          "end": "01:15:58:10"
+        }
+      },
+      {
+        "category": "Program",
+        "name": "Program",
+        "segmentDSID": "HDSS2606A3",
+        "location": {
+          "start": "01:15:58:11",
+          "end": "01:21:49:15"
+        }
+      },
+      {
+        "category": "Black",
+        "name": "Black",
+        "segmentDSID": "",
+        "location": {
+          "start": "01:21:49:16",
+          "end": "01:21:51:13"
+        }
+      },
+      {
+        "category": "End Credits",
+        "name": "End Credits",
+        "segmentDSID": "",
+        "location": {
+          "start": "01:21:51:14",
+          "end": "01:22:16:15"
+        }
+      },
+      {
+        "category": "Skip End Credits",
+        "name": "Skip End Credits",
+        "segmentDSID": "",
+        "location": {
+          "start": "01:22:15:13",
+          "end": "01:22:21:15"
+        }
+      },
+      {
+        "category": "Copyright Card",
+        "name": "Copyright Card",
+        "segmentDSID": "",
+        "location": {
+          "start": "01:22:16:16",
+          "end": "01:22:18:15"
+        }
+      },
+      {
+        "category": "Company/Production Logo",
+        "name": "Company/Production Logo",
+        "segmentDSID": "",
+        "location": {
+          "start": "01:22:18:16",
+          "end": "01:22:21:15"
+        }
+      }
+    ]
+  }
+}
