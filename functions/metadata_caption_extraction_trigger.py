@@ -1,15 +1,17 @@
+import csv
 import json
 import logging
 import os, boto3
 import hashlib
 import uuid
 from shared.utils import const
+from shared.utils import const,common_utils
 import time
 
 from uwf_fsp_common_utility.aws.dynamodb.dynamodb_utils import get_records_by_primary_key, store_data_in_table, \
     update_data_in_table
 from uwf_fsp_common_utility.aws.sns.sns_utils import sns_publish_message
-from uwf_fsp_common_utility.aws.s3.s3_utils import copy_file_in_s3, read_from_s3
+from uwf_fsp_common_utility.aws.s3.s3_utils import copy_file_in_s3, read_from_s3, read_from_s3_by_encoding,store_request_to_s3
 from shared.config.fasttrack import config
 from botocore.config import Config
 
@@ -41,6 +43,13 @@ def handler(event, context):
                     key = s3_object.get('key')
                     dsid = key.split('.')[0]
                     extension = key.split(".")[1]
+
+                    if bool(extension) and extension.lower() in ['csv']:
+                        # read csv from s3, convert to json and store in s3 bucket
+                        file_data = read_from_s3_by_encoding(bucket_name, key, 'utf-8')
+                        common_utils.convert_csv_to_json(file_data,bucket_name,key)
+                        return
+
                     if bool(extension) and extension.lower() in ['jpg', 'jpeg']:
                         req_info = get_records_by_primary_key(segmentation_details_table,
                                                               {'fileName': key, 'dsid': 'dsid'})
@@ -64,8 +73,10 @@ def handler(event, context):
                                                               {'fileName': key, 'dsid': 'dsid'})
                         if bool(req_info):
                             req_info = req_info[0]
-                            check_assets_token = req_info.get('checkAssetsTaskToken')
-                            response = json.loads(req_info.get("checkAssetsData"))
+                            check_assets_token = req_info.get('checkAssetsTaskToken',"")
+                            response = {}
+                            if "checkAssetsData" in req_info:
+                                response = json.loads(req_info.get("checkAssetsData"))
                             if const.METADATA in response:
                                 metadata = response.get(const.METADATA)
                                 metadata_response = read_from_s3(bucket, key)

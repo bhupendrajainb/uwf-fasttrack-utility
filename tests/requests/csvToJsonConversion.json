@@ -1,0 +1,39 @@
+{
+  "Records": [
+    {
+      "eventVersion": "2.1",
+      "eventSource": "aws:s3",
+      "awsRegion": "us-east-1",
+      "eventTime": "2025-11-12T10:31:59.362Z",
+      "eventName": "ObjectCreated:Put",
+      "userIdentity": {
+        "principalId": "AWS:AROAZDLRI2TS2E7BLLOOZ:uwf-fasttrack-utility-uat-metadataCaptionExtractionTrigger"
+      },
+      "requestParameters": {
+        "sourceIPAddress": "3.235.248.9"
+      },
+      "responseElements": {
+        "x-amz-request-id": "Y64M0R63BJCF9RS3",
+        "x-amz-id-2": "N5/dmMo8zijlfKgI0jXG2rxhJNdlGtIC6Hap04sX89QepX+3OT5zxZTtBnIhWayCHa+zroXixaYvhJdo5YmpFRLiU7hOB0aZBCyf+7toi0Y="
+      },
+      "s3": {
+        "s3SchemaVersion": "1.0",
+        "configurationId": "NDFhODM4YTAtMDZlOC00MjU5LThkZTAtMWI1NDUwYjlkYTFl",
+        "bucket": {
+          "name": "fasttrack-submission-master-storage-uat-us-east-1",
+          "ownerIdentity": {
+            "principalId": "A6OK7MPHA7IIL"
+          },
+          "arn": "arn:aws:s3:::fasttrack-submission-master-storage-uat-us-east-1"
+        },
+        "object": {
+          "key": "HDSS2606A.csv",
+          "size": 1891,
+          "eTag": "f43c16aba3c36ab11d2cd1716e3d1baf",
+          "versionId": "boPjDOYD_dIGHvZTd_o.EI8hLg55rypd",
+          "sequencer": "006914621F454B4A32"
+        }
+      }
+    }
+  ]
+}
