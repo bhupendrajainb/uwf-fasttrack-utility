@@ -31,10 +31,11 @@ def test_csvToJsonConversion(monkeypatch, event, context):
         monkeypatch.setenv('epd_host', 'http://endpoint-service.use1.stage.aws.viacbs.tech')
         monkeypatch.setenv('sfArn','arn:aws:states:us-east-1:625692169445:stateMachine:uwf-uat-fasttrack-caption-conversion-state-machine-shared10')
         monkeypatch.setattr(boto3, 'client', lambda *args, **kwargs: MockStepFunction())
+        from shared.utils import common_utils
         from functions import metadata_caption_extraction_trigger
         monkeypatch.setattr(metadata_caption_extraction_trigger, "store_request_to_s3", mock_store_request_to_s3)
         monkeypatch.setattr(metadata_caption_extraction_trigger,"read_from_s3_by_encoding", lambda *args, **kwargs:reader )
-
+        monkeypatch.setattr(common_utils, "store_request_to_s3", mock_store_request_to_s3)
         metadata_caption_extraction_trigger.handler(event, context)
         print('stored_request: ', stored_request)
         print('expected_stored_request: ', expected_stored_request)
