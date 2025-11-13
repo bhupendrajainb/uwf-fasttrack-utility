@@ -48,6 +48,7 @@ def handler(event, context):
                         # read csv from s3, convert to json and store in s3 bucket
                         file_data = read_from_s3_by_encoding(bucket_name, key, 'utf-8')
                         common_utils.convert_csv_to_json(file_data,bucket_name,key)
+                        return
 
                     if bool(extension) and extension.lower() in ['jpg', 'jpeg']:
                         req_info = get_records_by_primary_key(segmentation_details_table,
