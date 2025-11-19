@@ -8,7 +8,6 @@ with open('tests/requests/metadataExtractionRequest.json', 'r') as f:
 
 
 expectedMetadataExtractionRequest = {'sources': ['s3://fasttrack-submission-master-storage-uat-us-east-1/HDSS2606A.mov', 's3://fasttrack-submission-master-storage-uat-us-east-1/HDSS2606A.scc'], 'profileId': 'mediainfo', 'kind': 'metadata-extract', 'responseQueue': 'https://sqs.us-east-1.amazonaws.com/625692169445/uwf-uat-fasttrack-metadata-extraction-response.fifo'}
-
 data_dict = {'fileName': 'HDSS2606A.scc', 'lineItemId': '201703923', 'metadataExtractionTaskToken': 'TESTTOKEN', 'updatedOn': '2025-09-01 15:02:42.569294'}
 metadataExtractionRequest = None
 
