@@ -21,6 +21,7 @@ expected_stored_request = json_file_data
 stored_request = {}
 actual_stored_request = {}
 
+
 def mock_store_request_to_s3(bucket_name, file_name, data):
     global stored_request
     stored_request = data
@@ -31,10 +32,11 @@ class MockStepFunction:
     def send_task_success(self, *args, **kwargs):
         return True
     def start_execution(self, *args, **kwargs):
-
         global actual_stored_request
         actual_stored_request = json.loads(kwargs['input'])
         return actual_stored_request
+
+
 
 @pytest.mark.parametrize("event, context", [(segmentation_request1, 'context1')])
 def test_csvToJsonConversion(monkeypatch, event, context):
