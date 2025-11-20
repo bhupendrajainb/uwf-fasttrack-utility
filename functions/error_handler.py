@@ -1,5 +1,4 @@
 import logging
-
 import shared.utils.sqs_invocation as sqs
 import json
 import os
@@ -7,7 +6,6 @@ from shared.utils import const
 
 logger = logging.getLogger()
 logger.setLevel(logging.DEBUG)
-
 
 sr_parent_sf_response_queue = os.getenv("smartRetrievalParentStepFunctionResponseQueue")
 
@@ -26,7 +24,6 @@ def handler(event, context):
             error_message = error_cause.get("errorMessage")
             output_params["errorMessage"] = error_message
             event["errorMessage"] = error_message
-
 
     if "response_queue" in event:
         response_queue = event.get('response_queue')

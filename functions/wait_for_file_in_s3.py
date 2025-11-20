@@ -2,15 +2,14 @@ import os
 import logging
 import json
 import shared.utils.const as const
-
-from uwf_fsp_common_utility.aws.dynamodb.dynamodb_utils import get_records_by_primary_key, store_data_in_table, \
-    update_data_in_table
+from uwf_fsp_common_utility.aws.dynamodb.dynamodb_utils import store_data_in_table
 
 logger = logging.getLogger()
 logger.setLevel(logging.DEBUG)
 
 segmentation_details_table = os.getenv('segmentationDetailsTable')
 segmentation_status_table = os.getenv(const.SEGMENTATION_STATUS_TABLE)
+
 
 def handler(event, context):
     print('Wait for file in s3 event: ', event)

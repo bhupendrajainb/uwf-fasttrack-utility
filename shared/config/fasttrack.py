@@ -157,9 +157,9 @@ config = {
             "code": "ASL200",
             "msg": "Asset already fetched"
         },
-        "UNEXPECTED_ERROR":{
-            "code" : "SR500",
-            "msg" : "Unexpected Error Occured in Smart Retrieval"
+        "UNEXPECTED_ERROR": {
+            "code": "SR500",
+            "msg": "Unexpected Error Occured in Smart Retrieval"
         },
         "ITEM_NOT_FOUND_IN_VIDISPINE_FOR_CRID": {
             "code": "SR100",
@@ -209,7 +209,7 @@ config = {
             "code": "SR400",
             "msg": "Asset checksum is empty for mediaId: {}"
         },
-         "SEGMENT_CLIP_DATA_NOT_FOUND": {
+        "SEGMENT_CLIP_DATA_NOT_FOUND": {
             "code": "SR400",
             "msg": "crmam_segments_clips property not found for mediaId: {}"
         },
@@ -225,7 +225,7 @@ config = {
             "code": "SR500",
             "msg": "Unable to get material technical details from EPD. Please contact UWF Team."
         },
-        "NO_SEGMENT_DETAILS":{
+        "NO_SEGMENT_DETAILS": {
             "code": "SR404",
             "msg": "No segment details found for DSID: {}"
         },

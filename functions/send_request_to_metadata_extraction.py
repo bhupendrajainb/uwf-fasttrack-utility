@@ -6,7 +6,6 @@ import json
 import sys
 import hashlib
 import time
-
 import shared.utils.const as const
 from botocore.config import Config
 import shared.utils.sqs_invocation as sqs
@@ -81,7 +80,7 @@ def handler(event, context):
                                                  {'metadataExtractionStatus': status, 'metadataExtractionResponse': json.dumps(ffprobe_metadata), 'fasttrackStatus': status})
                         else:
                             store_data_in_table(segmentation_details_table, {'fileName': file, 'dsid': sort_key_id, 'metadataExtractionResponse': json.dumps(ffprobe_metadata),
-                                                     'metadataExtractionStatus': status, 'fasttrackStatus': status})
+                                                'metadataExtractionStatus': status, 'fasttrackStatus': status})
                         print(f'File Name for S3 Path: {s3_path} is {file}')
                         response.update(request_asset_obj)
                         response.update({'sst-id': ''})
@@ -135,7 +134,7 @@ def handler(event, context):
         try:
             # db.update_request_info_metadata_extraction_task_token(req_info)
             store_data_in_table(segmentation_status_table, data_dict)
-        except Exception as e:
+        except Exception:
             exc_type, exc_obj, exc_tb = sys.exc_info()
             fname = os.path.split(exc_tb.tb_frame.f_code.co_filename)[1]
             logger.error(

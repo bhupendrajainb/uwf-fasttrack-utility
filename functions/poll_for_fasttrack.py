@@ -4,8 +4,7 @@ import json
 import boto3
 
 from uwf_fsp_common_utility.aws.s3.s3_utils import get_all_files_in_s3, copy_file_in_s3
-from uwf_fsp_common_utility.aws.dynamodb.dynamodb_utils import get_records_by_primary_key, store_data_in_table, \
-    update_data_in_table
+from uwf_fsp_common_utility.aws.dynamodb.dynamodb_utils import get_records_by_primary_key
 from botocore.config import Config
 from shared.utils import const
 
@@ -69,5 +68,3 @@ def handler(event, context):
                     output=json.dumps(response)
                 )
                 return
-
-

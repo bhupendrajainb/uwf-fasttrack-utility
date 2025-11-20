@@ -132,7 +132,7 @@ def handler(event, context):
 
             if not event.get('isMetadataExtractionRequired') and not event.get('isCaptionExtractionRequired'):
                 update_data_in_table(segmentation_details_table,
-                                     {'fileName': file, 'dsid': prefix},{'fasttrackStatus': 'succeeded'})
+                                     {'fileName': file, 'dsid': prefix}, {'fasttrackStatus': 'succeeded'})
 
         return event
     if file is not None:

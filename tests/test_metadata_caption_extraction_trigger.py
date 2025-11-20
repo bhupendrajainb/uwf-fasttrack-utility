@@ -80,5 +80,5 @@ def test_metadataCaptionTrigger(monkeypatch, event, context):
         ddiff = DeepDiff(actual_stored_request, expected_stored_request1, ignore_order=True)
         assert not ddiff
     except Exception as ex:
-         print("Exception in csv to json conversion: ", ex)
+         print("Exception in test metadata caption extraction: ", ex)
          assert False

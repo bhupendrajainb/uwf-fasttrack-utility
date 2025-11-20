@@ -1,5 +1,6 @@
 import json
 
+
 def handler(event, context):
     error = event.get('error')
     error_type = error.get('Error')

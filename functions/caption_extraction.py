@@ -4,12 +4,10 @@ import time
 import boto3
 import json
 import sys
-import hashlib
 
 import shared.utils.const as const
 from botocore.config import Config
 import shared.utils.sqs_invocation as sqs
-import shared.utils.db_utils as db
 from shared.config.fasttrack import config as err_config
 from shared import error
 from datetime import datetime
@@ -65,7 +63,8 @@ def handler(event, context):
                                          {'captionExtractionStatus': status, 'fasttrackStatus': status})
                 else:
                     store_data_in_table(segmentation_details_table,
-                                         {'fileName': file_name, 'dsid': correlation_data.get('id'), 'captionExtractionStatus': status, 'fasttrackStatus': status})
+                                         {'fileName': file_name, 'dsid': correlation_data.get('id'),
+                                          'captionExtractionStatus': status, 'fasttrackStatus': status})
                 request_asset_obj = correlation_data.get('request_asset_obj')
                 if bool(request_asset_obj):
                     request_asset_obj = json.loads(request_asset_obj)
