@@ -1,16 +1,12 @@
 import logging
 import os
 from datetime import datetime
-
 import boto3
 import json
 import time
-
 import shared.utils.const as const
-
 from shared.utils.s3util import read_from_s3
 from dateutil import parser
-import shared.utils.db_utils as db
 from uwf_fsp_common_utility.aws.dynamodb.dynamodb_utils import get_records_by_primary_key, store_data_in_table, \
     update_data_in_table
 
@@ -49,7 +45,6 @@ def handler(event, context):
     prefix_type = fallback_provider_details.get('prefixType')
     bucket_name = fallback_provider_details['s3Bucket']
     prefix = fallback_provider_details.get('prefix')
-    caption_extraction_config_val = fallback_provider_details.get('captionExtraction', "")
     file, metadata_file, video_file = (lookup_file_in_s3_bucket(event['fallbackProviderDetails']))
     file_lookup_response = {}
     event['source'] = 's3'
@@ -103,10 +98,6 @@ def handler(event, context):
             if bool(req_info):
                 metadata_extraction_status = req_info.get('metadataExtractionStatus')
                 caption_extraction_status = req_info.get('captionExtractionStatus')
-                if bool(metadata_extraction_status) and metadata_extraction_status.lower() not in ['succeeded', 'failed']:
-                    resume_node = False
-                if bool(caption_extraction_status) and caption_extraction_status.lower() not in ['succeeded', 'failed']:
-                    resume_node = False
                 if not bool(metadata_extraction_status) or metadata_extraction_status.lower() == 'failed':
                     event['isMetadataExtractionRequired'] = True
                 else:
@@ -198,7 +189,6 @@ def lookup_file_in_s3_bucket(fallbackProviderDetails):
     prefix_type = fallbackProviderDetails.get('prefixType')
     allowed_format_for_type = json.loads(fallbackProviderDetails.get('jobType'))
 
-    metadata_file_prefix = ''
     metadata_files = []
     files = get_files(bucket_name, s3_path, s3_prefix, s3_selection)
     print('lookup_file_in_s3_bucket-files: ', files)

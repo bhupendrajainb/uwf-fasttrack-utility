@@ -30,7 +30,7 @@ def handler(event, context):
     else:
         response_queue = sr_parent_sf_response_queue
 
-    response = sqs.send_to_sqs(
+    sqs.send_to_sqs(
         response_queue,
         json.dumps(event)
     )

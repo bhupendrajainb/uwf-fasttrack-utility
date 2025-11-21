@@ -4,11 +4,10 @@ import os, boto3
 import uuid
 from shared.utils import const, common_utils
 import time
-
 from uwf_fsp_common_utility.aws.dynamodb.dynamodb_utils import get_records_by_primary_key, store_data_in_table, \
     update_data_in_table
 from uwf_fsp_common_utility.aws.sns.sns_utils import sns_publish_message
-from uwf_fsp_common_utility.aws.s3.s3_utils import copy_file_in_s3, read_from_s3, read_from_s3_by_encoding,store_request_to_s3
+from uwf_fsp_common_utility.aws.s3.s3_utils import copy_file_in_s3, read_from_s3, read_from_s3_by_encoding, store_request_to_s3
 from shared.config.fasttrack import config
 from botocore.config import Config
 

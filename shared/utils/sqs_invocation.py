@@ -1,6 +1,5 @@
 import boto3
 import uuid
-import os
 
 from botocore.config import Config
 

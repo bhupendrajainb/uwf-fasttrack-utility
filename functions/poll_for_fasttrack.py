@@ -31,7 +31,7 @@ def handler(event, context):
             req_info = req_info[0]
             check_assets_token = req_info.get('checkAssetsTaskToken')
             destination_bucket = req_info.get('destinationBucket')
-            destination_key = key_name = req_info.get('destinationKey')
+            destination_key  = req_info.get('destinationKey')
             response = dict()
             if "checkAssetsData" in req_info:
                 response = json.loads(req_info.get("checkAssetsData"))

@@ -1,6 +1,5 @@
 import logging
 import os
-
 import boto3
 import json
 import sys
@@ -39,8 +38,6 @@ def handler(event, context):
             body = json.loads(record[const.BODY])
             correlation_data = body.get('correlationData')
             request_asset_obj = correlation_data.get('request_asset_obj')
-            # req_info = db.fetch_request_info_by_id(correlation_data.get('request_asset_obj').get('request_id'), correlation_data.get('request_asset_obj').get('crid'))
-            # req_info = db.fetch_request_info_by_id(correlation_data.get('request_id'), correlation_data.get('id'))
             status = body.get('status')
             req_info = {}
             if bool(status) and status.lower() in ['succeeded', 'failed']:
@@ -119,14 +116,8 @@ def handler(event, context):
 
             input['stepInfo'] = step_info
 
-        # req_info = db.fetch_request_info_by_id(request_id, id)
         line_item_id = input.get(const.LINE_ITEM_ID)
-        # key_dict = {'fileName': file_name, const.LINE_ITEM_ID: line_item_id}
-        # req_info = get_records_by_primary_key(segmentation_status_table, key_dict)[0]
-        # print("req_info", req_info)
         print("taskToken", event.get("taskToken"))
-        # req_info["metadataExtractionTaskToken"] = event.get("taskToken")
-        # req_info[const.UPDATEDON] = str(datetime.utcnow())
         data_dict = {'fileName': file_name,
                      const.LINE_ITEM_ID: line_item_id,
                      "metadataExtractionTaskToken": event.get("taskToken"),
