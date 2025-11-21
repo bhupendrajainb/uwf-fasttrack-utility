@@ -15,7 +15,6 @@ logger = logging.getLogger()
 logger.setLevel(logging.DEBUG)
 
 segmentation_details_table = os.getenv('segmentationDetailsTable')
-
 s3_client = boto3.client("s3")
 
 

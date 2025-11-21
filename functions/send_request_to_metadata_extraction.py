@@ -8,7 +8,6 @@ import time
 import shared.utils.const as const
 from botocore.config import Config
 import shared.utils.sqs_invocation as sqs
-import shared.utils.db_utils as db
 from shared.config.fasttrack import config as err_config
 from shared import error
 from datetime import datetime
@@ -61,11 +60,9 @@ def handler(event, context):
                         response['metadata'] = ffprobe_metadata
                         s3_path = list(ffprobe_metadata.keys())[0]
                         file_name = s3_path.split("/")[-1]
-                        hash_id = str(hashlib.md5(s3_path.encode()).hexdigest())
                         sort_key_id = correlation_data.get('id')
                         file = correlation_data.get('file')
                         line_item_id = correlation_data.get(const.LINE_ITEM_ID)
-                        # if bool(asset_type) and asset_type.lower() not in ['caption']:
                         req_info = get_records_by_primary_key(segmentation_details_table, {'fileName': file, 'dsid': sort_key_id})
                         status_req_info = get_records_by_primary_key(segmentation_status_table, {'fileName': file, const.LINE_ITEM_ID: line_item_id})
                         if bool(status_req_info):
@@ -123,7 +120,6 @@ def handler(event, context):
                      "metadataExtractionTaskToken": event.get("taskToken"),
                      const.UPDATEDON: str(datetime.utcnow())}
         try:
-            # db.update_request_info_metadata_extraction_task_token(req_info)
             store_data_in_table(segmentation_status_table, data_dict)
         except Exception:
             exc_type, exc_obj, exc_tb = sys.exc_info()

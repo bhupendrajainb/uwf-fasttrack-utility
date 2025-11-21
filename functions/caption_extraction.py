@@ -62,7 +62,7 @@ def handler(event, context):
                     update_data_in_table(segmentation_details_table, {'fileName': file_name, 'dsid': correlation_data.get('id')},
                                          {'captionExtractionStatus': status, 'fasttrackStatus': status})
                 else:
-                    store_data_in_table(segmentation_details_table,{'fileName': file_name, 'dsid': correlation_data.get('id'),
+                    store_data_in_table(segmentation_details_table, {'fileName': file_name, 'dsid': correlation_data.get('id'),
                                         'captionExtractionStatus': status, 'fasttrackStatus': status})
                 request_asset_obj = correlation_data.get('request_asset_obj')
                 if bool(request_asset_obj):
@@ -140,7 +140,6 @@ def handler(event, context):
         file = input.get('file')
         fallback_provider_details = input.get('fallbackProviderDetails')
         s3_bucket = ''
-        prefix_type = ''
         frame_rate = ''
 
         if fallback_provider_details:
