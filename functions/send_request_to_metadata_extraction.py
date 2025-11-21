@@ -3,7 +3,6 @@ import os
 import boto3
 import json
 import sys
-import hashlib
 import time
 import shared.utils.const as const
 from botocore.config import Config
