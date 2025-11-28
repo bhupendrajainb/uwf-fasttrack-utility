@@ -26,6 +26,7 @@ def test_send_final_response(monkeypatch, event, context):
         monkeypatch.setattr(boto3, 'client', lambda *args, **kwargs: MockStepFunction())
         from functions import send_final_response
         sendFinalResponse_request1_response = send_final_response.handler(event, context)
+        print("sendFinalResponse response=",sendFinalResponse_request1_response)
         assert True
     except Exception as ex:
         print("Exception in send final response: ", ex)

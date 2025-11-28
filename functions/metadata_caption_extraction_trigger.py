@@ -187,7 +187,7 @@ def handler(event, context):
                                         if bool(material_type) and material_type.lower() == const.VIDEO:
                                             if not bool(caption_extraction_status) or caption_extraction_status.lower() == 'failed':
                                                 response['isCaptionExtractionRequired'] = True
-
+                                        print("response prepared for sending to step function: ", response)
                                         STEP_FUNCTIONS_CLIENT.send_task_success(
                                             taskToken=check_assets_token,
                                             output=json.dumps(response)

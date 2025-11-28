@@ -28,6 +28,7 @@ segmentation_status_table = os.getenv(const.SEGMENTATION_STATUS_TABLE)
 
 def handler(event, context):
     print('Event of Send Metadata Extraction Request: ', event)
+
     records = event.get("Records")
     task_token = event.get("taskToken")
     response = dict()

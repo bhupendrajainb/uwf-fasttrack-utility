@@ -3,7 +3,7 @@ import pytest
 from deepdiff import DeepDiff
 from shared.CustomException import CustomException
 
-with open("tests/requests/check_file_in_s3_request_HDSS2606A.json", 'r') as f:
+with open("tests/requests/check_file_in_s3_request1_HDSS2606A.json", 'r') as f:
     check_file_in_s3_request_1 = json.loads(f.read())
 
 with open("tests/requests/check_file_in_s3_request2_HDSS2606A.json", 'r') as f:
@@ -73,7 +73,6 @@ def test_check_file_in_s3_bucket_exception(monkeypatch, event, context):
         monkeypatch.setattr(check_file_in_s3_bucket,"get_files", lambda *args, **kwargs:[{"Key":"HDSS2606A.mov","Size":"10KB","LastModified":""},{"Key":"HDSS2606A.scc","Size":"10KB","LastModified":""},{"Key":"HDSS2606B.mov","Size":"10KB","LastModified":""},{"Key":"HDSS2606B.scc","Size":"10KB","LastModified":""}] )
         monkeypatch.setattr(check_file_in_s3_bucket, "get_records_by_primary_key", lambda *args, **kwargs: None)
         monkeypatch.setattr(check_file_in_s3_bucket, "store_data_in_table", lambda *args, **kwargs: None)
-
         check_file_in_s3_response = check_file_in_s3_bucket.handler(event, context)
         assert False
     except Exception as e:
