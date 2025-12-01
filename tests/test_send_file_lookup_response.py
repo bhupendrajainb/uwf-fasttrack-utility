@@ -2,12 +2,13 @@ import json
 import boto3
 import pytest
 from shared.CustomException import CustomException
-
+from tests.test_fasttrack_utility_invoker import actual_response1, expected_response1
 
 with open('tests/requests/send_final_response_request.json', 'r') as f:
     sendFileLookupResponse_request1 = json.loads(f.read())
 
-
+actual_response1 = {}
+expected_response1 = None
 class MockStepFunction:
     def __init__(self):
         pass
