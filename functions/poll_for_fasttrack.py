@@ -4,8 +4,7 @@ import json
 import boto3
 
 from uwf_fsp_common_utility.aws.s3.s3_utils import get_all_files_in_s3, copy_file_in_s3
-from uwf_fsp_common_utility.aws.dynamodb.dynamodb_utils import get_records_by_primary_key, store_data_in_table, \
-    update_data_in_table
+from uwf_fsp_common_utility.aws.dynamodb.dynamodb_utils import get_records_by_primary_key
 from botocore.config import Config
 from shared.utils import const
 
@@ -32,7 +31,7 @@ def handler(event, context):
             req_info = req_info[0]
             check_assets_token = req_info.get('checkAssetsTaskToken')
             destination_bucket = req_info.get('destinationBucket')
-            destination_key = key_name = req_info.get('destinationKey')
+            destination_key = req_info.get('destinationKey')
             response = dict()
             if "checkAssetsData" in req_info:
                 response = json.loads(req_info.get("checkAssetsData"))
@@ -69,5 +68,3 @@ def handler(event, context):
                     output=json.dumps(response)
                 )
                 return
-
-

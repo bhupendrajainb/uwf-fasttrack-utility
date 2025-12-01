@@ -1,0 +1,78 @@
+{
+  "dubbedLanguagesCard": null,
+  "editCRID": null,
+  "downConvertAspectRatio": "16:9",
+  "requestType": "Program Segment",
+  "languages": [
+    "en-US",
+    "ko-KR",
+    "en-GB"
+  ],
+  "dsid": "HDSS2606A",
+  "audioLanguage": [
+    "en-US",
+    "ko-KR",
+    "en-GB"
+  ],
+  "stitchGrpahics": [],
+  "fallbackProviderDetails": {
+    "path": "",
+    "prefixType": "dsid",
+    "flightStartTime": "2025-06-24T00:00:00-05:00",
+    "selection": "dateAscending",
+    "requestType": "segmentation",
+    "prefix": "HDSS2606A",
+    "captionExtraction": "timed-text-convert",
+    "waitTillForFastTrack": "1800",
+    "language": null,
+    "type": "Video",
+    "jobType": "{\"video\":[\"mov\",\"mxf\"],\"caption\":[\"scc\",\"timed text\",\"timedtext\"],\"subtitle\":[\"scc\",\"vtt\"], \"metadata\": [\"json\"]}",
+    "s3Bucket": "fasttrack-submission-master-storage-uat-us-east-1"
+  },
+  "skipDownload": false,
+  "headPaddingFrames": "30",
+  "assetType": "video",
+  "timeOut": null,
+  "isDependentMaterialOptional": true,
+  "provider": "Vidispine",
+  "tailPaddingFrames": "30",
+  "assetId": "HDSS2606A",
+  "chooseAlternateSource": false,
+  "assetTitle": "South Park (2605) DikinBaus Hot Dogs [UHD Uncensored] UHD Uncensored",
+  "renditionDSID": null,
+  "restorePath": "s3://uwf-fsp-wip-uat-us-east-1/cachedLocation",
+  "timeIn": null,
+  "fallBackProvider": "S3",
+  "responseQueue": "https://sqs.us-east-1.amazonaws.com/625692169445/uwf-uat-smart-retrieval-response-shared10",
+  "allowSubmissionMaster": false,
+  "delay": 0,
+  "enableDubCardRestAPICallLogic": "true",
+  "isVMSRequest": false,
+  "isBarcodeRequest": false,
+  "request_id": "870e0925-9a11-4c74-9a6e-3ead5f675be9-HDSS2606A",
+  "priority": 1,
+  "rushReason": "NA",
+  "correlationData": {
+    "externalReferenceId": "201755039_201755040",
+    "correlationData": "PTSFASTSEG1711T2_a01fb72d-186c-488d-99f8-03f8f4034992",
+    "processInstanceId": "a97c174a-c3c9-11f0-8d08-1204fd5e69b1",
+    "workorderCode": "PTSFASTSEG1711T2",
+    "sourceSystem": "UWF4",
+    "ignoreErrorAndProcess": true
+  },
+  "enableVMSRestAPI": true,
+  "reEncode": true,
+  "present_in_central_repo": false,
+  "material_id": null,
+  "video_material_id": null,
+  "source": null,
+  "parent_request_id": "a97c174a-c3c9-11f0-8d08-1204fd5e69b1-201755040-PTSFASTSEG1711T2",
+  "stepInfo": [
+    {
+      "requestSentOn": 1763393162246,
+      "requestCompletedOn": 1763393165377,
+      "step": "Check asset in vidispine"
+    }
+  ],
+  "Repository": "vidispine"
+}

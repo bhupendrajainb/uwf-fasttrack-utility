@@ -1,7 +1,6 @@
-import json
 import logging
 import boto3
-from boto3.dynamodb.conditions import Key, Attr
+from boto3.dynamodb.conditions import Key
 from datetime import datetime
 from dateutil.relativedelta import relativedelta
 import shared.utils.const as const
@@ -19,8 +18,9 @@ asset_retrieval_table_name = 'uwf-' + os.getenv('stage') + '-asset-retrieval-job
 
 # status_table_name = 'uwf-' +os.getenv('stage') + '-smart-retrieval-status-details'
 
+
 def save_request_details(data):
-    print('****data****',data)
+    print('****data****', data)
     expiration_time = datetime.strptime(datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S'),
                                         '%Y-%m-%d %H:%M:%S') + relativedelta(months=1)
     expiration_time = int(str(expiration_time.timestamp()).split('.')[0])
@@ -28,7 +28,6 @@ def save_request_details(data):
     logger.info("inside store record in db")
     table = boto3.resource(const.DYNAMODB).Table(request_table_name)
     print(table.put_item(Item=data))
-
 
 
 def fetch_request_info_by_id(srId, dsid):
@@ -78,6 +77,7 @@ def update_request_info_caption_extraction_task_token(data):
         }
     )
     logger.info("updated record with id {}".format(response))
+
 
 def updated_caption_extraction_status_in_request_info(data):
     logger.info("inside update record in db")

@@ -1,16 +1,12 @@
 import logging
 import os
-
 import boto3
 import json
 import sys
-import hashlib
 import time
-
 import shared.utils.const as const
 from botocore.config import Config
 import shared.utils.sqs_invocation as sqs
-import shared.utils.db_utils as db
 from shared.config.fasttrack import config as err_config
 from shared import error
 from datetime import datetime
@@ -32,6 +28,7 @@ segmentation_status_table = os.getenv(const.SEGMENTATION_STATUS_TABLE)
 
 def handler(event, context):
     print('Event of Send Metadata Extraction Request: ', event)
+
     records = event.get("Records")
     task_token = event.get("taskToken")
     response = dict()
@@ -40,8 +37,6 @@ def handler(event, context):
             body = json.loads(record[const.BODY])
             correlation_data = body.get('correlationData')
             request_asset_obj = correlation_data.get('request_asset_obj')
-            # req_info = db.fetch_request_info_by_id(correlation_data.get('request_asset_obj').get('request_id'), correlation_data.get('request_asset_obj').get('crid'))
-            # req_info = db.fetch_request_info_by_id(correlation_data.get('request_id'), correlation_data.get('id'))
             status = body.get('status')
             req_info = {}
             if bool(status) and status.lower() in ['succeeded', 'failed']:
@@ -65,11 +60,9 @@ def handler(event, context):
                         response['metadata'] = ffprobe_metadata
                         s3_path = list(ffprobe_metadata.keys())[0]
                         file_name = s3_path.split("/")[-1]
-                        hash_id = str(hashlib.md5(s3_path.encode()).hexdigest())
                         sort_key_id = correlation_data.get('id')
                         file = correlation_data.get('file')
                         line_item_id = correlation_data.get(const.LINE_ITEM_ID)
-                        # if bool(asset_type) and asset_type.lower() not in ['caption']:
                         req_info = get_records_by_primary_key(segmentation_details_table, {'fileName': file, 'dsid': sort_key_id})
                         status_req_info = get_records_by_primary_key(segmentation_status_table, {'fileName': file, const.LINE_ITEM_ID: line_item_id})
                         if bool(status_req_info):
@@ -81,7 +74,7 @@ def handler(event, context):
                                                  {'metadataExtractionStatus': status, 'metadataExtractionResponse': json.dumps(ffprobe_metadata), 'fasttrackStatus': status})
                         else:
                             store_data_in_table(segmentation_details_table, {'fileName': file, 'dsid': sort_key_id, 'metadataExtractionResponse': json.dumps(ffprobe_metadata),
-                                                     'metadataExtractionStatus': status, 'fasttrackStatus': status})
+                                                'metadataExtractionStatus': status, 'fasttrackStatus': status})
                         print(f'File Name for S3 Path: {s3_path} is {file}')
                         response.update(request_asset_obj)
                         response.update({'sst-id': ''})
@@ -120,22 +113,15 @@ def handler(event, context):
 
             input['stepInfo'] = step_info
 
-        # req_info = db.fetch_request_info_by_id(request_id, id)
         line_item_id = input.get(const.LINE_ITEM_ID)
-        # key_dict = {'fileName': file_name, const.LINE_ITEM_ID: line_item_id}
-        # req_info = get_records_by_primary_key(segmentation_status_table, key_dict)[0]
-        # print("req_info", req_info)
         print("taskToken", event.get("taskToken"))
-        # req_info["metadataExtractionTaskToken"] = event.get("taskToken")
-        # req_info[const.UPDATEDON] = str(datetime.utcnow())
         data_dict = {'fileName': file_name,
                      const.LINE_ITEM_ID: line_item_id,
                      "metadataExtractionTaskToken": event.get("taskToken"),
                      const.UPDATEDON: str(datetime.utcnow())}
         try:
-            # db.update_request_info_metadata_extraction_task_token(req_info)
             store_data_in_table(segmentation_status_table, data_dict)
-        except Exception as e:
+        except Exception:
             exc_type, exc_obj, exc_tb = sys.exc_info()
             fname = os.path.split(exc_tb.tb_frame.f_code.co_filename)[1]
             logger.error(

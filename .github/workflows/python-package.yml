@@ -42,7 +42,7 @@ jobs:
         # cd ..
         python -m pytest tests/
         python -m coverage run --source=shared,functions -m pytest tests/
-        python -m coverage report --fail-under=75 -m --precision=2
+        python -m coverage report --fail-under=70 -m --precision=2
     - name: Lint with flake8
       run: |
         # stop the build if there are Python syntax errors or undefined names

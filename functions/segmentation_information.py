@@ -9,19 +9,16 @@ import shared.utils.const as const
 
 from uwf_fsp_common_utility.aws.s3.s3_utils import check_file_exists_in_s3, read_from_s3
 from dateutil import parser
-from uwf_fsp_common_utility.aws.dynamodb.dynamodb_utils import get_records_by_primary_key, store_data_in_table, \
-    update_data_in_table
+from uwf_fsp_common_utility.aws.dynamodb.dynamodb_utils import store_data_in_table
 
 logger = logging.getLogger()
 logger.setLevel(logging.DEBUG)
 
 segmentation_details_table = os.getenv('segmentationDetailsTable')
-
 s3_client = boto3.client("s3")
 
 
 def handler(event, context):
-    response = {}
     print('Event of S3 Check File: ', event)
     task_token = event.get('taskToken')
     event = event.get('input')
@@ -47,7 +44,10 @@ def handler(event, context):
             line_item_id = external_reference_id.split("_")[1]
             omf_order_id = external_reference_id.split("_")[0]
             store_data_in_table(segmentation_details_table,
-                                {'fileName': metadata_file_name, 'dsid': prefix, 'workOrderCode': work_order_code, 'lineItemId': line_item_id, 'omfOrderId': omf_order_id,'checkAssetsTaskToken': task_token, 'checkAssetsData': json.dumps(event), 'fasttrackStatus': const.WAITING})
+                                {'fileName': metadata_file_name, 'dsid': prefix, 'workOrderCode': work_order_code,
+                                 'lineItemId': line_item_id, 'omfOrderId': omf_order_id,
+                                 'checkAssetsTaskToken': task_token, 'checkAssetsData': json.dumps(event),
+                                 'fasttrackStatus': const.WAITING})
             event['isPollingRequired'] = True
             event['waitTill'] = int(fallback_provider_details.get('waitTillForFastTrack', 120))
         else:

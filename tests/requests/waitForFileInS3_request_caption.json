@@ -1,0 +1,78 @@
+{
+  "input": {
+    "dubbedLanguagesCard": null,
+    "editCRID": null,
+    "downConvertAspectRatio": "16:9",
+    "requestType": "Program Segment",
+    "languages": [
+      "en-US"
+    ],
+    "dsid": "HDJ30072A1_Test",
+    "audioLanguage": [
+      "en-US"
+    ],
+    "stitchGrpahics": [],
+    "fallbackProviderDetails": {
+      "path": "",
+      "prefixType": "dsid",
+      "flightStartTime": "2025-12-10T00:00:00-05:00",
+      "selection": "dateAscending",
+      "requestType": null,
+      "prefix": "HDJ30072A1_Test",
+      "waitTillForFastTrack": "1800",
+      "language": null,
+      "type": "Caption",
+      "jobType": "{\"video\":[\"mov\",\"mxf\"],\"caption\":[\"scc\",\"timed text\",\"timedtext\"],\"subtitle\":[\"scc\",\"vtt\"], \"metadata\": [\"json\"]}",
+      "s3Bucket": "fasttrack-submission-master-storage-uat-us-east-1"
+    },
+    "skipDownload": false,
+    "headPaddingFrames": "60",
+    "assetType": "video",
+    "timeOut": null,
+    "isDependentMaterialOptional": false,
+    "provider": "Vidispine",
+    "tailPaddingFrames": "15",
+    "assetId": "HDJ30072A1_Test",
+    "chooseAlternateSource": true,
+    "assetTitle": "The Daily Show (30004) January 9, 2025 [HD Multiplatform] HD Multiplatform",
+    "renditionDSID": null,
+    "restorePath": "s3://uwf-fsp-wip-uat-us-east-1/cachedLocation",
+    "timeIn": null,
+    "downConvert": true,
+    "fallBackProvider": "S3",
+    "responseQueue": "https://sqs.us-east-1.amazonaws.com/625692169445/uwf-uat-smart-retrieval-response-shared10",
+    "allowSubmissionMaster": false,
+    "delay": 0,
+    "enableDubCardRestAPICallLogic": "true",
+    "isVMSRequest": false,
+    "isBarcodeRequest": false,
+    "request_id": "2803d4a7-5e59-40ba-999f-8d761a671f14-HDJ30072A1",
+    "priority": 1,
+    "rushReason": "NA",
+    "correlationData": {
+      "externalReferenceId": "201755429_201755430",
+      "correlationData": "FTFull191101_71a08168-2574-4a46-bf8f-8ab668ba9393",
+      "processInstanceId": "aa818346-cad3-11f0-bf2d-06df8444800f",
+      "workorderCode": "FTFull191101",
+      "sourceSystem": "UWF4",
+      "ignoreErrorAndProcess": true
+    },
+    "enableVMSRestAPI": true,
+    "reEncode": true,
+    "present_in_central_repo": false,
+    "material_id": null,
+    "video_material_id": null,
+    "source": "s3",
+    "parent_request_id": "aa818346-cad3-11f0-bf2d-06df8444800f-201755430-FTFull191101",
+    "stepInfo": [
+      {
+        "requestSentOn": 1764167112480,
+        "requestCompletedOn": 1764167114370,
+        "step": "Check asset in vidispine"
+      }
+    ],
+    "Repository": "vidispine",
+    "response_queue": "https://sqs.us-east-1.amazonaws.com/625692169445/uwf-uat-smart-retrieval-check-assets-in-s3-response.fifo",
+    "isFilePresent": false
+  }
+}

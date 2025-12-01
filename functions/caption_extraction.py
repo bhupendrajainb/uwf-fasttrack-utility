@@ -4,12 +4,10 @@ import time
 import boto3
 import json
 import sys
-import hashlib
 
 import shared.utils.const as const
 from botocore.config import Config
 import shared.utils.sqs_invocation as sqs
-import shared.utils.db_utils as db
 from shared.config.fasttrack import config as err_config
 from shared import error
 from datetime import datetime
@@ -28,6 +26,7 @@ response_queue = os.getenv('slingshotResponseQueue')
 slingshot_request_queue = os.getenv('slingshotRequestQueue')
 segmentation_details_table = os.getenv(const.SEGMENTATION_DETAILS_TABLE)
 segmentation_status_table = os.getenv(const.SEGMENTATION_STATUS_TABLE)
+
 
 def handler(event, context):
     print('Event of Caption Extraction: ', event)
@@ -57,15 +56,14 @@ def handler(event, context):
                 file_name = s3_file_path.split("/")[-1]
                 req_info['status'] = status
                 # hash_id = str(hashlib.md5(s3_file_path.encode()).hexdigest())
-                req_info = \
-                get_records_by_primary_key(segmentation_details_table, {'fileName': file_name, 'dsid': correlation_data.get('id')})
+                req_info = get_records_by_primary_key(segmentation_details_table, {'fileName': file_name, 'dsid': correlation_data.get('id')})
                 if bool(req_info):
                     req_info = req_info[0]
                     update_data_in_table(segmentation_details_table, {'fileName': file_name, 'dsid': correlation_data.get('id')},
                                          {'captionExtractionStatus': status, 'fasttrackStatus': status})
                 else:
-                    store_data_in_table(segmentation_details_table,
-                                         {'fileName': file_name, 'dsid': correlation_data.get('id'), 'captionExtractionStatus': status, 'fasttrackStatus': status})
+                    store_data_in_table(segmentation_details_table, {'fileName': file_name, 'dsid': correlation_data.get('id'),
+                                        'captionExtractionStatus': status, 'fasttrackStatus': status})
                 request_asset_obj = correlation_data.get('request_asset_obj')
                 if bool(request_asset_obj):
                     request_asset_obj = json.loads(request_asset_obj)
@@ -128,7 +126,7 @@ def handler(event, context):
             else:
                 data_dict = {'fileName': file_name, const.LINE_ITEM_ID: line_item_id, "captionExtractionTaskToken": event.get("taskToken")}
                 store_data_in_table(segmentation_status_table, data_dict)
-        except Exception as e:
+        except Exception:
             exc_type, exc_obj, exc_tb = sys.exc_info()
             fname = os.path.split(exc_tb.tb_frame.f_code.co_filename)[1]
             logger.error(
@@ -140,15 +138,12 @@ def handler(event, context):
 
         request_map = dict()
         file = input.get('file')
-        metadata_file = input.get('metadata_file')
         fallback_provider_details = input.get('fallbackProviderDetails')
         s3_bucket = ''
-        prefix_type = ''
         frame_rate = ''
 
         if fallback_provider_details:
             s3_bucket = fallback_provider_details.get('s3Bucket')
-            prefix_type = fallback_provider_details.get('prefixType')
         else:
             s3_bucket = input.get('s3Bucket')
         file_name = const.S_3_S.format(s3_bucket, file)

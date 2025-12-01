@@ -1,17 +1,14 @@
-import csv
 import json
 import logging
-import os, boto3
-import hashlib
+import os
+import boto3
 import uuid
-from shared.utils import const
-from shared.utils import const,common_utils
+from shared.utils import const, common_utils
 import time
-
 from uwf_fsp_common_utility.aws.dynamodb.dynamodb_utils import get_records_by_primary_key, store_data_in_table, \
     update_data_in_table
 from uwf_fsp_common_utility.aws.sns.sns_utils import sns_publish_message
-from uwf_fsp_common_utility.aws.s3.s3_utils import copy_file_in_s3, read_from_s3, read_from_s3_by_encoding,store_request_to_s3
+from uwf_fsp_common_utility.aws.s3.s3_utils import copy_file_in_s3, read_from_s3, read_from_s3_by_encoding
 from shared.config.fasttrack import config
 from botocore.config import Config
 
@@ -27,6 +24,7 @@ segmentation_details_table = os.getenv(const.SEGMENTATION_DETAILS_TABLE)
 botocore_config = Config(retries={"mode": "standard"})
 
 STEP_FUNCTIONS_CLIENT = boto3.client("stepfunctions", config=botocore_config)
+
 
 def handler(event, context):
     print('Event of triggering metadata and caption extraction: ', event)
@@ -47,7 +45,7 @@ def handler(event, context):
                     if bool(extension) and extension.lower() in ['csv']:
                         # read csv from s3, convert to json and store in s3 bucket
                         file_data = read_from_s3_by_encoding(bucket_name, key, 'utf-8')
-                        common_utils.convert_csv_to_json(file_data,bucket_name,key)
+                        common_utils.convert_csv_to_json(file_data, bucket_name, key)
                         return
 
                     if bool(extension) and extension.lower() in ['jpg', 'jpeg']:
@@ -73,7 +71,7 @@ def handler(event, context):
                                                               {'fileName': key, 'dsid': 'dsid'})
                         if bool(req_info):
                             req_info = req_info[0]
-                            check_assets_token = req_info.get('checkAssetsTaskToken',"")
+                            check_assets_token = req_info.get('checkAssetsTaskToken', "")
                             response = {}
                             if "checkAssetsData" in req_info:
                                 response = json.loads(req_info.get("checkAssetsData"))
@@ -104,35 +102,11 @@ def handler(event, context):
                             request_map = prepare_request_for_metadata_and_caption_extraction(bucket_name, key, dsid,
                                                                                               material_type)
                             # store_data_in_table(segmentation_details_table, {'hashID': hash_id, 'dsid': dsid})
-                            update_data_in_table(segmentation_details_table, {'fileName': key, 'dsid': dsid}, {"metadataExtractionStatus": "In Progress", "captionExtractionStatus": "In Progress", "fasttrackStatus": "In Progress"})
+                            update_data_in_table(segmentation_details_table, {'fileName': key, 'dsid': dsid},
+                                                 {"metadataExtractionStatus": "In Progress",
+                                                  "captionExtractionStatus": "In Progress", "fasttrackStatus": "In Progress"})
                             invoke_service(request_map, dsid)
                             return
-                        # if bool(req_info.get('checkAssetsData')):
-                        #     response = json.loads(req_info.get("checkAssetsData"))
-                        #     response.update({'file': key})
-                        #     response.update({'status': 'Succeeded'})
-                        #     response.update({'sst_id': ''})
-                        #     response.update({'isMetadataExtractionRequired': True})
-                        #     response.update({'fileName': key})
-                        #     material_type = response.get('assetType')
-                        #     correlation_data = response.get(const.CORRELATION_DATA)
-                        #     correlation_data['assetType'] = response.get('assetType')
-                        #     correlation_data['fileName'] = key
-                        #     correlation_data['request_asset_obj'] = json.dumps(response)
-                        #     response.update({const.CORRELATION_DATA: correlation_data})
-                        #     if bool(material_type) and material_type.lower() == const.VIDEO:
-                        #         response['isCaptionExtractionRequired'] = True
-                        #
-                        #     try:
-                        #         sf_client = boto3.client('stepfunctions')
-                        #         sf_client.send_task_success(
-                        #             taskToken=req_info.get("checkAssetsTaskToken"),
-                        #             output=json.dumps(response)
-                        #         )
-                        #     except Exception as e:
-                        #         print("Error in send_task_success: ", e)
-                        #         return False
-                        # else:
                         material_type = get_material_type(key)
                         request_map = prepare_request_for_metadata_and_caption_extraction(bucket_name, key,
                                                                                           dsid, material_type)
