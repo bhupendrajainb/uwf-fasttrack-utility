@@ -31,6 +31,7 @@ s3_client = boto3.client("s3")
 
 allowed_format_for_type = {
     "video": ["video", "textedmaster"],
+    "audio": ["audio", "wav"],
     "caption": ["closedcaptions", "timed text", "timedtext"],
     "subtitle": ["closedcaptions", "timed text", "timedtext"]
 }
@@ -45,7 +46,7 @@ def handler(event, context):
     prefix_type = fallback_provider_details.get('prefixType')
     bucket_name = fallback_provider_details['s3Bucket']
     prefix = fallback_provider_details.get('prefix')
-    file, metadata_file, video_file = (lookup_file_in_s3_bucket(event['fallbackProviderDetails']))
+    file, metadata_file, video_file, side_car_file = (lookup_file_in_s3_bucket(event['fallbackProviderDetails']))
     file_lookup_response = {}
     event['source'] = 's3'
     if prefix_type is not None and prefix_type == 'dsid':
@@ -184,6 +185,7 @@ def lookup_file_in_s3_bucket(fallbackProviderDetails):
     s3_selection = fallbackProviderDetails['selection']
     prefix_type = fallbackProviderDetails.get('prefixType')
     allowed_format_for_type = json.loads(fallbackProviderDetails.get('jobType'))
+    embedded_audio_language = get_embedded_audio_language(fallbackProviderDetails)
 
     metadata_files = []
     files = get_files(bucket_name, s3_path, s3_prefix, s3_selection)
@@ -211,15 +213,39 @@ def lookup_file_in_s3_bucket(fallbackProviderDetails):
         if s3_type.lower() == 'video':
             for format in formats:
                 if format in file['Key'].lower():
+
+                    sideCar_audio_file = None
+                    # if video, and check if sideCar audio is required for embedded audio languages
+                    if bool(embedded_audio_language):
+                        for lang in embedded_audio_language:
+                            # check if sideCar audio is required
+                            if lang.get("checkSideCar", False):
+                                sidecar_file_name = file['Key'] + "_" + lang.get("language") + ".wav"
+                                #check if sideCar audio file is present in S3 media files list
+                                sideCar_audio_file = list(filter(lambda x: x['Key'] == sidecar_file_name, media_files))
+                                if not bool(sideCar_audio_file):
+                                    raise Exception(f'SideCar audio file {sidecar_file_name} is not present in S3 for embedded audio language {lang.get("language")}')
                     if prefix_type == 'dsid':
-                        return file_name, None, None
+                        return file_name, None, None, sideCar_audio_file
+
                     jsonFile = get_respective_metadata_file(bucket_name, '', file['Key'], metadata_files, s3_type)
                     if jsonFile != '':
                         print('Found file: ', file)
                         file_found = True
-                        return file_name, jsonFile, None
+                        return file_name, jsonFile, None, sideCar_audio_file
                     else:
                         raise Exception('Video Metadata file is not available in the bucket')
+
+        elif s3_type.lower() == 'audio':
+            # Look for sideCar audio file for the sideCar Lineitem.
+            side_car_language = fallbackProviderDetails['language']
+            sidecar_file_name = file['Key'] + "_" + side_car_language + ".wav"
+            # check if sideCar audio file is present in S3 media files list
+            sideCar_audio_file = list(filter(lambda x: x['Key'] == sidecar_file_name, media_files))
+            if not bool(sideCar_audio_file):
+                raise Exception(
+                    f'SideCar audio file {sidecar_file_name} is not present in S3 for embedded audio language {side_car_language}')
+
         elif s3_type.lower() == 'caption' or s3_type.lower() == 'subtitle':
             language = fallbackProviderDetails['language']
             video_file_name = ''
@@ -237,13 +263,48 @@ def lookup_file_in_s3_bucket(fallbackProviderDetails):
                     if jsonFile != '':
                         print('Found file: ', file, ', required Language', language)
                         file_found = True
-                        return file['Key'], jsonFile, None
+                        return file['Key'], jsonFile, None, None
     print('Prefix type before file not found: ', prefix_type)
     if not file_found and prefix_type != 'dsid':
         raise Exception('No files found in S3 for ' + s3_type + ' with prefix ' + s3_path + s3_prefix)
 
     return None, None, None
 
+# audio_mapping = [{"language":"en-US","layout":"5.1","channelNumber":"5"},{"language":"en-US","layout":"stereo","channelNumber":"1"}]}
+def get_audio_mapping(audio_mapping):
+    language_list = []
+    if audio_mapping is not None and audio_mapping != '':
+        for audio_map in audio_mapping:
+            if 'language' in audio_map:
+                language_list.append(audio_map.get('language'))
+    return language_list
+
+def get_embedded_audio_language(fallbackProviderDetails):
+    embedded_audio_language = fallbackProviderDetails.get('audioMapping')
+    target_language_list = []
+    if embedded_audio_language:
+        audio_mapping = json.loads(embedded_audio_language)
+        for audio_mapping in audio_mapping:
+            if 'targetAudioMapping' in audio_mapping:
+                target_language_list = get_audio_mapping(audio_mapping)
+            if 'sourceAudioMapping' in audio_mapping:
+                source_language_list = get_audio_mapping(audio_mapping)
+            # Check if target_language_list and source_language_list are not empty and
+            #  get the languages which are not in source but available in target
+            if target_language_list and source_language_list:
+                target_language = {
+                    'language': target_language,
+                    'checkSideCar': False,
+                }
+                for target_language in target_language_list:
+                    if target_language not in source_language_list:
+                        # If the language is not in source, then we need to check the sidecar file
+                        target_language = {
+                            'language': target_language,
+                            'checkSideCar': True,
+                        }
+                    target_language_list.append(target_language)
+    return target_language_list
 
 def get_files(bucket_name, s3_path, s3_prefix, s3_selection):
     response = s3_client.list_objects_v2(Bucket=bucket_name, Prefix=s3_path + s3_prefix)
