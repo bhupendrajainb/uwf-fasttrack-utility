@@ -205,6 +205,11 @@ def lookup_file_in_s3_bucket(fallbackProviderDetails):
 
     if prefix_type == 'dsid':
         filtered_rendition_media_files = list(filter(lambda x: x['Key'].split(".")[0] == s3_prefix, media_files))
+        audio_formats = allowed_format_for_type.get('audio')
+        if audio_formats:
+            audio_media_files = (list(filter(lambda x: x['Key'].split(".")[-1].lower() in audio_formats,
+                                                              media_files)))
+            print('audio_media_files: ', audio_media_files)
 
     for file in filtered_rendition_media_files:
         file_name = file['Key']
@@ -239,13 +244,21 @@ def lookup_file_in_s3_bucket(fallbackProviderDetails):
         elif s3_type.lower() == 'audio':
             # Look for sideCar audio file for the sideCar Lineitem.
             side_car_language = fallbackProviderDetails['language']
-            sidecar_file_name = file['Key'] + "_" + side_car_language + ".wav"
+            video_file_name = ''
+            if prefix_type == 'dsid':
+                video_formats = allowed_format_for_type[const.VIDEO.lower()]
+                video_files = list(filter(lambda x: x['Key'].split(".")[-1].lower() in video_formats,
+                                              filtered_rendition_media_files))
+                video_file_name = video_files[0]['Key']
+            sidecar_file_name = s3_prefix + "_" + side_car_language
             # check if sideCar audio file is present in S3 media files list
-            sideCar_audio_file = list(filter(lambda x: x['Key'] == sidecar_file_name, media_files))
-            if not bool(sideCar_audio_file):
-                raise Exception(
-                    f'SideCar audio file {sidecar_file_name} is not present in S3 for embedded audio language {side_car_language}')
-
+            if audio_media_files and len(audio_media_files) > 0:
+                filtered_audio_media_files = list(filter(lambda x: x['Key'].split(".")[0] == sidecar_file_name,
+                                                         audio_media_files))
+                if bool(filtered_audio_media_files) and len(filtered_audio_media_files) > 0:
+                    for audio_file in filtered_audio_media_files:
+                        file_name = audio_file['Key']
+                        return file_name, None, video_file_name
         elif s3_type.lower() == 'caption' or s3_type.lower() == 'subtitle':
             language = fallbackProviderDetails['language']
             video_file_name = ''
