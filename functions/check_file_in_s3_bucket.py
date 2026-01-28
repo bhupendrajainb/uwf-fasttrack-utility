@@ -258,7 +258,7 @@ def lookup_file_in_s3_bucket(fallbackProviderDetails):
                 if bool(filtered_audio_media_files) and len(filtered_audio_media_files) > 0:
                     for audio_file in filtered_audio_media_files:
                         file_name = audio_file['Key']
-                        return file_name, None, video_file_name
+                        return file_name, None, video_file_name, None
         elif s3_type.lower() == 'caption' or s3_type.lower() == 'subtitle':
             language = fallbackProviderDetails['language']
             video_file_name = ''
