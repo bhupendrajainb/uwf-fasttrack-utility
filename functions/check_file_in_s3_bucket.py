@@ -281,7 +281,7 @@ def lookup_file_in_s3_bucket(fallbackProviderDetails):
     if not file_found and prefix_type != 'dsid':
         raise Exception('No files found in S3 for ' + s3_type + ' with prefix ' + s3_path + s3_prefix)
 
-    return None, None, None
+    return None, None, None, None
 
 # audio_mapping = [{"language":"en-US","layout":"5.1","channelNumber":"5"},{"language":"en-US","layout":"stereo","channelNumber":"1"}]}
 def get_audio_mapping(audio_mapping):
