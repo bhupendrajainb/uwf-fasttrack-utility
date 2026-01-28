@@ -271,7 +271,7 @@ def lookup_file_in_s3_bucket(fallbackProviderDetails):
             for format in formats:
                 if format in file['Key'].lower():
                     if prefix_type == 'dsid':
-                        return file_name, None, video_file_name
+                        return file_name, None, video_file_name, None
                     jsonFile = get_respective_metadata_file(bucket_name, language, file['Key'], metadata_files, s3_type)
                     if jsonFile != '':
                         print('Found file: ', file, ', required Language', language)
