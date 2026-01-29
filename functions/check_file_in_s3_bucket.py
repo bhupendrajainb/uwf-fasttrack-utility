@@ -113,6 +113,15 @@ def handler(event, context):
                     correlation_data['request_asset_obj'] = json.dumps(event)
                     event.update({const.CORRELATION_DATA: correlation_data})
                     event['metadata'] = ffprobe_metadata
+                if bool(s3_type) and s3_type.lower() == 'audio' and bool(video_file):
+                    video_info = get_records_by_primary_key(segmentation_details_table,
+                                                            {'fileName': video_file, 'dsid': prefix})
+                    if bool(video_info):
+                        video_info = video_info[0]
+                        video_ffprobe = json.loads(video_info.get('metadataExtractionResponse'))
+                        video_metadata_values = dict(list(video_ffprobe.values())[0])
+                        video_s3_file_path = const.S_3_S.format(bucket_name, video_file)
+                        ffprobe_metadata.update({video_s3_file_path: video_metadata_values})
                 if not bool(caption_extraction_status) or caption_extraction_status.lower() == 'failed':
                     event['isCaptionExtractionRequired'] = True
             else:
