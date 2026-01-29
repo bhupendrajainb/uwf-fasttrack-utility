@@ -110,6 +110,9 @@ def handler(event, context):
             id = input.get('dsid')
 
         # req_info = db.fetch_request_info_by_id(request_id, id)
+        if not input.get(const.LINE_ITEM_ID):
+            externalReferenceId = input.get(const.CORRELATION_DATA, {}).get('externalReferenceId', "")
+            input[const.LINE_ITEM_ID] = externalReferenceId.split('_')[-1]
         line_item_id = input.get(const.LINE_ITEM_ID)
         key_dict = {'fileName': file_name, const.LINE_ITEM_ID: line_item_id}
         req_info = get_records_by_primary_key(segmentation_status_table, key_dict)

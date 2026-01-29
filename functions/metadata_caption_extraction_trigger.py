@@ -5,12 +5,14 @@ import boto3
 import uuid
 from shared.utils import const, common_utils
 import time
+import traceback
 from uwf_fsp_common_utility.aws.dynamodb.dynamodb_utils import get_records_by_primary_key, store_data_in_table, \
     update_data_in_table
 from uwf_fsp_common_utility.aws.sns.sns_utils import sns_publish_message
 from uwf_fsp_common_utility.aws.s3.s3_utils import copy_file_in_s3, read_from_s3, read_from_s3_by_encoding
 from shared.config.fasttrack import config
 from botocore.config import Config
+from botocore.exceptions import ClientError
 
 logger = logging.getLogger()
 logger.setLevel(logging.INFO)
@@ -20,6 +22,8 @@ dashboard_operations_sns = os.getenv('dashboardOperationSNS')
 fasttrack_metadata_caption_extraction_response_queue = os.getenv('fasttrackMetadataCaptionExtractionResponseQueue')
 client = boto3.client('stepfunctions')
 segmentation_details_table = os.getenv(const.SEGMENTATION_DETAILS_TABLE)
+segmentation_status_table = os.getenv(const.SEGMENTATION_STATUS_TABLE)
+
 
 botocore_config = Config(retries={"mode": "standard"})
 
@@ -129,6 +133,7 @@ def handler(event, context):
                             dsid = body.get('dsid')
                             req_info = get_records_by_primary_key(segmentation_details_table,
                                                                   {'fileName': file_name, 'dsid': dsid})
+                            print("req_info>>>", req_info)
                             if bool(req_info):
                                 req_info = req_info[0]
                                 if 'error' in body:
@@ -144,54 +149,32 @@ def handler(event, context):
                                         error_message = config["errors"]['GENERIC_DESCRIPTIVE_ERROR_MESSAGE'][
                                             'msg']
                                         error_code = config["errors"]['GENERIC_DESCRIPTIVE_ERROR_MESSAGE']['code']
-                                    STEP_FUNCTIONS_CLIENT.send_task_failure(
-                                        taskToken=req_info.get("checkAssetTaskToken"),
-                                        error=error_code,
-                                        cause=error_message
-                                    )
-                                    update_data_in_table(segmentation_details_table, {'fileName': body.get('file'), 'dsid': body.get('dsid')}, {'fasttrackStatus': 'Failed'})
+                                    
+                                    resume_step_function_with_task_failure(req_info.get("checkAssetTaskToken"), error_code, error_message)
+                                    resume_other_waiting_executions_with_task_failure(file_name, error_code, error_message)
                                 elif body.get('status') == 'Failed':
                                     update_data_in_table(segmentation_details_table,
                                                          {'fileName': body.get('file'), 'dsid': body.get('dsid')},
                                                          {'fasttrackStatus': 'Failed'})
-                                    STEP_FUNCTIONS_CLIENT.send_task_failure(
-                                        taskToken=req_info.get("checkAssetTaskToken"),
-                                        error=body.get('errorCode'),
-                                        cause=body.get('errorMessage')
-                                    )
+                                    
+                                    error_code = body.get('errorCode')
+                                    error_message = body.get('errorMessage')
+                                    resume_step_function_with_task_failure(req_info.get("checkAssetTaskToken"), error_code, error_message)
+                                    resume_other_waiting_executions_with_task_failure(file_name, error_code, error_message)
                                 elif body.get('status') == 'Succeeded':
                                     metadata_extraction_status = req_info.get('metadataExtractionStatus')
                                     caption_extraction_status = req_info.get('captionExtractionStatus')
-
                                     check_assets_token = req_info.get('checkAssetsTaskToken')
+                                    
                                     if bool(req_info.get('checkAssetsData')):
-                                        response = json.loads(req_info.get("checkAssetsData"))
-                                        response.update({'file': file_name})
-                                        response.update({'status': 'Succeeded'})
-                                        response.update({'sst_id': ''})
-                                        response.update({'kind': ''})
-                                        response.update({'isMetadataExtractionRequired': False})
-                                        response.update({'fileName': file_name})
-                                        response.update({'source': 's3'})
-                                        response.update({'metadata': json.loads(req_info.get('metadataExtractionResponse'))})
-                                        material_type = response.get('assetType')
-                                        correlation_data = response.get(const.CORRELATION_DATA)
-                                        correlation_data['assetType'] = response.get('assetType')
-                                        correlation_data['fileName'] = file_name
-                                        correlation_data['request_asset_obj'] = json.dumps(response)
-                                        response.update({const.CORRELATION_DATA: correlation_data})
-                                        if not bool(metadata_extraction_status) or metadata_extraction_status.lower() == 'failed':
-                                            response['isMetadataExtractionRequired'] = True
-                                            if bool(material_type) and material_type.lower() == const.CAPTION:
-                                                response['video_file'] = file_name.split(".")[0] + ".mxf"
-                                        if bool(material_type) and material_type.lower() == const.VIDEO:
-                                            if not bool(caption_extraction_status) or caption_extraction_status.lower() == 'failed':
-                                                response['isCaptionExtractionRequired'] = True
-
-                                        STEP_FUNCTIONS_CLIENT.send_task_success(
-                                            taskToken=check_assets_token,
-                                            output=json.dumps(response)
-                                        )
+                                        metadataExtractionResponse = json.loads(req_info.get('metadataExtractionResponse'))
+                                        response = prepare_send_task_success_response(req_info, file_name,
+                                                                                  metadata_extraction_status,
+                                                                                  caption_extraction_status, metadataExtractionResponse)    
+                                        resume_step_function_with_task_success(check_assets_token, response)
+                                        print ("primary order Resumed")
+                                        # resume other waiting jobs with same fileName (from segmentation status table)
+                                        resume_other_waiting_executions_with_task_success(file_name, metadata_extraction_status, caption_extraction_status, metadataExtractionResponse)
 
 
 def prepare_request_for_metadata_and_caption_extraction(bucket_name, key, dsid, material_type):
@@ -206,7 +189,8 @@ def prepare_request_for_metadata_and_caption_extraction(bucket_name, key, dsid, 
     if bool(material_type) and material_type.lower() == const.VIDEO:
         request['isCaptionExtractionRequired'] = True
     if bool(material_type) and material_type.lower() == const.CAPTION:
-        request['video_file'] = key.split(".")[0] + ".mxf"
+        video_ext = get_respective_video_file_ext(key.split(".")[-1])
+        request['video_file'] = key.split(".")[0] + "." + video_ext
     return request
 
 
@@ -225,8 +209,13 @@ def invoke_service(request, dsid):
 
 def get_material_type(file_name):
     extension = file_name.split(".")[-1]
-    return const.VIDEO if extension.lower() == 'mxf' else const.CAPTION
+    return const.VIDEO if extension.lower() in ['mp4', 'mxf'] else const.CAPTION
 
+def get_respective_video_file_ext(caption_file_ext):
+    if caption_file_ext.lower() == 'vtt':
+        return 'mp4'
+    else:
+        return 'mxf'
 
 def prepare_line_item_resubmit_request(data):
     line_item_resubmit_request = dict()
@@ -240,3 +229,96 @@ def prepare_line_item_resubmit_request(data):
     line_items.append(line_item)
     line_item_resubmit_request['lineItems'] = line_items
     return line_item_resubmit_request
+
+
+def resume_step_function_with_task_success(task_token, response):
+        try:
+            STEP_FUNCTIONS_CLIENT.send_task_success(
+                taskToken=task_token,
+                output=json.dumps(response)
+            )
+        except ClientError as e:
+            error_code = e.response['Error']['Code']
+            print("ClientError occurred during sending success task token: ", error_code)
+        except Exception as e:
+            print("Some Exception occurred during sending success task token: ", e)
+
+def resume_step_function_with_task_failure(task_token, error_code=None, error_message=None):
+        try:
+            STEP_FUNCTIONS_CLIENT.send_task_failure(
+                taskToken=task_token,
+                error=error_code,
+                cause=error_message
+            )
+        except ClientError as e:
+            error_code = e.response['Error']['Code']
+            print("ClientError occurred during sending failure task token: ", error_code)
+        except Exception as e:
+            print("Some Exception occurred during sending failure task token: ", e)        
+
+def prepare_send_task_success_response(req_info, file_name, metadata_extraction_status = None, caption_extraction_status = None, metadataExtractionResponse = None):
+    response = json.loads(req_info.get("checkAssetsData"))
+    response.update({'file': file_name})
+    response.update({'status': 'Succeeded'})
+    response.update({'sst_id': ''})
+    response.update({'kind': ''})
+    response.update({'isMetadataExtractionRequired': False})
+    response.update({'fileName': file_name})
+    response.update({'source': 's3'})
+    if metadata_extraction_status and bool(metadataExtractionResponse):
+        response.update({'metadata': metadataExtractionResponse})
+    material_type = response.get('assetType')
+    correlation_data = response.get(const.CORRELATION_DATA)
+    correlation_data['assetType'] = response.get('assetType')
+    correlation_data['fileName'] = file_name
+    correlation_data['request_asset_obj'] = json.dumps(response)
+    response.update({const.CORRELATION_DATA: correlation_data})
+    if not bool(metadata_extraction_status) or metadata_extraction_status.lower() == 'failed':
+        response['isMetadataExtractionRequired'] = True
+        if bool(material_type) and material_type.lower() == const.CAPTION:
+            video_ext = get_respective_video_file_ext(file_name.split(".")[-1])
+            response['video_file'] = file_name.split(".")[0] + "." + video_ext
+    if bool(material_type) and material_type.lower() == const.VIDEO:
+        if not bool(caption_extraction_status) or caption_extraction_status.lower() == 'failed':
+            response['isCaptionExtractionRequired'] = True
+    return response
+
+def resume_other_waiting_executions_with_task_success(file_name, metadata_extraction_status, caption_extraction_status, metadataExtractionResponse):
+    print(f"resume_other_waiting_executions_with_task_success fileName: {file_name}")
+    try:
+        status_table_records = get_records_by_primary_key(segmentation_status_table, {'fileName': file_name})
+        if bool(status_table_records):
+            for req_info in status_table_records:
+                check_assets_token = req_info.get('checkAssetsTaskToken')
+                line_item_id = req_info.get('lineItemId')
+                key_dict = {const.FILE_NAME: file_name, const.LINE_ITEM_ID: line_item_id}
+                if req_info.get(const.FASTTRACK_STATUS) == const.WAITING and bool(req_info.get('checkAssetsData')):         
+                    response = prepare_send_task_success_response(req_info, file_name, metadata_extraction_status, caption_extraction_status, metadataExtractionResponse)
+                    resume_step_function_with_task_success(check_assets_token, response)
+                    print(f"restarted: {key_dict}")   
+                    update_data_in_table(segmentation_status_table, key_dict, {const.FASTTRACK_STATUS: "Succeeded"})
+        else:
+            print (f"No other waiting jobs found to resume for filename: {file_name}")
+    except Exception as e:
+        print (f"Error - resume_other_waiting_executions_with_task_success fileName: {file_name}, error: {str(e)}")
+        print(traceback.print_exc())
+
+
+def resume_other_waiting_executions_with_task_failure(file_name, error_code=None, error_message=None):
+    print(f"resume_other_waiting_executions_with_task_failure fileName: {file_name}")
+    try:
+        status_table_records = get_records_by_primary_key(segmentation_status_table, {'fileName': file_name})
+        if bool(status_table_records):
+            for req_info in status_table_records:
+                check_assets_token = req_info.get('checkAssetsTaskToken')
+                line_item_id = req_info.get('lineItemId')
+                key_dict = {const.FILE_NAME: file_name, const.LINE_ITEM_ID: line_item_id}
+                if req_info.get(const.FASTTRACK_STATUS) == const.WAITING:
+                    resume_step_function_with_task_failure(check_assets_token, error_code, error_message)
+                    print(f"resumed with Failed: {key_dict}")
+                    update_data_in_table(segmentation_status_table, key_dict, {const.FASTTRACK_STATUS: "Failed"})
+        else:
+            print (f"No other waiting jobs found to resume for filename: {file_name}")
+    except Exception as e:
+        print (f"Error - resume_other_waiting_executions_with_task_failure fileName: {file_name}, error: {str(e)}")
+        print(traceback.print_exc())
