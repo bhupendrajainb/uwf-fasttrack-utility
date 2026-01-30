@@ -50,3 +50,6 @@ FASTTRACK_STATUS = "fastTrackStatus"
 OMF_ORDER_ID = "omfOrderId"
 ENCODING_PACKAGING_ID = "encodingPackagingId"
 ENCODING_PACKAGE_ID = "encodingPackageID"
+AUDIO = "audio"
+FASTTACK_BUCKET_NAME = 'fasttrack_bucket_name'
+
