@@ -25,6 +25,8 @@ def handler(event, context):
         extension = 'mp4' if request_type == 'SingleSegmentation' else 'mxf'
     elif s3_type.lower() == 'caption':
         extension = 'vtt' if request_type == 'SingleSegmentation' else 'scc'
+    elif s3_type.lower() == 'audio':
+        extension = 'wav'
     file = prefix + "." + extension
     correlation_data = event.get(const.CORRELATION_DATA)
     external_reference_id = correlation_data.get('externalReferenceId')

@@ -192,7 +192,7 @@ def prepare_request_for_metadata_and_caption_extraction(bucket_name, key, dsid, 
     request['response_queue'] = fasttrack_metadata_caption_extraction_response_queue
     if bool(material_type) and material_type.lower() == const.VIDEO:
         request['isCaptionExtractionRequired'] = True
-    if bool(material_type) and material_type.lower() == const.CAPTION:
+    if bool(material_type) and material_type.lower() in (const.CAPTION, const.AUDIO):
         request['video_file'] = get_respective_video_file(key)
     return request
 
@@ -223,7 +223,13 @@ def get_material_type(file_name):
 
 def get_respective_video_file(fileName):
     try:
-        fileNameWithoutExt = fileName.split(".")[0]
+        if get_material_type(fileName) == const.AUDIO:
+            # for audio files: filename is "dsid_langcode.ext"
+            fileNameWithoutExt = fileName.split(".")[0]
+            fileNameWithoutExt = fileNameWithoutExt.split("_")[0]
+        else:
+            fileNameWithoutExt = fileName.split(".")[0]
+        print("fileNameWithoutExt>>>", fileNameWithoutExt)
         files = get_files(fasttrack_bucket, "", fileNameWithoutExt, "")
         print("files>>>", files)
         media_files = list(filter(lambda x: "json" not in x['Key'] and 'xml' not in x['Key'], files))
