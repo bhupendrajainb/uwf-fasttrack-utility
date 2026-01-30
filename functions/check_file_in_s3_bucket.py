@@ -85,7 +85,7 @@ def handler(event, context):
             event['kind'] = ''
             # event['metadata_file'] = metadata_file
             event[const.LINE_ITEM_ID] = line_item_id
-            if bool(s3_type) and s3_type.lower() == 'caption':
+            if bool(s3_type) and s3_type.lower() in ('caption', 'audio'):
                 event['video_file'] = video_file
                 event['status'] = "Succeeded"
                 event['sst_id'] = ''
