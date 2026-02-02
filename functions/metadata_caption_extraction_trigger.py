@@ -46,6 +46,8 @@ def handler(event, context):
                     bucket = s3_event_source.get('bucket')
                     s3_object = s3_event_source.get('object')
                     bucket_name = bucket.get('name')
+
+                    key, dsid, extension = get_file_name_details(s3_object)
                     key = s3_object.get('key')
                     dsid = key.split('.')[0]
                     extension = key.split(".")[1]
@@ -291,7 +293,17 @@ def resume_step_function_with_task_failure(task_token, error_code=None, error_me
             error_code = e.response['Error']['Code']
             print("ClientError occurred during sending failure task token: ", error_code)
         except Exception as e:
-            print("Some Exception occurred during sending failure task token: ", e)        
+            print("Some Exception occurred during sending failure task token: ", e)
+
+
+def get_file_name_details(s3_object):
+    extension = key.split(".")[1]
+    key = s3_object.get('key')
+    dsid = key.split('.')[0]
+    if get_material_type(key) == const.AUDIO:
+        dsid = dsid.split("_")[0]
+        
+    return key, dsid, extension        
 
 def prepare_send_task_success_response(req_info, file_name, metadata_extraction_status = None, caption_extraction_status = None, metadataExtractionResponse = None):
     response = json.loads(req_info.get("checkAssetsData"))
