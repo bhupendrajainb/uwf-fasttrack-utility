@@ -47,6 +47,10 @@ def handler(event, context):
     bucket_name = fallback_provider_details['s3Bucket']
     prefix = fallback_provider_details.get('prefix')
     file, metadata_file, video_file, side_car_file = (lookup_file_in_s3_bucket(event['fallbackProviderDetails']))
+    print("file>>>", file)
+    print("metadata_file>>>", metadata_file)
+    print("video_file>>>", video_file)
+    print("side_car_file>>>", side_car_file)
     file_lookup_response = {}
     event['source'] = 's3'
     if prefix_type is not None and prefix_type == 'dsid':
@@ -77,6 +81,7 @@ def handler(event, context):
             line_item_id = external_reference_id.split("_")[1]
             omf_order_id = external_reference_id.split("_")[0]
             req_info = get_records_by_primary_key(segmentation_details_table, {'fileName': file, 'dsid': prefix})
+            print("req_info>>>", req_info)
             if bool(req_info):
                 req_info = req_info[0]
                 update_data_in_table(segmentation_details_table, {'fileName': file, 'dsid': prefix}, {'lineItemId': line_item_id, 'omfOrderId': omf_order_id})
@@ -113,15 +118,20 @@ def handler(event, context):
                     correlation_data['request_asset_obj'] = json.dumps(event)
                     event.update({const.CORRELATION_DATA: correlation_data})
                     event['metadata'] = ffprobe_metadata
-                if bool(s3_type) and s3_type.lower() == 'audio' and bool(video_file):
-                    video_info = get_records_by_primary_key(segmentation_details_table,
+                    print("ffprobe_metadata ::",ffprobe_metadata)
+                    print('video_file::',video_file)
+                    print('s3_type::',s3_type)
+                    if bool(s3_type) and s3_type.lower() == 'audio' and bool(video_file):
+                        event['video_file'] = video_file
+                        video_info = get_records_by_primary_key(segmentation_details_table,
                                                             {'fileName': video_file, 'dsid': prefix})
-                    if bool(video_info):
-                        video_info = video_info[0]
-                        video_ffprobe = json.loads(video_info.get('metadataExtractionResponse'))
-                        video_metadata_values = dict(list(video_ffprobe.values())[0])
-                        video_s3_file_path = const.S_3_S.format(bucket_name, video_file)
-                        ffprobe_metadata.update({video_s3_file_path: video_metadata_values})
+                        print('video_info: ', video_info)
+                        if bool(video_info):
+                            video_info = video_info[0]
+                            video_ffprobe = json.loads(video_info.get('metadataExtractionResponse'))
+                            video_metadata_values = dict(list(video_ffprobe.values())[0])
+                            video_s3_file_path = const.S_3_S.format(bucket_name, video_file)
+                            ffprobe_metadata.update({video_s3_file_path: video_metadata_values})
                 if not bool(caption_extraction_status) or caption_extraction_status.lower() == 'failed':
                     event['isCaptionExtractionRequired'] = True
             else:
@@ -154,7 +164,13 @@ def handler(event, context):
                     return {const.PAYLOAD.capitalize(): response}
             file_lookup_response['metadata_file'] = metadata_file
             event['metadata_file'] = metadata_file
-        print('file_lookup_response: ', file_lookup_response)
+            print('file_lookup_response: ', file_lookup_response)
+            print('video_file: ', video_file)
+            print('s3_type: ', s3_type)
+            if bool(s3_type) and s3_type.lower() == 'audio' and bool(video_file):
+                print('video_file: ', video_file)
+                video_info = get_records_by_primary_key(segmentation_details_table,{'fileName': video_file, 'dsid': prefix})
+                print('video_info: ', video_info)
     return event
 
 
@@ -230,15 +246,32 @@ def lookup_file_in_s3_bucket(fallbackProviderDetails):
 
                     sideCar_audio_file = None
                     # if video, and check if sideCar audio is required for embedded audio languages
-                    if bool(embedded_audio_language):
-                        for lang in embedded_audio_language:
-                            # check if sideCar audio is required
-                            if lang.get("checkSideCar", False):
-                                sidecar_file_name = file['Key'] + "_" + lang.get("language") + ".wav"
-                                #check if sideCar audio file is present in S3 media files list
-                                sideCar_audio_file = list(filter(lambda x: x['Key'] == sidecar_file_name, media_files))
-                                if not bool(sideCar_audio_file):
-                                    raise Exception(f'SideCar audio file {sidecar_file_name} is not present in S3 for embedded audio language {lang.get("language")}')
+                    print("embedded_audio_language::", embedded_audio_language)
+                    if bool(embedded_audio_language) and len(embedded_audio_language) > 0:
+                        sideCar_audio_file_not_found = []
+                        sideCar_audio_file = []
+                        for side_car_language in embedded_audio_language:
+                            sidecar_file_name = s3_prefix + "_" + side_car_language
+                            print('sidecar_file_name: ', sidecar_file_name)
+                            # check if sideCar audio file is present in S3 media files list
+                            if audio_media_files and len(audio_media_files) > 0:
+                                audio_file_found = True
+                                filtered_audio_media_files = list(filter(lambda x: x['Key'].split(".")[0] == sidecar_file_name,
+                                           audio_media_files))
+                                print('filtered_audio_media_files::',filtered_audio_media_files)           
+                                if bool(filtered_audio_media_files) and len(filtered_audio_media_files) > 0:
+                                    for audio_file in filtered_audio_media_files:
+                                        file_name = audio_file['Key']
+                                        sideCar_audio_file.append(file_name)
+                                        audio_file_found = True
+                                if audio_file_found != False:
+                                    sideCar_audio_file_not_found.append(side_car_language)
+                        
+                        if sideCar_audio_file_not_found is not None and len(sideCar_audio_file_not_found) > 0:
+                            print('SideCar audio file not found for languages: ', sideCar_audio_file_not_found)
+                        else:
+                           return file_name, None, None, sideCar_audio_file
+
                     if prefix_type == 'dsid':
                         return file_name, None, None, sideCar_audio_file
 
@@ -292,6 +325,7 @@ def lookup_file_in_s3_bucket(fallbackProviderDetails):
 
     return None, None, None, None
 
+
 # audio_mapping = [{"language":"en-US","layout":"5.1","channelNumber":"5"},{"language":"en-US","layout":"stereo","channelNumber":"1"}]}
 def get_audio_mapping(audio_mapping):
     language_list = []
@@ -303,29 +337,14 @@ def get_audio_mapping(audio_mapping):
 
 def get_embedded_audio_language(fallbackProviderDetails):
     embedded_audio_language = fallbackProviderDetails.get('audioMapping')
+    print("embedded_audio_language::",embedded_audio_language)
     target_language_list = []
     if embedded_audio_language:
         audio_mapping = json.loads(embedded_audio_language)
-        for audio_mapping in audio_mapping:
-            if 'targetAudioMapping' in audio_mapping:
-                target_language_list = get_audio_mapping(audio_mapping)
-            if 'sourceAudioMapping' in audio_mapping:
-                source_language_list = get_audio_mapping(audio_mapping)
-            # Check if target_language_list and source_language_list are not empty and
-            #  get the languages which are not in source but available in target
-            if target_language_list and source_language_list:
-                target_language = {
-                    'language': target_language,
-                    'checkSideCar': False,
-                }
-                for target_language in target_language_list:
-                    if target_language not in source_language_list:
-                        # If the language is not in source, then we need to check the sidecar file
-                        target_language = {
-                            'language': target_language,
-                            'checkSideCar': True,
-                        }
-                    target_language_list.append(target_language)
+        if 'sourceAudioMapping' in audio_mapping:
+            source_language_list = get_audio_mapping(audio_mapping.get('sourceAudioMapping'))
+            print('Source Language List: ', source_language_list)
+            target_language_list = source_language_list
     return target_language_list
 
 def get_files(bucket_name, s3_path, s3_prefix, s3_selection):
@@ -342,6 +361,11 @@ def get_files(bucket_name, s3_path, s3_prefix, s3_selection):
 
 def get_respective_metadata_file(source_bucket, material_language, file_name, metadata_file_list, material_type):
     file_name_list = file_name.split("_")
+    print("source_bucket>>>", source_bucket)
+    print("material_language>>>", material_language)
+    print("file_name>>>", file_name)
+    print("metadata_file_list>>>", metadata_file_list)
+    print("material_type>>>", material_type)
     file_type = file_name_list[1]
     version_extension = file_name_list[-1]
     version = version_extension.split(".")[0].lower().replace("r", "")
