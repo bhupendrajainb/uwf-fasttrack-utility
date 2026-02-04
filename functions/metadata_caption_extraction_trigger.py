@@ -3,8 +3,6 @@ import logging
 import os
 import boto3
 import uuid
-
-from tomlkit import key
 from shared.utils import const, common_utils
 import time
 import traceback
@@ -51,9 +49,9 @@ def handler(event, context):
 
                     key, dsid, extension, s3_type, audio_lang_code = get_file_name_details(s3_object)
                     print("key:", key, " dsid:", dsid, " extension:", extension, " s3_type:", s3_type, " audio_lang_code:", audio_lang_code)
-                    key = s3_object.get('key')
-                    dsid = key.split('.')[0]
-                    extension = key.split(".")[1]
+                    # key = s3_object.get('key')
+                    # dsid = key.split('.')[0]
+                    # extension = key.split(".")[1]
 
                     if bool(extension) and extension.lower() in ['csv']:
                         # read csv from s3, convert to json and store in s3 bucket
