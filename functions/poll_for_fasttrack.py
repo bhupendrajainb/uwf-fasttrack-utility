@@ -26,7 +26,12 @@ def handler(event, context):
         file_name = file['Key']
         dsid = file_name.split('.')[0]
         extension = file_name.split(".")[-1]
-        req_info = get_records_by_primary_key(segmentation_details_table, {'fileName': file_name, 'dsid': dsid})
+        s3_type = 'video' if extension.lower() in ['mov', 'mpg', 'mp4'] else 'subtitle' if extension.lower() in ['srt', 'vtt'] else None
+        if s3_type is None:
+            print(f"Skipping file {file_name} with unsupported extension {extension}")
+            continue
+        file_name_ex = file_name.replace(extension, s3_type)
+        req_info = get_records_by_primary_key(segmentation_details_table, {'fileName': file_name_ex, 'dsid': dsid})
         if bool(req_info):
             req_info = req_info[0]
             check_assets_token = req_info.get('checkAssetsTaskToken')

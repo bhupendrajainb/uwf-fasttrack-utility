@@ -20,12 +20,7 @@ def handler(event, context):
     prefix = fallback_provider_details.get('prefix')
     request_type = fallback_provider_details.get('requestType')
     encoding_package_id = fallback_provider_details.get(const.ENCODING_PACKAGE_ID)
-    extension = ''
-    if s3_type.lower() == 'video':
-        extension = 'mp4' if request_type == 'SingleSegmentation' else 'mxf'
-    elif s3_type.lower() == 'caption':
-        extension = 'vtt' if request_type == 'SingleSegmentation' else 'scc'
-    file = prefix + "." + extension
+    file = prefix + "." + s3_type
     correlation_data = event.get(const.CORRELATION_DATA)
     external_reference_id = correlation_data.get('externalReferenceId')
     work_order_code = correlation_data.get('workorderCode')
