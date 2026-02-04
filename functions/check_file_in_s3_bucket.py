@@ -335,17 +335,31 @@ def get_audio_mapping(audio_mapping):
                 language_list.append(audio_map.get('language'))
     return language_list
 
+
 def get_embedded_audio_language(fallbackProviderDetails):
-    embedded_audio_language = fallbackProviderDetails.get('audioMapping')
-    print("embedded_audio_language::",embedded_audio_language)
-    target_language_list = []
-    if embedded_audio_language:
-        audio_mapping = json.loads(embedded_audio_language)
-        if 'sourceAudioMapping' in audio_mapping:
-            source_language_list = get_audio_mapping(audio_mapping.get('sourceAudioMapping'))
-            print('Source Language List: ', source_language_list)
-            target_language_list = source_language_list
-    return target_language_list
+    try:
+        embedded_audio_language = fallbackProviderDetails.get('audioMapping')
+        embedded_language_list = []
+        if embedded_audio_language:
+            audio_mapping = json.loads(embedded_audio_language)
+            source_language_list = []
+            target_language_list = []
+            if 'sourceAudioMapping' in audio_mapping:
+                source_language_list = get_audio_mapping(audio_mapping.get('sourceAudioMapping'))
+                print('Source Language List: ', source_language_list)
+            if 'targetAudioMapping' in audio_mapping:
+                target_language_list = get_audio_mapping(audio_mapping.get('targetAudioMapping'))
+                print('Target Language List: ', target_language_list)
+            if source_language_list and len(source_language_list) > 0 \
+                and target_language_list and len(target_language_list) > 0:
+                for target_language in target_language_list:
+                    if target_language not in source_language_list:
+                        # If the target_language not  in sourceAudioMapping, then we need to check the sidecar file
+                        embedded_language_list.append(target_language)
+    except Exception as e:
+        print("Exception in getting embedded audio language: ", e)
+        embedded_language_list = []
+    return embedded_language_list
 
 def get_files(bucket_name, s3_path, s3_prefix, s3_selection):
     response = s3_client.list_objects_v2(Bucket=bucket_name, Prefix=s3_path + s3_prefix)
