@@ -104,8 +104,6 @@ def handler(event, context):
                 else:
                     ffprobe_metadata = json.loads(req_info.get('metadataExtractionResponse'))
                     ffprobe_metadata_values = dict(list(ffprobe_metadata.values())[0])
-                    if bool(side_car_file):
-                        ffprobe_metadata_values.update({'side_car_file': side_car_file})
                     ffprobe_metadata.update({s3_file_path: ffprobe_metadata_values})
                     event['status'] = metadata_extraction_status
                     event['source'] = 's3'
