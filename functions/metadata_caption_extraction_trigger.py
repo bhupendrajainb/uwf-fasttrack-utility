@@ -47,8 +47,8 @@ def handler(event, context):
                     s3_object = s3_event_source.get('object')
                     bucket_name = bucket.get('name')
 
-                    key, dsid, extension, s3_type, audio_lang_code = get_file_name_details(s3_object)
-                    print("key:", key, " dsid:", dsid, " extension:", extension, " s3_type:", s3_type, " audio_lang_code:", audio_lang_code)
+                    key, dsid, extension, s3_type = get_file_name_details(s3_object)
+                    print("key:", key, " dsid:", dsid, " extension:", extension, " s3_type:", s3_type)
                     # key = s3_object.get('key')
                     # dsid = key.split('.')[0]
                     # extension = key.split(".")[1]
@@ -104,7 +104,7 @@ def handler(event, context):
                     
                     
                     if s3_type in [const.VIDEO, const.CAPTION, const.AUDIO]:
-                        update_old_db_records_with_new_filename(key, dsid, extension, s3_type, audio_lang_code)
+                        update_old_db_records_with_new_filename(key, dsid, s3_type)
 
                     req_info = get_records_by_primary_key(segmentation_details_table,
                                                           {'fileName': key, 'dsid': dsid})
@@ -307,12 +307,8 @@ def get_file_name_details(s3_object):
     s3_type = get_material_type(key)
     extension = key.split(".")[-1]
     dsid = key.split('.')[0]
-    audio_lang_code = None 
-    if s3_type == const.AUDIO:
-        dsid = dsid.split("_")[0]
-        audio_lang_code = dsid.split("_")[-1]
-        
-    return key, dsid, extension, s3_type, audio_lang_code        
+
+    return key, dsid, extension, s3_type        
 
 def prepare_send_task_success_response(req_info, file_name, metadata_extraction_status = None, caption_extraction_status = None, metadataExtractionResponse = None):
     response = json.loads(req_info.get("checkAssetsData"))
@@ -381,7 +377,7 @@ def resume_other_waiting_executions_with_task_failure(file_name, error_code=None
         print(traceback.print_exc())
         
 
-def update_old_db_records_with_new_filename(key, dsid, extension, s3_type, audio_lang_code):
+def update_old_db_records_with_new_filename(key, dsid, s3_type):
     try:
         # update record in segmentation details table
         fileNameWithS3Type = dsid + "." + s3_type.lower()
