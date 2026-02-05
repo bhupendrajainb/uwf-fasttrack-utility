@@ -52,4 +52,7 @@ ENCODING_PACKAGING_ID = "encodingPackagingId"
 ENCODING_PACKAGE_ID = "encodingPackageID"
 AUDIO = "audio"
 FASTTACK_BUCKET_NAME = 'fasttrack_bucket_name'
+VIDEO_FORMATS = ['mp4', 'mxf', 'mov']
+CAPTION_FORMATS = ['vtt', 'scc', 'srt']
+AUDIO_FORMATS = ['wav']
 

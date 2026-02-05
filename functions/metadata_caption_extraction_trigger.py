@@ -220,11 +220,11 @@ def invoke_service(request, dsid):
 
 def get_material_type(file_name):
     extension = file_name.split(".")[-1]
-    if extension.lower() in ['mp4', 'mxf', 'mov']:
+    if extension.lower() in const.VIDEO_FORMATS:
         return const.VIDEO
-    elif extension.lower() in ['vtt', 'scc']:
+    elif extension.lower() in const.CAPTION_FORMATS:
         return const.CAPTION
-    elif extension.lower() in ['wav']:
+    elif extension.lower() in const.AUDIO_FORMATS:
         return const.AUDIO
     else:
         return ""
@@ -241,7 +241,7 @@ def get_respective_video_file(fileName):
         files = get_files(fasttrack_bucket, "", fileNameWithoutExt, "")
         print("files>>>", files)
         media_files = list(filter(lambda x: "json" not in x['Key'] and 'xml' not in x['Key'], files))
-        video_files = list(filter(lambda x: x['Key'].split(".")[-1].lower() in ['mov', 'mp4', 'mxf'], media_files))
+        video_files = list(filter(lambda x: x['Key'].split(".")[-1].lower() in const.VIDEO_FORMATS, media_files))
         print("video_files>>>", video_files)
         video_file_in_bucket = video_files[0]['Key']
         return video_file_in_bucket
