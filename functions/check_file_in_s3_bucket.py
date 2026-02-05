@@ -357,7 +357,7 @@ def get_embedded_audio_language(fallbackProviderDetails):
                         # If the target_language not  in sourceAudioMapping, then we need to check the sidecar file
                         embedded_language_list.append(target_language)
     except Exception as e:
-        print("Exception in getting embedded audio language: ", e)
+        print("Exception in getting embedded audio language: ", str(e))
         embedded_language_list = []
     return embedded_language_list
 
