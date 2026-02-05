@@ -31,11 +31,11 @@ def handler(event, context):
     #     extension = 'wav'
 
     
-    
-    if s3_type.lower() == 'audio':
-        prefix = prefix + "_" + language
     extension = s3_type.lower()
-    file = prefix + "." + extension
+    if s3_type.lower() == 'audio':
+        file = prefix + "_" + language + "." + extension
+    else:
+        file = prefix + "." + extension
     correlation_data = event.get(const.CORRELATION_DATA)
     external_reference_id = correlation_data.get('externalReferenceId')
     work_order_code = correlation_data.get('workorderCode')
