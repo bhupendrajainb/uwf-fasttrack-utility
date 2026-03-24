@@ -24,13 +24,13 @@ uwfFastTrackUtilityStepFunction:
                   - And:
                       - Variable: $.fallbackProviderDetails
                         IsPresent: true
-                        Next: File Lookup in S3
+                    Next: File Lookup in S3
                   - And:
                       - Variable: "$.waitForDependentFile"
                         IsPresent: true
                       - Variable: "$.waitForDependentFile"
                         BooleanEquals: true
-                        Next: Wait for dependent files
+                    Next: Wait for dependent files
                 Default: Parallel
 
               Wait for dependent files:
