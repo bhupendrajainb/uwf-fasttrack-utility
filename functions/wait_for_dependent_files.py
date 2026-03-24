@@ -6,7 +6,6 @@ import json
 from shared.utils import const, common_utils
 from dateutil import parser
 from uwf_fsp_common_utility.aws.dynamodb.dynamodb_utils import store_data_in_table
-from uwf_fsp_common_utility.aws.s3.s3_utils import read_from_s3
 
 logger = logging.getLogger()
 logger.setLevel(logging.DEBUG)
