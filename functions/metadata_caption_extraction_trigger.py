@@ -187,7 +187,9 @@ def handler(event, context):
                                         print ("primary order Resumed")
                                         # resume other waiting jobs with same fileName (from segmentation status table)
                                         resume_other_waiting_executions_with_task_success(file_name, metadata_extraction_status, caption_extraction_status, metadataExtractionResponse)
-
+                                    else:
+                                        logger.info(f"resuming only waiting for dependent file")
+                                        resume_other_waiting_executions_with_task_success(file_name)
 
 def prepare_request_for_metadata_and_caption_extraction(bucket_name, key, dsid, material_type):
     request = dict()
@@ -300,7 +302,7 @@ def prepare_send_task_success_response(req_info, file_name, metadata_extraction_
             response['isCaptionExtractionRequired'] = True
     return response
 
-def resume_other_waiting_executions_with_task_success(file_name, metadata_extraction_status, caption_extraction_status, metadataExtractionResponse):
+def resume_other_waiting_executions_with_task_success(file_name, metadata_extraction_status = None , caption_extraction_status = None, metadataExtractionResponse = None):
     print(f"resume_other_waiting_executions_with_task_success fileName: {file_name}")
     try:
         status_table_records = get_records_by_primary_key(segmentation_status_table, {'fileName': file_name})
