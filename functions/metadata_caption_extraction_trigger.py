@@ -202,6 +202,9 @@ def prepare_request_for_metadata_and_caption_extraction(bucket_name, key, dsid, 
         request['isCaptionExtractionRequired'] = True
     if bool(material_type) and material_type.lower() in (const.CAPTION, const.AUDIO):
         request['video_file'] = get_respective_video_file(key)
+        if not request['video_file']:
+            request[const.WAIT_FOR_DEPENDENT_FILE] = True
+        
     return request
 
 
@@ -350,8 +353,12 @@ def resume_other_waiting_executions_with_task_success(file_name, metadata_extrac
                 check_assets_token = req_info.get('checkAssetsTaskToken')
                 line_item_id = req_info.get('lineItemId')
                 key_dict = {const.FILE_NAME: file_name, const.LINE_ITEM_ID: line_item_id}
-                if req_info.get(const.FASTTRACK_STATUS) == const.WAITING and bool(req_info.get('checkAssetsData')):         
-                    response = prepare_send_task_success_response(req_info, file_name, metadata_extraction_status, caption_extraction_status, metadataExtractionResponse)
+                if req_info.get(const.FASTTRACK_STATUS) == const.WAITING and bool(req_info.get('checkAssetsData')):
+                    if req_info.get(const.WAIT_FOR_DEPENDENT_FILE):         
+                        print(f"Resuming waiting for dependent file executions for file: {file_name}")
+                        response = task_success_response_for_waiting_for_dependent_file(req_info, file_name)
+                    else:
+                        response = prepare_send_task_success_response(req_info, file_name, metadata_extraction_status, caption_extraction_status, metadataExtractionResponse)
                     resume_step_function_with_task_success(check_assets_token, response)
                     print(f"restarted: {key_dict}")   
                     update_data_in_table(segmentation_status_table, key_dict, {const.FASTTRACK_STATUS: "Succeeded"})
@@ -361,6 +368,12 @@ def resume_other_waiting_executions_with_task_success(file_name, metadata_extrac
         print (f"Error - resume_other_waiting_executions_with_task_success fileName: {file_name}, error: {str(e)}")
         print(traceback.print_exc())
 
+def task_success_response_for_waiting_for_dependent_file(req_info, file_name):
+    response = json.loads(req_info.get("checkAssetsData"))
+    response['video_file'] = file_name
+    response.pop(const.WAIT_FOR_DEPENDENT_FILE, None)
+    return response
+
 
 def resume_other_waiting_executions_with_task_failure(file_name, error_code=None, error_message=None):
     print(f"resume_other_waiting_executions_with_task_failure fileName: {file_name}")
@@ -368,13 +381,13 @@ def resume_other_waiting_executions_with_task_failure(file_name, error_code=None
         status_table_records = get_records_by_primary_key(segmentation_status_table, {'fileName': file_name})
         if bool(status_table_records):
             for req_info in status_table_records:
-                check_assets_token = req_info.get('checkAssetsTaskToken')
-                line_item_id = req_info.get('lineItemId')
-                key_dict = {const.FILE_NAME: file_name, const.LINE_ITEM_ID: line_item_id}
-                if req_info.get(const.FASTTRACK_STATUS) == const.WAITING:
-                    resume_step_function_with_task_failure(check_assets_token, error_code, error_message)
-                    print(f"resumed with Failed: {key_dict}")
-                    update_data_in_table(segmentation_status_table, key_dict, {const.FASTTRACK_STATUS: "Failed"})
+                    check_assets_token = req_info.get('checkAssetsTaskToken')
+                    line_item_id = req_info.get('lineItemId')
+                    key_dict = {const.FILE_NAME: file_name, const.LINE_ITEM_ID: line_item_id}
+                    if req_info.get(const.FASTTRACK_STATUS) == const.WAITING:
+                        resume_step_function_with_task_failure(check_assets_token, error_code, error_message)
+                        print(f"resumed with Failed: {key_dict}")
+                        update_data_in_table(segmentation_status_table, key_dict, {const.FASTTRACK_STATUS: "Failed"})
         else:
             print (f"No other waiting jobs found to resume for filename: {file_name}")
     except Exception as e:
@@ -398,20 +411,22 @@ def update_old_db_records_with_new_filename(key, dsid, extension, s3_type, audio
             # delete old record
             delete_data_in_table(segmentation_details_table, {'fileName': fileNameWithS3Type, 'dsid': dsid})
             print (f"Updated old record with new fileName: {key} in segmentation_details_table and deleted old record with fileName: {fileNameWithS3Type}")
-            # update record in segmentation status table
-            status_table_records = get_records_by_primary_key(segmentation_status_table,{'fileName': fileNameWithS3Type})
-            if bool(status_table_records):
-                for record in status_table_records:
-                    record.update({'fileName': key})
-                    store_data_in_table(segmentation_status_table, record)
-                    # delete old record
-                    line_item_id = record.get('lineItemId')
-                    delete_data_in_table(segmentation_status_table, {'fileName': fileNameWithS3Type, 'lineItemId': line_item_id})        
-                print (f"Updated old records with new fileName: {key} in segmentation_status_table and deleted old records with fileName: {fileNameWithS3Type}")
-            else:
-                print (f"No old records found in segmentation_status_table for old_file_name: {fileNameWithS3Type}")
         else:
             print (f"No old records found in segmentation_details_table for old_file_name: {fileNameWithS3Type}")
+        
+        # update record in segmentation status table
+        status_table_records = get_records_by_primary_key(segmentation_status_table,{'fileName': fileNameWithS3Type})
+        if bool(status_table_records):
+            for record in status_table_records:
+                record.update({'fileName': key})
+                store_data_in_table(segmentation_status_table, record)
+                # delete old record
+                line_item_id = record.get('lineItemId')
+                delete_data_in_table(segmentation_status_table, {'fileName': fileNameWithS3Type, 'lineItemId': line_item_id})        
+            print (f"Updated old records with new fileName: {key} in segmentation_status_table and deleted old records with fileName: {fileNameWithS3Type}")
+        else:
+            print (f"No old records found in segmentation_status_table for old_file_name: {fileNameWithS3Type}")
+        
     except Exception as e:
         print (f"Error segmentation_details_table - update_old_db_records_with_new_filename old_file_name: {fileNameWithS3Type}, error: {str(e)}")
         print(traceback.print_exc())

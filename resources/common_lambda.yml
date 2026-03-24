@@ -186,6 +186,23 @@ readSegmentationInformation:
   memorySize: 1024
   timeout: 180
 
+waitForDependentFiles:
+  name: uwf-fasttrack-utility-${param:key}-waitForDependentFiles
+  handler: functions/wait_for_dependent_files.handler
+  lambdaInsights: true
+  layers:
+    - Ref: UWFFastTrackUtilityLambdaLayer
+    - ${cf:uwf-${opt:stage}-${opt:region}-fsp-common-utility-${opt:stage}.UWFFSPCommonUtilityLayerLambdaLayerQualifiedArn}
+  tags:
+    Service: lambda
+  environment:
+    sfArn: arn:aws:states:${self:provider.region}:${aws:accountId}:stateMachine:uwf-${self:provider.stage}-fasttrack-lookup-s3
+    fasttrack_bucket: fasttrack-submission-master-storage-${self:provider.stage}-${self:provider.region}
+
+  description: Wait for dependent files
+  memorySize: 1024
+  timeout: 180
+
 waitForFileInS3:
   name: uwf-fasttrack-utility-${param:key}-waitForFileInS3
   handler: functions/wait_for_file_in_s3.handler
