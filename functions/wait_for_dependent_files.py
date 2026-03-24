@@ -23,8 +23,8 @@ def handler(event, context):
     video_file = event.get('video_file')
 
     # check if video present in s3, if not present then update the record in dynamodb with waitForDependentFile as true and return
-    # if not bool(video_file):
-    #     video_file = common_utils.get_respective_video_file(event.get('file'))
+    if not bool(video_file):
+        video_file = common_utils.get_respective_video_file(event.get('file'))
     
     if not bool(video_file) and task_token is not None:
         print(f"Dependent video file is not present in s3 for file: {event.get('fileName')}. Updating the record in dynamodb with waitForDependentFile as true.")

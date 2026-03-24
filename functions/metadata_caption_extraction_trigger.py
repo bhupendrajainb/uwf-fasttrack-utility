@@ -114,7 +114,7 @@ def handler(event, context):
                         if bool(fasttrack_status) and (fasttrack_status.lower() == 'failed' or fasttrack_status.lower() == 'succeeded'):
                             resubmit_request = prepare_line_item_resubmit_request(req_info)
                             sns_publish_message(resubmit_request, dashboard_operations_sns, 'json')
-                            material_type = get_material_type(key)
+                            material_type = common_utils.get_material_type(key)
                             request_map = prepare_request_for_metadata_and_caption_extraction(bucket_name, key, dsid,
                                                                                               material_type)
                             # store_data_in_table(segmentation_details_table, {'hashID': hash_id, 'dsid': dsid})
@@ -123,7 +123,7 @@ def handler(event, context):
                                                   "captionExtractionStatus": "In Progress", "fasttrackStatus": "In Progress"})
                             invoke_service(request_map, dsid)
                             return
-                        material_type = get_material_type(key)
+                        material_type = common_utils.get_material_type(key)
                         request_map = prepare_request_for_metadata_and_caption_extraction(bucket_name, key,
                                                                                           dsid, material_type)
                         # store_data_in_table(segmentation_details_table, {'hashID': hash_id, 'dsid': dsid})
@@ -132,7 +132,7 @@ def handler(event, context):
                     else:
                         store_data_in_table(segmentation_details_table, {'fileName': key, 'dsid': dsid})
 
-                    material_type = get_material_type(key)
+                    material_type = common_utils.get_material_type(key)
                     request_map = prepare_request_for_metadata_and_caption_extraction(bucket_name, key, dsid, material_type)
                     # store_data_in_table(segmentation_details_table, {'hashID': hash_id, 'dsid': dsid})
                     invoke_service(request_map, dsid)
@@ -201,7 +201,7 @@ def prepare_request_for_metadata_and_caption_extraction(bucket_name, key, dsid, 
     if bool(material_type) and material_type.lower() == const.VIDEO:
         request['isCaptionExtractionRequired'] = True
     if bool(material_type) and material_type.lower() in (const.CAPTION, const.AUDIO):
-        request['video_file'] = get_respective_video_file(key)
+        request['video_file'] = common_utils.get_respective_video_file(key)
         if not request['video_file']:
             request[const.WAIT_FOR_DEPENDENT_FILE] = True
         
@@ -220,50 +220,6 @@ def invoke_service(request, dsid):
     logger.info("response: %s", response)
     return response
 
-
-def get_material_type(file_name):
-    extension = file_name.split(".")[-1]
-    if extension.lower() in const.VIDEO_FORMATS:
-        return const.VIDEO
-    elif extension.lower() in const.CAPTION_FORMATS:
-        return const.CAPTION
-    elif extension.lower() in const.AUDIO_FORMATS:
-        return const.AUDIO
-    else:
-        return ""
-
-def get_respective_video_file(fileName):
-    try:
-        if get_material_type(fileName) == const.AUDIO:
-            # for audio files: filename is "dsid_langcode.ext"
-            fileNameWithoutExt = fileName.split(".")[0]
-            fileNameWithoutExt = fileNameWithoutExt.split("_")[0]
-        else:
-            fileNameWithoutExt = fileName.split(".")[0]
-        print("fileNameWithoutExt>>>", fileNameWithoutExt)
-        files = get_files(fasttrack_bucket, "", fileNameWithoutExt, "")
-        print("files>>>", files)
-        media_files = list(filter(lambda x: "json" not in x['Key'] and 'xml' not in x['Key'], files))
-        video_files = list(filter(lambda x: x['Key'].split(".")[-1].lower() in const.VIDEO_FORMATS, media_files))
-        print("video_files>>>", video_files)
-        video_file_in_bucket = video_files[0]['Key']
-        return video_file_in_bucket
-    except Exception as e:
-        print(f"Error in get_respective_video_file for fileName: {fileName}, error: {str(e)}")
-        print(traceback.print_exc())
-        return ""
-
-    
-def get_files(bucket_name, s3_path, s3_prefix, s3_selection):
-    response = s3_client.list_objects_v2(Bucket=bucket_name, Prefix=s3_path + s3_prefix)
-    if 'Contents' not in response:
-        return []
-    files = response.get("Contents")
-    reverse = True
-    if s3_selection == "dateAscending":
-        reverse = False
-    files.sort(key=lambda x: x['LastModified'], reverse=reverse)
-    return files
 
 def prepare_line_item_resubmit_request(data):
     line_item_resubmit_request = dict()
@@ -307,7 +263,7 @@ def resume_step_function_with_task_failure(task_token, error_code=None, error_me
 
 def get_file_name_details(s3_object):
     key = s3_object.get('key')
-    s3_type = get_material_type(key)
+    s3_type = common_utils.get_material_type(key)
     extension = key.split(".")[-1]
     dsid = key.split('.')[0]
     audio_lang_code = None 
@@ -338,7 +294,7 @@ def prepare_send_task_success_response(req_info, file_name, metadata_extraction_
     if not bool(metadata_extraction_status) or metadata_extraction_status.lower() == 'failed':
         response['isMetadataExtractionRequired'] = True
         if bool(material_type) and material_type.lower() == const.CAPTION:
-            response['video_file'] = get_respective_video_file(file_name)
+            response['video_file'] = common_utils.get_respective_video_file(file_name)
     if bool(material_type) and material_type.lower() == const.VIDEO:
         if not bool(caption_extraction_status) or caption_extraction_status.lower() == 'failed':
             response['isCaptionExtractionRequired'] = True
