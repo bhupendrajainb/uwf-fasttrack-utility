@@ -114,7 +114,7 @@ def handler(event, context):
                         if bool(fasttrack_status) and (fasttrack_status.lower() == 'failed' or fasttrack_status.lower() == 'succeeded'):
                             resubmit_request = prepare_line_item_resubmit_request(req_info)
                             sns_publish_message(resubmit_request, dashboard_operations_sns, 'json')
-                            material_type = get_material_type(key)
+                            material_type = common_utils.get_material_type(key)
                             request_map = prepare_request_for_metadata_and_caption_extraction(bucket_name, key, dsid,
                                                                                               material_type)
                             # store_data_in_table(segmentation_details_table, {'hashID': hash_id, 'dsid': dsid})
@@ -123,7 +123,7 @@ def handler(event, context):
                                                   "captionExtractionStatus": "In Progress", "fasttrackStatus": "In Progress"})
                             invoke_service(request_map, dsid)
                             return
-                        material_type = get_material_type(key)
+                        material_type = common_utils.get_material_type(key)
                         request_map = prepare_request_for_metadata_and_caption_extraction(bucket_name, key,
                                                                                           dsid, material_type)
                         # store_data_in_table(segmentation_details_table, {'hashID': hash_id, 'dsid': dsid})
@@ -132,7 +132,7 @@ def handler(event, context):
                     else:
                         store_data_in_table(segmentation_details_table, {'fileName': key, 'dsid': dsid})
 
-                    material_type = get_material_type(key)
+                    material_type = common_utils.get_material_type(key)
                     request_map = prepare_request_for_metadata_and_caption_extraction(bucket_name, key, dsid, material_type)
                     # store_data_in_table(segmentation_details_table, {'hashID': hash_id, 'dsid': dsid})
                     invoke_service(request_map, dsid)
@@ -187,7 +187,9 @@ def handler(event, context):
                                         print ("primary order Resumed")
                                         # resume other waiting jobs with same fileName (from segmentation status table)
                                         resume_other_waiting_executions_with_task_success(file_name, metadata_extraction_status, caption_extraction_status, metadataExtractionResponse)
-
+                                    else:
+                                        logger.info(f"resuming only waiting for dependent file")
+                                        resume_other_waiting_executions_with_task_success(file_name)
 
 def prepare_request_for_metadata_and_caption_extraction(bucket_name, key, dsid, material_type):
     request = dict()
@@ -201,7 +203,10 @@ def prepare_request_for_metadata_and_caption_extraction(bucket_name, key, dsid, 
     if bool(material_type) and material_type.lower() == const.VIDEO:
         request['isCaptionExtractionRequired'] = True
     if bool(material_type) and material_type.lower() in (const.CAPTION, const.AUDIO):
-        request['video_file'] = get_respective_video_file(key)
+        request['video_file'] = common_utils.get_respective_video_file(key)
+        if not request['video_file']:
+            request[const.WAIT_FOR_DEPENDENT_FILE] = True
+        
     return request
 
 
@@ -217,50 +222,6 @@ def invoke_service(request, dsid):
     logger.info("response: %s", response)
     return response
 
-
-def get_material_type(file_name):
-    extension = file_name.split(".")[-1]
-    if extension.lower() in const.VIDEO_FORMATS:
-        return const.VIDEO
-    elif extension.lower() in const.CAPTION_FORMATS:
-        return const.CAPTION
-    elif extension.lower() in const.AUDIO_FORMATS:
-        return const.AUDIO
-    else:
-        return ""
-
-def get_respective_video_file(fileName):
-    try:
-        if get_material_type(fileName) == const.AUDIO:
-            # for audio files: filename is "dsid_langcode.ext"
-            fileNameWithoutExt = fileName.split(".")[0]
-            fileNameWithoutExt = fileNameWithoutExt.split("_")[0]
-        else:
-            fileNameWithoutExt = fileName.split(".")[0]
-        print("fileNameWithoutExt>>>", fileNameWithoutExt)
-        files = get_files(fasttrack_bucket, "", fileNameWithoutExt, "")
-        print("files>>>", files)
-        media_files = list(filter(lambda x: "json" not in x['Key'] and 'xml' not in x['Key'], files))
-        video_files = list(filter(lambda x: x['Key'].split(".")[-1].lower() in const.VIDEO_FORMATS, media_files))
-        print("video_files>>>", video_files)
-        video_file_in_bucket = video_files[0]['Key']
-        return video_file_in_bucket
-    except Exception as e:
-        print(f"Error in get_respective_video_file for fileName: {fileName}, error: {str(e)}")
-        print(traceback.print_exc())
-        return ""
-
-    
-def get_files(bucket_name, s3_path, s3_prefix, s3_selection):
-    response = s3_client.list_objects_v2(Bucket=bucket_name, Prefix=s3_path + s3_prefix)
-    if 'Contents' not in response:
-        return []
-    files = response.get("Contents")
-    reverse = True
-    if s3_selection == "dateAscending":
-        reverse = False
-    files.sort(key=lambda x: x['LastModified'], reverse=reverse)
-    return files
 
 def prepare_line_item_resubmit_request(data):
     line_item_resubmit_request = dict()
@@ -304,7 +265,7 @@ def resume_step_function_with_task_failure(task_token, error_code=None, error_me
 
 def get_file_name_details(s3_object):
     key = s3_object.get('key')
-    s3_type = get_material_type(key)
+    s3_type = common_utils.get_material_type(key)
     extension = key.split(".")[-1]
     dsid = key.split('.')[0]
     audio_lang_code = None 
@@ -335,13 +296,13 @@ def prepare_send_task_success_response(req_info, file_name, metadata_extraction_
     if not bool(metadata_extraction_status) or metadata_extraction_status.lower() == 'failed':
         response['isMetadataExtractionRequired'] = True
         if bool(material_type) and material_type.lower() == const.CAPTION:
-            response['video_file'] = get_respective_video_file(file_name)
+            response['video_file'] = common_utils.get_respective_video_file(file_name)
     if bool(material_type) and material_type.lower() == const.VIDEO:
         if not bool(caption_extraction_status) or caption_extraction_status.lower() == 'failed':
             response['isCaptionExtractionRequired'] = True
     return response
 
-def resume_other_waiting_executions_with_task_success(file_name, metadata_extraction_status, caption_extraction_status, metadataExtractionResponse):
+def resume_other_waiting_executions_with_task_success(file_name, metadata_extraction_status = None , caption_extraction_status = None, metadataExtractionResponse = None):
     print(f"resume_other_waiting_executions_with_task_success fileName: {file_name}")
     try:
         status_table_records = get_records_by_primary_key(segmentation_status_table, {'fileName': file_name})
@@ -350,8 +311,12 @@ def resume_other_waiting_executions_with_task_success(file_name, metadata_extrac
                 check_assets_token = req_info.get('checkAssetsTaskToken')
                 line_item_id = req_info.get('lineItemId')
                 key_dict = {const.FILE_NAME: file_name, const.LINE_ITEM_ID: line_item_id}
-                if req_info.get(const.FASTTRACK_STATUS) == const.WAITING and bool(req_info.get('checkAssetsData')):         
-                    response = prepare_send_task_success_response(req_info, file_name, metadata_extraction_status, caption_extraction_status, metadataExtractionResponse)
+                if req_info.get(const.FASTTRACK_STATUS) == const.WAITING and bool(req_info.get('checkAssetsData')):
+                    if req_info.get(const.WAIT_FOR_DEPENDENT_FILE):         
+                        print(f"Resuming waiting for dependent file executions for file: {file_name}")
+                        response = task_success_response_for_waiting_for_dependent_file(req_info, file_name)
+                    else:
+                        response = prepare_send_task_success_response(req_info, file_name, metadata_extraction_status, caption_extraction_status, metadataExtractionResponse)
                     resume_step_function_with_task_success(check_assets_token, response)
                     print(f"restarted: {key_dict}")   
                     update_data_in_table(segmentation_status_table, key_dict, {const.FASTTRACK_STATUS: "Succeeded"})
@@ -361,6 +326,12 @@ def resume_other_waiting_executions_with_task_success(file_name, metadata_extrac
         print (f"Error - resume_other_waiting_executions_with_task_success fileName: {file_name}, error: {str(e)}")
         print(traceback.print_exc())
 
+def task_success_response_for_waiting_for_dependent_file(req_info, file_name):
+    response = json.loads(req_info.get("checkAssetsData"))
+    response['video_file'] = file_name
+    response.pop(const.WAIT_FOR_DEPENDENT_FILE, None)
+    return response
+
 
 def resume_other_waiting_executions_with_task_failure(file_name, error_code=None, error_message=None):
     print(f"resume_other_waiting_executions_with_task_failure fileName: {file_name}")
@@ -368,13 +339,13 @@ def resume_other_waiting_executions_with_task_failure(file_name, error_code=None
         status_table_records = get_records_by_primary_key(segmentation_status_table, {'fileName': file_name})
         if bool(status_table_records):
             for req_info in status_table_records:
-                check_assets_token = req_info.get('checkAssetsTaskToken')
-                line_item_id = req_info.get('lineItemId')
-                key_dict = {const.FILE_NAME: file_name, const.LINE_ITEM_ID: line_item_id}
-                if req_info.get(const.FASTTRACK_STATUS) == const.WAITING:
-                    resume_step_function_with_task_failure(check_assets_token, error_code, error_message)
-                    print(f"resumed with Failed: {key_dict}")
-                    update_data_in_table(segmentation_status_table, key_dict, {const.FASTTRACK_STATUS: "Failed"})
+                    check_assets_token = req_info.get('checkAssetsTaskToken')
+                    line_item_id = req_info.get('lineItemId')
+                    key_dict = {const.FILE_NAME: file_name, const.LINE_ITEM_ID: line_item_id}
+                    if req_info.get(const.FASTTRACK_STATUS) == const.WAITING:
+                        resume_step_function_with_task_failure(check_assets_token, error_code, error_message)
+                        print(f"resumed with Failed: {key_dict}")
+                        update_data_in_table(segmentation_status_table, key_dict, {const.FASTTRACK_STATUS: "Failed"})
         else:
             print (f"No other waiting jobs found to resume for filename: {file_name}")
     except Exception as e:
@@ -398,20 +369,22 @@ def update_old_db_records_with_new_filename(key, dsid, extension, s3_type, audio
             # delete old record
             delete_data_in_table(segmentation_details_table, {'fileName': fileNameWithS3Type, 'dsid': dsid})
             print (f"Updated old record with new fileName: {key} in segmentation_details_table and deleted old record with fileName: {fileNameWithS3Type}")
-            # update record in segmentation status table
-            status_table_records = get_records_by_primary_key(segmentation_status_table,{'fileName': fileNameWithS3Type})
-            if bool(status_table_records):
-                for record in status_table_records:
-                    record.update({'fileName': key})
-                    store_data_in_table(segmentation_status_table, record)
-                    # delete old record
-                    line_item_id = record.get('lineItemId')
-                    delete_data_in_table(segmentation_status_table, {'fileName': fileNameWithS3Type, 'lineItemId': line_item_id})        
-                print (f"Updated old records with new fileName: {key} in segmentation_status_table and deleted old records with fileName: {fileNameWithS3Type}")
-            else:
-                print (f"No old records found in segmentation_status_table for old_file_name: {fileNameWithS3Type}")
         else:
             print (f"No old records found in segmentation_details_table for old_file_name: {fileNameWithS3Type}")
+        
+        # update record in segmentation status table
+        status_table_records = get_records_by_primary_key(segmentation_status_table,{'fileName': fileNameWithS3Type})
+        if bool(status_table_records):
+            for record in status_table_records:
+                record.update({'fileName': key})
+                store_data_in_table(segmentation_status_table, record)
+                # delete old record
+                line_item_id = record.get('lineItemId')
+                delete_data_in_table(segmentation_status_table, {'fileName': fileNameWithS3Type, 'lineItemId': line_item_id})        
+            print (f"Updated old records with new fileName: {key} in segmentation_status_table and deleted old records with fileName: {fileNameWithS3Type}")
+        else:
+            print (f"No old records found in segmentation_status_table for old_file_name: {fileNameWithS3Type}")
+        
     except Exception as e:
         print (f"Error segmentation_details_table - update_old_db_records_with_new_filename old_file_name: {fileNameWithS3Type}, error: {str(e)}")
         print(traceback.print_exc())

@@ -26,6 +26,7 @@ def test_wait_for_file_in_s3(monkeypatch, event, context):
         monkeypatch.setattr(boto3, 'client', lambda *args, **kwargs: MockStepFunction())
         from functions import wait_for_file_in_s3
         monkeypatch.setattr(wait_for_file_in_s3,"store_data_in_table", lambda *args, **kwargs: None)
+        monkeypatch.setattr(wait_for_file_in_s3,"get_records_by_primary_key", lambda *args, **kwargs: None)
         actualResponse1 = wait_for_file_in_s3.handler(event, context)
         assert True
     except Exception as ex:

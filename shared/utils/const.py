@@ -46,7 +46,7 @@ VERSION_CODE_DSID = "versionCodeDSID"
 MATERIALS = "materials"
 LANGUAGE = "language"
 FILE_NAME = "fileName"
-FASTTRACK_STATUS = "fastTrackStatus"
+FASTTRACK_STATUS = "fasttrackStatus"
 OMF_ORDER_ID = "omfOrderId"
 ENCODING_PACKAGING_ID = "encodingPackagingId"
 ENCODING_PACKAGE_ID = "encodingPackageID"
@@ -55,4 +55,5 @@ FASTTACK_BUCKET_NAME = 'fasttrack_bucket_name'
 VIDEO_FORMATS = ['mp4', 'mxf', 'mov']
 CAPTION_FORMATS = ['vtt', 'scc']
 AUDIO_FORMATS = ['wav']
+WAIT_FOR_DEPENDENT_FILE = "waitForDependentFile"
 
