@@ -47,7 +47,7 @@ def get_respective_video_file(fileName):
         else:
             fileNameWithoutExt = fileName.split(".")[0]
         print("fileNameWithoutExt>>>", fileNameWithoutExt)
-        files = get_all_files_in_s3(fasttrack_bucket, "", fileNameWithoutExt, "")
+        files = get_all_files_in_s3(fasttrack_bucket, fileNameWithoutExt)
         print("files>>>", files)
         media_files = list(filter(lambda x: "json" not in x['Key'] and 'xml' not in x['Key'], files))
         video_files = list(filter(lambda x: x['Key'].split(".")[-1].lower() in const.VIDEO_FORMATS, media_files))
