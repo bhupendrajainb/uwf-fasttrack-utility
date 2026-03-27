@@ -49,7 +49,9 @@ def handler(event, context):
                                  'checkAssetsTaskToken': task_token, 'checkAssetsData': json.dumps(event),
                                  'fasttrackStatus': const.WAITING})
             event['isPollingRequired'] = True
-            event['waitTill'] = int(fallback_provider_details.get('waitTillForFastTrack', 120))
+            event['waitTill'] = 120
+            if bool(fallback_provider_details.get('waitTillForFastTrack', 120)):
+                event['waitTill'] = int(fallback_provider_details.get('waitTillForFastTrack', 120))
         else:
             raise Exception('No files found in S3 for ' + s3_type + ' with prefix ' + prefix)
     else:
