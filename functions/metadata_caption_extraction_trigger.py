@@ -79,7 +79,7 @@ def handler(event, context):
 
                     if bool(extension) and extension.lower() in ['json']:
                         req_info = get_records_by_primary_key(segmentation_details_table,
-                                                              {'fileName': key, 'dsid': 'dsid'})
+                                                              {'fileName': key, 'dsid': dsid})
                         if bool(req_info):
                             req_info = req_info[0]
                             check_assets_token = req_info.get('checkAssetsTaskToken', "")
@@ -88,7 +88,7 @@ def handler(event, context):
                                 response = json.loads(req_info.get("checkAssetsData"))
                             if const.METADATA in response:
                                 metadata = response.get(const.METADATA)
-                                metadata_response = read_from_s3(bucket, key)
+                                metadata_response = read_from_s3(bucket_name, key)
                                 for key, value in metadata.items():
                                     value[const.METADATA_CONTENT] = metadata_response
                                     metadata[key] = value
