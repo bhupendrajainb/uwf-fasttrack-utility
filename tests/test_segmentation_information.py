@@ -36,3 +36,17 @@ def test_segmentation_request(monkeypatch, event, context):
     except Exception as ex:
         print("Exception while testing segmentation: ", ex)
         assert False
+
+
+@pytest.mark.parametrize("event, context", [(segmentation_request1, 'context1')])
+def test_segmentation_request_exception(monkeypatch, event, context):
+    monkeypatch.setenv('epd_host','http://endpoint-service.use1.stage.aws.viacbs.tech')
+    monkeypatch.setattr( boto3, 'client', lambda *args, **kwargs: MockStepFunction())
+
+    from functions import segmentation_information
+    monkeypatch.setattr(segmentation_information,"check_file_exists_in_s3",lambda *args, **kwargs: False)
+    monkeypatch.setattr(segmentation_information,"read_from_s3", lambda *args, **kwargs: None )
+
+    with pytest.raises(Exception) as e:
+        segmentation_information.handler(event, context)
+    print("Exception message: ", str(e.value))
