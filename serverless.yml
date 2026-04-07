@@ -107,6 +107,8 @@ provider:
     region: ${opt:region}
     segmentationDetailsTable: uwf-${param:key}-segmentation-details-table
     segmentationStatusTable: uwf-${param:key}-segmentation-status-table
+    S3_STATIC_BUCKET: ${file(./shared/env/${opt:stage}-${opt:region}-config.json):S3_STATIC_BUCKET}
+    FILE_RENAME_LOOKUP_CSV: ${file(./shared/env/${opt:stage}-${opt:region}-config.json):FILE_RENAME_LOOKUP_CSV}
 
 plugins:
   - serverless-plugin-resource-tagging

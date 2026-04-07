@@ -47,6 +47,14 @@ def handler(event, context):
                     s3_object = s3_event_source.get('object')
                     bucket_name = bucket.get('name')
 
+                    filename = s3_object.get('key')
+                    file_rename_require, new_filename = common_utils.get_file_rename_lookup(filename)
+                    logger.info(f"File Rename Required Flag: {file_rename_require} and New Filename: {new_filename}")
+                    if file_rename_require:
+                        if common_utils.copy_and_rename_s3_object(bucket_name, filename, new_filename):
+                            logger.info(f"Successfully renamed Old filename: {filename} to New filename: {new_filename}")
+                        return
+
                     key, dsid, extension, s3_type, audio_lang_code = get_file_name_details(s3_object)
                     print("key:", key, " dsid:", dsid, " extension:", extension, " s3_type:", s3_type, " audio_lang_code:", audio_lang_code)
                     # key = s3_object.get('key')
