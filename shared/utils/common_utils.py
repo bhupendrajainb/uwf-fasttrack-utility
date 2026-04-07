@@ -219,27 +219,22 @@ def copy_and_rename_s3_object(bucket_name, old_filename, new_filename):
         # 1. Get object size
         head_resp = s3_client.head_object(Bucket=bucket_name, Key=old_filename)
         object_size = head_resp["ContentLength"]
-
         # 2. Copy logic based on size
         MAX_FILE_SIZE = 4 * 1024 * 1024 * 1024  # 4 GB in bytes
         if object_size >= MAX_FILE_SIZE:
             copy_source = {"Bucket": bucket_name, "Key": old_filename}
-
             # Multipart copy via TransferManager
             config = TransferConfig(
                 max_request_concurrency=20,
                 multipart_threshold=5 * 1024 * 1024 * 1024,  # 5 GB in bytes,
                 multipart_chunksize=1024 * 1024 * 512  # 512 MB chunks
             )
-
             manager = TransferManager(s3_client, config)
-
             future = manager.copy(
                 copy_source=copy_source,
                 bucket=bucket_name,
                 key=new_filename
             )
-
             # Wait until copy completes
             future.result()
             manager.shutdown()
@@ -248,7 +243,6 @@ def copy_and_rename_s3_object(bucket_name, old_filename, new_filename):
             copy_source = {"Bucket": bucket_name, "Key": old_filename}
             s3_client.copy_object(Bucket=bucket_name, CopySource=copy_source, Key=new_filename)
             logger.info(f"Copy Object copied - Old File: {old_filename} to New File: {new_filename} successfully.")
-
         s3_client.delete_object(Bucket=bucket_name, Key=old_filename)
         logger.info(f"File: {old_filename} deleted successfully.")
         return True
