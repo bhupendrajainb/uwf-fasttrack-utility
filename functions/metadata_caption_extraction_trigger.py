@@ -47,6 +47,15 @@ def handler(event, context):
                     s3_object = s3_event_source.get('object')
                     bucket_name = bucket.get('name')
 
+                    filename = s3_object.get('key')
+                    logger.info(f"Actual filename : {filename}")
+                    file_rename_require, new_filename = common_utils.get_file_rename_lookup(filename)
+                    logger.info(f"File Rename Required Flag: {file_rename_require} and New Filename: {new_filename}")
+                    if file_rename_require:
+                        if common_utils.copy_and_rename_s3_object(bucket_name, filename, new_filename):
+                            logger.info(f"Successfully renamed Old filename: {filename} to New filename: {new_filename}")
+                        return
+
                     key, dsid, extension, s3_type, audio_lang_code = get_file_name_details(s3_object)
                     print("key:", key, " dsid:", dsid, " extension:", extension, " s3_type:", s3_type, " audio_lang_code:", audio_lang_code)
                     # key = s3_object.get('key')
@@ -198,7 +207,8 @@ def prepare_request_for_metadata_and_caption_extraction(bucket_name, key, dsid, 
     request['assetType'] = material_type.lower()
     request['s3Bucket'] = bucket_name
     request['file'] = key
-    request['isMetadataExtractionRequired'] = True
+    if material_type in const.AUDIO_FORMATS or material_type in const.VIDEO_FORMATS or material_type in const.CAPTION_FORMATS:
+        request['isMetadataExtractionRequired'] = True
     request['response_queue'] = fasttrack_metadata_caption_extraction_response_queue
     if bool(material_type) and material_type.lower() == const.VIDEO:
         request['isCaptionExtractionRequired'] = True
