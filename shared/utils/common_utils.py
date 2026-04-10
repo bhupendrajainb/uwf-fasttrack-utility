@@ -101,16 +101,15 @@ def get_file_rename_lookup(filename):
             r"\.(?P<ext>[A-Za-z0-9]+)$"
         )
         match = pattern.match(filename)
-
         if match:
-
             league = match.group("league") or ""
             team1 = match.group("team1") or ""
             team2 = match.group("team2") or ""
             ext = match.group("ext") or ""
-
+            logger.info(f"League Name: {league} Team1: {team1} Team2: {team2} Extension: {ext}")
             if league:
                 if (team1 and team2 and ext):
+                    file_team_set = {normalize_team(team1), normalize_team(team2)}
                     csv_records = get_file_rename_lookup_csv_cached()
                     if csv_records:
                         required_cols = {"League Name", "Asset Episode Name", "DSID"}
@@ -119,54 +118,38 @@ def get_file_rename_lookup(filename):
                         if not missing:
                             league_records = [csv_rec for csv_rec in csv_records if csv_rec.get("League Name") == league]
                             if league_records:
-                                team1_records = []
                                 for league_rec in league_records:
                                     episode = league_rec.get("Asset Episode Name", "")
-                                    if episode:
-                                        parts = str(episode).split(" v ")
-                                        left_team = parts[0].strip() if parts else ""                                            
-                                        if left_team == team1:
-                                            team1_records.append(league_rec)
-
-                                if team1_records:
-                                    for team1_rec in team1_records:
-                                        episode = str(team1_rec.get("Asset Episode Name", "") or "")
-                                        if episode:
-                                            parts = str(episode).split(" v ")
-                                            right_team = parts[1].strip() if parts else ""
-                                            if team2 in right_team:
-                                                dsid = (team1_rec.get("DSID") or "").strip()
-                                                if dsid:
-                                                    new_filename = dsid + '.' + ext
-                                                    return True, new_filename
-                                    else:
-                                        logger.info(f"Team2 no matching record found")
-                                        return file_rename_require, new_filename
-                                else:
-                                    logger.info(f"Team1 no matching record found")
-                                    return file_rename_require, new_filename
+                                    teams = extract_teams_from_episode(episode)
+                                    if not teams:
+                                        continue
+                                    csv_team_set = {teams[0], teams[1]}
+                                    # Match irrespective of order
+                                    if csv_team_set == file_team_set:
+                                        dsid = (league_rec.get("DSID") or "").strip()
+                                        if dsid:
+                                            return True, f"{dsid}.{ext}"
                             else:
                                 logger.info(f"League records not found")
-                                return file_rename_require, new_filename
                         else:
                             logger.info(f"File rename lookup csv is missing required columns: {missing}")
-                            return file_rename_require, new_filename
                     else:
                         logger.info("No records found in file rename lookup csv")
-                        return file_rename_require, new_filename
                 else:
                     logger.info(f"Team1 name, Team2 name and file extension not found in filename: {filename}")
-                    return file_rename_require, new_filename
             else:
                 logger.info(f"League name not found in filename: {filename}")
-                return file_rename_require, new_filename
         else:
             logger.info(f"No pattern matched for filename: {filename}")
-            return file_rename_require, new_filename
-
     except Exception as e:
         logger.info(f"Failed in get file lookup': {str(e)}")
         return False, ""
+    return file_rename_require, new_filename
+
+
+def normalize_team(token):
+    token = (token or "").strip().lower()
+    return re.sub(r"[^a-z0-9]", "", token)
 
 
 def get_file_rename_lookup_csv_cached(force_refresh=False):
@@ -212,6 +195,24 @@ def get_file_rename_lookup_csv_cached(force_refresh=False):
     except Exception as e:
         logger.error("Failed to load File Rename Lookup CSV: %s | Error: %s", FILE_RENAME_LOOKUP_CSV, str(e))
         return None
+
+
+def extract_teams_from_episode(episode):
+    if not episode:
+        return None
+    text = str(episode).strip()
+    # standardize separators to 'v' so we can split consistently
+    text = re.sub(r"\bvs\.\b", "vs", text, flags=re.IGNORECASE)
+    text = re.sub(r"\bvs\b", "v", text, flags=re.IGNORECASE)
+    # Split on ' v ' (with optional surrounding spaces)
+    parts = re.split(r"\s+v\s+", text, maxsplit=1, flags=re.IGNORECASE)
+    if len(parts) != 2:
+        return None
+    left = normalize_team(parts[0])
+    right = normalize_team(parts[1])
+    if not left or not right:
+        return None
+    return (left, right)
 
 
 def copy_and_rename_s3_object(bucket_name, old_filename, new_filename):
