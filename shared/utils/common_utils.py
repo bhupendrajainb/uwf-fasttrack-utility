@@ -201,17 +201,18 @@ def extract_teams_from_episode(episode):
     if not episode:
         return None
     text = str(episode).strip()
-    # standardize separators to 'v' so we can split consistently
-    text = re.sub(r"\bvs\.\b", "vs", text, flags=re.IGNORECASE)
-    text = re.sub(r"\bvs\b", "v", text, flags=re.IGNORECASE)
-    # Split on ' v ' (with optional surrounding spaces)
-    parts = re.split(r"\s+v\s+", text, maxsplit=1, flags=re.IGNORECASE)
-    if len(parts) != 2:
+    # Normalize vs / vs. → v
+    text = re.sub(r"\bvs\.?\b", "v", text, flags=re.IGNORECASE)
+    # Capture ONLY one word before and after `v`
+    match = re.search(
+        r"\b([A-Za-z]+)\s+v\s+([A-Za-z]+)\b",
+        text,
+        flags=re.IGNORECASE
+    )
+    if not match:
         return None
-    left = normalize_team(parts[0])
-    right = normalize_team(parts[1])
-    if not left or not right:
-        return None
+    left = normalize_team(match.group(1))
+    right = normalize_team(match.group(2))
     return (left, right)
 
 
