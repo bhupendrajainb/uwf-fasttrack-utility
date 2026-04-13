@@ -49,6 +49,10 @@ def handler(event, context):
 
                     filename = s3_object.get('key')
                     logger.info(f"Actual filename : {filename}")
+                    if filename == const.FILE_RENAME_LOOKUP_CSV_PATH:
+                        rows = common_utils.get_file_rename_lookup_csv_cached(force_refresh=True)
+                        logger.info(f"File Rename Lookup CSV records loaded into cache: {len(rows)}")
+                        return
                     file_rename_require, new_filename = common_utils.get_file_rename_lookup(filename)
                     logger.info(f"File Rename Required Flag: {file_rename_require} and New Filename: {new_filename}")
                     if file_rename_require:

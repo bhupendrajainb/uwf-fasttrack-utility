@@ -56,4 +56,5 @@ VIDEO_FORMATS = ['mp4', 'mxf', 'mov']
 CAPTION_FORMATS = ['vtt', 'scc']
 AUDIO_FORMATS = ['wav']
 WAIT_FOR_DEPENDENT_FILE = "waitForDependentFile"
-DEFAULT_CSV_FILE_PATH = "fasttrack/file_rename_lookup.csv"
+FILE_RENAME_LOOKUP_CSV_PATH = "fasttrack/file_rename_lookup.csv"
+CSV_COLUMN_NAMES = {"Asset Series Name", "Asset Episode Name", "DSID"}

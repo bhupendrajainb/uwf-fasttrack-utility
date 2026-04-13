@@ -18,8 +18,6 @@ s3_client = boto3.client('s3')
 sqs = boto3.client('sqs')
 
 fasttrack_bucket = os.getenv(const.FASTTACK_BUCKET_NAME, f"fasttrack-submission-master-storage-{stage}-{region}")
-S3_STATIC_BUCKET = os.getenv('S3_STATIC_BUCKET', f'uwf-fsp-static-{stage}-{region}')
-FILE_RENAME_LOOKUP_CSV = os.getenv('FILE_RENAME_LOOKUP_CSV', const.DEFAULT_CSV_FILE_PATH)
 
 FILE_RENAME_LOOKUP_CACHE_SECONDS = 24 * 60 * 60  # Time To Live (24 hrs)
 FILE_RENAME_LOOKUP_CACHE = {"rows": None, "etag": None, "last_modified": None, "loaded_at": 0.0}
@@ -91,7 +89,7 @@ def get_file_rename_lookup(filename):
         file_rename_require = False
 
         pattern = re.compile(
-            r"^(?P<league>[^_]+)"                         # league always first
+            r"^(?P<series>[^_]+)"                         # series always first
             r"(?:_Match_Replay)?"                         # optional Match_Replay
             r"(?:_(?P<team1>[^_]+))?"                     # optional team1 (single token)
             r"(?:_(?P<team2>[^_]+))?"                     # optional team2 (single token)
@@ -101,72 +99,55 @@ def get_file_rename_lookup(filename):
             r"\.(?P<ext>[A-Za-z0-9]+)$"
         )
         match = pattern.match(filename)
-
         if match:
-
-            league = match.group("league") or ""
+            series = match.group("series") or ""
             team1 = match.group("team1") or ""
             team2 = match.group("team2") or ""
             ext = match.group("ext") or ""
-
-            if league:
+            logger.info(f"Asset Series Name: {series} Team1: {team1} Team2: {team2} Extension: {ext}")
+            if series:
                 if (team1 and team2 and ext):
+                    file_team_set = {normalize_team(team1), normalize_team(team2)}
                     csv_records = get_file_rename_lookup_csv_cached()
                     if csv_records:
-                        required_cols = {"League Name", "Asset Episode Name", "DSID"}
+                        required_cols = const.CSV_COLUMN_NAMES
                         cols_in_csv = set(csv_records[0].keys()) if csv_records and csv_records[0] else set()
                         missing = required_cols - cols_in_csv
                         if not missing:
-                            league_records = [csv_rec for csv_rec in csv_records if csv_rec.get("League Name") == league]
-                            if league_records:
-                                team1_records = []
-                                for league_rec in league_records:
-                                    episode = league_rec.get("Asset Episode Name", "")
-                                    if episode:
-                                        parts = str(episode).split(" v ")
-                                        left_team = parts[0].strip() if parts else ""                                            
-                                        if left_team == team1:
-                                            team1_records.append(league_rec)
-
-                                if team1_records:
-                                    for team1_rec in team1_records:
-                                        episode = str(team1_rec.get("Asset Episode Name", "") or "")
-                                        if episode:
-                                            parts = str(episode).split(" v ")
-                                            right_team = parts[1].strip() if parts else ""
-                                            if team2 in right_team:
-                                                dsid = (team1_rec.get("DSID") or "").strip()
-                                                if dsid:
-                                                    new_filename = dsid + '.' + ext
-                                                    return True, new_filename
-                                    else:
-                                        logger.info(f"Team2 no matching record found")
-                                        return file_rename_require, new_filename
-                                else:
-                                    logger.info(f"Team1 no matching record found")
-                                    return file_rename_require, new_filename
+                            series_records = [csv_rec for csv_rec in csv_records if csv_rec.get("Asset Series Name") == series]
+                            if series_records:
+                                for series_rec in series_records:
+                                    episode = series_rec.get("Asset Episode Name", "")
+                                    teams = extract_teams_from_episode(episode)
+                                    if not teams:
+                                        continue
+                                    csv_team_set = {teams[0], teams[1]}
+                                    # Match irrespective of order
+                                    if csv_team_set == file_team_set:
+                                        dsid = (series_rec.get("DSID") or "").strip()
+                                        if dsid:
+                                            return True, f"{dsid}.{ext}"
                             else:
-                                logger.info(f"League records not found")
-                                return file_rename_require, new_filename
+                                logger.info(f"Series records not found")
                         else:
                             logger.info(f"File rename lookup csv is missing required columns: {missing}")
-                            return file_rename_require, new_filename
                     else:
                         logger.info("No records found in file rename lookup csv")
-                        return file_rename_require, new_filename
                 else:
                     logger.info(f"Team1 name, Team2 name and file extension not found in filename: {filename}")
-                    return file_rename_require, new_filename
             else:
-                logger.info(f"League name not found in filename: {filename}")
-                return file_rename_require, new_filename
+                logger.info(f"Series name not found in filename: {filename}")
         else:
             logger.info(f"No pattern matched for filename: {filename}")
-            return file_rename_require, new_filename
-
     except Exception as e:
         logger.info(f"Failed in get file lookup': {str(e)}")
         return False, ""
+    return file_rename_require, new_filename
+
+
+def normalize_team(token):
+    token = (token or "").strip().lower()
+    return re.sub(r"[^a-z0-9]", "", token)
 
 
 def get_file_rename_lookup_csv_cached(force_refresh=False):
@@ -178,12 +159,12 @@ def get_file_rename_lookup_csv_cached(force_refresh=False):
             cache_age = now - FILE_RENAME_LOOKUP_CACHE["loaded_at"]
 
             if cache_age < FILE_RENAME_LOOKUP_CACHE_SECONDS:
-                metadata = s3_client.head_object(Bucket=S3_STATIC_BUCKET, Key=FILE_RENAME_LOOKUP_CSV)
+                metadata = s3_client.head_object(Bucket=fasttrack_bucket, Key=const.FILE_RENAME_LOOKUP_CSV_PATH)
 
                 if (metadata.get("ETag") == FILE_RENAME_LOOKUP_CACHE["etag"] and metadata.get("LastModified") == FILE_RENAME_LOOKUP_CACHE["last_modified"]):
                     return FILE_RENAME_LOOKUP_CACHE["rows"]
 
-        response = s3_client.get_object(Bucket=S3_STATIC_BUCKET, Key=FILE_RENAME_LOOKUP_CSV)
+        response = s3_client.get_object(Bucket=fasttrack_bucket, Key=const.FILE_RENAME_LOOKUP_CSV_PATH)
 
         resp_body = response["Body"].read().decode("utf-8-sig", errors="replace")
         csv_content = StringIO(resp_body)
@@ -194,7 +175,7 @@ def get_file_rename_lookup_csv_cached(force_refresh=False):
         last_modified = response.get("LastModified")
 
         if etag is None or last_modified is None:
-            metadata = s3_client.head_object(Bucket=S3_STATIC_BUCKET, Key=FILE_RENAME_LOOKUP_CSV)
+            metadata = s3_client.head_object(Bucket=fasttrack_bucket, Key=const.FILE_RENAME_LOOKUP_CSV_PATH)
             etag = metadata.get("ETag")
             last_modified = metadata.get("LastModified")
 
@@ -210,8 +191,27 @@ def get_file_rename_lookup_csv_cached(force_refresh=False):
         return rows
 
     except Exception as e:
-        logger.error("Failed to load File Rename Lookup CSV: %s | Error: %s", FILE_RENAME_LOOKUP_CSV, str(e))
+        logger.error("Failed to load File Rename Lookup CSV: %s | Error: %s", const.FILE_RENAME_LOOKUP_CSV_PATH, str(e))
         return None
+
+
+def extract_teams_from_episode(episode):
+    if not episode:
+        return None
+    text = str(episode).strip()
+    # Normalize vs / vs. → v
+    text = re.sub(r"\bvs\.?\b", "v", text, flags=re.IGNORECASE)
+    # Capture ONLY one word before and after `v`
+    match = re.search(
+        r"\b([A-Za-z]+)\s+v\s+([A-Za-z]+)\b",
+        text,
+        flags=re.IGNORECASE
+    )
+    if not match:
+        return None
+    left = normalize_team(match.group(1))
+    right = normalize_team(match.group(2))
+    return (left, right)
 
 
 def copy_and_rename_s3_object(bucket_name, old_filename, new_filename):
