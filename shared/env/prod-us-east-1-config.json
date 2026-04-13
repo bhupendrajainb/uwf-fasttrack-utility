@@ -11,7 +11,5 @@
 	"slingshotCaptionExtractionResponseQueue": "https://sqs.us-east-1.amazonaws.com/617721543900/uwf-prod-fasttrack-caption-extraction-response.fifo",
 	"fasttrackMetadataCaptionExtractionResponseQueue": "https://sqs.us-east-1.amazonaws.com/617721543900/uwf-prod-fasttrack-metadata-caption-extraction-response.fifo",
 	"epd_host": "http://endpoint-service.use1.prod.aws.viacbs.tech",
-	"TOKEN_ROTATE_RATE": "rate(20 minutes)",
-	"S3_STATIC_BUCKET": "uwf-fsp-static-prod-us-east-1",
-    "FILE_RENAME_LOOKUP_CSV": "fasttrack/file_rename_lookup.csv"
+	"TOKEN_ROTATE_RATE": "rate(20 minutes)"
 }

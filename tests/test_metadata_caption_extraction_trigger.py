@@ -17,7 +17,7 @@ with open('tests/requests/JsonData.json', 'r') as f:
 
 file_rename_lookup_csv_data = [
             {
-                "League Name": "A-LEAGUE",
+                "Asset Series Name": "A-LEAGUE",
                 "Asset Episode Name": "MacarthurFC v CentralCoastMariners",
                 "DSID": "HDPPLUSALS252005FULL1",
             }
