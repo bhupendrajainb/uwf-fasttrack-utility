@@ -22,6 +22,7 @@ fasttrack_bucket = os.getenv(const.FASTTACK_BUCKET_NAME, f"fasttrack-submission-
 FILE_RENAME_LOOKUP_CACHE_SECONDS = 24 * 60 * 60  # Time To Live (24 hrs)
 FILE_RENAME_LOOKUP_CACHE = {"rows": None, "etag": None, "last_modified": None, "loaded_at": 0.0}
 
+
 def convert_csv_to_json(file_data, bucket_name, key):
     try:
         segment_list = []
@@ -87,7 +88,7 @@ def get_file_rename_lookup(filename):
     try:
         new_filename = ""
         file_rename_require = False
-        #Load File rename lookup cache csv data
+        # Load File rename lookup cache csv data
         csv_records = get_file_rename_lookup_csv_cached()
         if csv_records:
             pattern = re.compile(
@@ -125,7 +126,7 @@ def get_file_rename_lookup(filename):
                                     for series_rec in series_records:
                                         episode = series_rec.get("Asset Episode Name", "")
                                         if episode.lower() in filename.lower():
-                                            file_found= True
+                                            file_found = True
                                             dsid = (series_rec.get("DSID") or "").strip()
                                             audio = series_rec.get("Audio", "")
                                             if audio and len(audio) > 0 and audio.lower() in filename.lower():

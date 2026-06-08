@@ -136,11 +136,10 @@ config = {
             "code": "ASL407",
             "msg": "Caption template not matched for the selected material"
         },
-        "AUDIO_MATERIALS_FOUND_FOR_DSID":
-            {
-                "code": "ASL408",
-                "msg": "Audio materials is not present for the DSIDs"
-            },
+        "AUDIO_MATERIALS_FOUND_FOR_DSID": {
+            "code": "ASL408",
+            "msg": "Audio materials is not present for the DSIDs"
+        },
         "EMBEDDED_CAPTION_TEMPLATE_NOT_MATCHED": {
             "code": "ASL409",
             "msg": "Embedded Caption template not matched for the selected material"
