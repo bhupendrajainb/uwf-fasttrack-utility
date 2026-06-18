@@ -101,21 +101,21 @@ def get_file_rename_lookup(filename):
 
         filename_lower = (filename or "").lower()
 
-        # UFC Series
-        ufc_series_records = [
+        # Mexico Backfill Series
+        mexico_backfill_series_records = [
             csv_rec for csv_rec in csv_records
-            if (csv_rec.get("Asset Series Name", "") or "").strip().lower() == const.UFC_SERIES.lower()
+            if (csv_rec.get("Asset Series Name", "") or "").strip().lower() == const.MEXICO_BACKFILL_SERIES.lower()
         ]
-        if ufc_series_records:
-            logger.info(f"{const.UFC_SERIES} Series records found: {ufc_series_records}")
-            for series_rec in ufc_series_records:
+        if mexico_backfill_series_records:
+            logger.info(f"{const.MEXICO_BACKFILL_SERIES} Series records found: {mexico_backfill_series_records}")
+            for series_rec in mexico_backfill_series_records:
                 episode_name = (series_rec.get("Asset Episode Name", "") or "").strip().lower()
                 if episode_name and episode_name == filename_lower:
                     dsid = (series_rec.get("DSID") or "").strip()
                     if dsid:
                         return True, dsid
         else:
-            logger.info(f"{const.UFC_SERIES} series record not found")
+            logger.info(f"{const.MEXICO_BACKFILL_SERIES} series record not found")
 
         pattern = re.compile(
             r"^(?P<series>[^_]+)"                         # series always first

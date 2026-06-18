@@ -59,4 +59,4 @@ WAIT_FOR_DEPENDENT_FILE = "waitForDependentFile"
 FILE_RENAME_LOOKUP_CSV_PATH = "fasttrack/file_rename_lookup.csv"
 CSV_COLUMN_NAMES = {"Asset Series Name", "Asset Episode Name", "DSID"}
 WORLDCUP_SERIES = "worldcup"
-UFC_SERIES = "ufc"
+MEXICO_BACKFILL_SERIES = "mexico backfill"
