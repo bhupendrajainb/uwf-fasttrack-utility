@@ -101,21 +101,21 @@ def get_file_rename_lookup(filename):
 
         filename_lower = (filename or "").lower()
 
-        # Mexico Backfill Series
-        mexico_backfill_series_records = [
+        # ExactMatch Series
+        exactmatch_series_records = [
             csv_rec for csv_rec in csv_records
-            if (csv_rec.get("Asset Series Name", "") or "").strip().lower() == const.MEXICO_BACKFILL_SERIES.lower()
+            if (csv_rec.get("Asset Series Name", "") or "").strip().lower() == const.EXACTMATCH_SERIES.lower()
         ]
-        if mexico_backfill_series_records:
-            logger.info(f"{const.MEXICO_BACKFILL_SERIES} Series records found: {mexico_backfill_series_records}")
-            for series_rec in mexico_backfill_series_records:
+        if exactmatch_series_records:
+            logger.info(f"{const.EXACTMATCH_SERIES} Series records found: {exactmatch_series_records}")
+            for series_rec in exactmatch_series_records:
                 episode_name = (series_rec.get("Asset Episode Name", "") or "").strip().lower()
                 if episode_name and episode_name == filename_lower:
                     dsid = (series_rec.get("DSID") or "").strip()
                     if dsid:
                         return True, dsid
         else:
-            logger.info(f"{const.MEXICO_BACKFILL_SERIES} series record not found")
+            logger.info(f"{const.EXACTMATCH_SERIES} series record not found")
 
         pattern = re.compile(
             r"^(?P<series>[^_]+)"                         # series always first
@@ -153,7 +153,7 @@ def get_file_rename_lookup(filename):
 
         logger.info(f"Series records found: {series_records}")
         # WORLDCUP Series
-        if series.lower() == const.WORLDCUP_SERIES:
+        if series.lower() == const.WORLDCUP_SERIES.lower():
             file_found = False
             file_found_with_audio = False
             dsid = None
