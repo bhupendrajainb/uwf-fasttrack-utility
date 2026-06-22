@@ -86,84 +86,108 @@ def get_material_type(file_name):
 def get_file_rename_lookup(filename):
 
     try:
-        new_filename = ""
-        file_rename_require = False
         # Load File rename lookup cache csv data
         csv_records = get_file_rename_lookup_csv_cached()
-        if csv_records:
-            pattern = re.compile(
-                r"^(?P<series>[^_]+)"                         # series always first
-                r"(?:_Match_Replay)?"                         # optional Match_Replay
-                r"(?:_(?P<team1>[^_]+))?"                     # optional team1 (single token)
-                r"(?:_(?P<team2>[^_]+))?"                     # optional team2 (single token)
-                r"(?:_(?P<dur>\d+s\d+m))?"                    # optional duration (e.g., 6s5m)
-                r"(?:_(?P<locale>[A-Za-z]{2}-[A-Za-z]{2}))?"  # optional locale (e.g., en-US)
-                r"(?:_(?P<extra>[^.]+))?"                     # optional extra
-                r"\.(?P<ext>[A-Za-z0-9]+)$"
-            )
-            match = pattern.match(filename)
-            if match:
-                series = match.group("series") or ""
-                team1 = match.group("team1") or ""
-                team2 = match.group("team2") or ""
-                ext = match.group("ext") or ""
-                logger.info(f"Asset Series Name: {series} Team1: {team1} Team2: {team2} Extension: {ext}")
-                if series:
-                    if (team1 and team2 and ext):
-                        file_team_set = {normalize_team(team1), normalize_team(team2)}
-                        required_cols = const.CSV_COLUMN_NAMES
-                        cols_in_csv = set(csv_records[0].keys()) if csv_records and csv_records[0] else set()
-                        missing = required_cols - cols_in_csv
-                        if not missing:
-                            series_records = [csv_rec for csv_rec in csv_records if csv_rec.get("Asset Series Name") == series]
-                            if series_records:
-                                logger.info(f"Series records found: {series_records}")
-                                if series is not None and series.lower() == const.SERIES_NAME:
-                                    file_found = False
-                                    file_found_with_audio = False
-                                    dsid = None
-                                    dsid_with_audio = None
-                                    for series_rec in series_records:
-                                        episode = series_rec.get("Asset Episode Name", "")
-                                        if episode.lower() in filename.lower():
-                                            file_found = True
-                                            dsid = (series_rec.get("DSID") or "").strip()
-                                            audio = series_rec.get("Audio", "")
-                                            if audio and len(audio) > 0 and audio.lower() in filename.lower():
-                                                file_found_with_audio = True
-                                                dsid_with_audio = (series_rec.get("DSID") or "").strip()
-                                    if file_found_with_audio and dsid_with_audio is not None:
-                                        return True, f"{dsid_with_audio}.{ext}"
-                                    if file_found and dsid is not None:
-                                        return True, f"{dsid}.{ext}"
-                                else:
-                                    for series_rec in series_records:
-                                        episode = series_rec.get("Asset Episode Name", "")
-                                        teams = extract_teams_from_episode(episode)
-                                        if not teams:
-                                            continue
-                                        csv_team_set = {teams[0], teams[1]}
-                                        # Match irrespective of order
-                                        if csv_team_set == file_team_set:
-                                            dsid = (series_rec.get("DSID") or "").strip()
-                                            if dsid:
-                                                return True, f"{dsid}.{ext}"
-                            else:
-                                logger.info(f"Series records not found")
-                        else:
-                            logger.info(f"File rename lookup csv is missing required columns: {missing}")
-                    else:
-                        logger.info(f"Team1 name, Team2 name and file extension not found in filename: {filename}")
-                else:
-                    logger.info(f"Series name not found in filename: {filename}")
-            else:
-                logger.info(f"No pattern matched for filename: {filename}")
-        else:
+        if not csv_records:
             logger.info("No records found in file rename lookup csv")
+            return False, ""
+
+        required_cols = const.CSV_COLUMN_NAMES
+        cols_in_csv = set(csv_records[0].keys()) if csv_records[0] else set()
+        missing = required_cols - cols_in_csv
+        if missing:
+            logger.info(f"File rename lookup csv is missing required columns: {missing}")
+            return False, ""
+
+        filename_lower = (filename or "").lower()
+
+        # ExactMatch Series
+        exactmatch_series_records = [
+            csv_rec for csv_rec in csv_records
+            if (csv_rec.get("Asset Series Name", "") or "").strip().lower() == const.EXACTMATCH_SERIES.lower()
+        ]
+        if exactmatch_series_records:
+            logger.info(f"{const.EXACTMATCH_SERIES} Series records found: {exactmatch_series_records}")
+            for series_rec in exactmatch_series_records:
+                episode_name = (series_rec.get("Asset Episode Name", "") or "").strip().lower()
+                if episode_name and episode_name == filename_lower:
+                    dsid = (series_rec.get("DSID") or "").strip()
+                    if dsid:
+                        return True, dsid
+        else:
+            logger.info(f"{const.EXACTMATCH_SERIES} series record not found")
+
+        pattern = re.compile(
+            r"^(?P<series>[^_]+)"                         # series always first
+            r"(?:_Match_Replay)?"                         # optional Match_Replay
+            r"(?:_(?P<team1>[^_]+))?"                     # optional team1 (single token)
+            r"(?:_(?P<team2>[^_]+))?"                     # optional team2 (single token)
+            r"(?:_(?P<dur>\d+s\d+m))?"                    # optional duration (e.g., 6s5m)
+            r"(?:_(?P<locale>[A-Za-z]{2}-[A-Za-z]{2}))?"  # optional locale (e.g., en-US)
+            r"(?:_(?P<extra>[^.]+))?"                     # optional extra
+            r"\.(?P<ext>[A-Za-z0-9]+)$"
+        )
+        match = pattern.match(filename)
+        if not match:
+            logger.info(f"No pattern matched for filename: {filename}")
+            return False, ""
+
+        series = match.group("series") or ""
+        team1 = match.group("team1") or ""
+        team2 = match.group("team2") or ""
+        ext = match.group("ext") or ""
+        logger.info(f"Asset Series Name: {series} Team1: {team1} Team2: {team2} Extension: {ext}")
+
+        if not (series and team1 and team2 and ext):
+            logger.info(f"Team1 name, Team2 name and file extension not found in filename: {filename}")
+            return False, ""
+
+        file_team_set = {normalize_team(team1), normalize_team(team2)}
+        series_records = [
+            csv_rec for csv_rec in csv_records
+            if (csv_rec.get("Asset Series Name", "") or "").strip().lower() == series.lower()
+        ]
+        if not series_records:
+            logger.info("Series records not found")
+            return False, ""
+
+        logger.info(f"Series records found: {series_records}")
+        # WORLDCUP Series
+        if series.lower() == const.WORLDCUP_SERIES.lower():
+            file_found = False
+            file_found_with_audio = False
+            dsid = None
+            dsid_with_audio = None
+            for series_rec in series_records:
+                episode = (series_rec.get("Asset Episode Name", "") or "")
+                if episode.lower() in filename_lower:
+                    file_found = True
+                    dsid = (series_rec.get("DSID") or "").strip()
+                    audio = series_rec.get("Audio", "")
+                    if audio and audio.lower() in filename_lower:
+                        file_found_with_audio = True
+                        dsid_with_audio = (series_rec.get("DSID") or "").strip()
+            if file_found_with_audio and dsid_with_audio is not None:
+                return True, f"{dsid_with_audio}.{ext}"
+            if file_found and dsid is not None:
+                return True, f"{dsid}.{ext}"
+            return False, ""
+        # Other Series - Team1 Vs Team2
+        for series_rec in series_records:
+            episode = series_rec.get("Asset Episode Name", "")
+            teams = extract_teams_from_episode(episode)
+            if not teams:
+                continue
+            csv_team_set = {teams[0], teams[1]}
+            # Match irrespective of order
+            if csv_team_set == file_team_set:
+                dsid = (series_rec.get("DSID") or "").strip()
+                if dsid:
+                    return True, f"{dsid}.{ext}"
     except Exception as e:
         logger.info(f"Failed in get file lookup': {str(e)}")
         return False, ""
-    return file_rename_require, new_filename
+    return False, ""
 
 
 def normalize_team(token):

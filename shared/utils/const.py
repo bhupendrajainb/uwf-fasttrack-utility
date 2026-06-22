@@ -58,4 +58,5 @@ AUDIO_FORMATS = ['wav']
 WAIT_FOR_DEPENDENT_FILE = "waitForDependentFile"
 FILE_RENAME_LOOKUP_CSV_PATH = "fasttrack/file_rename_lookup.csv"
 CSV_COLUMN_NAMES = {"Asset Series Name", "Asset Episode Name", "DSID"}
-SERIES_NAME = "worldcup"
+WORLDCUP_SERIES = "WORLDCUP"
+EXACTMATCH_SERIES = "EXACTMATCH"
