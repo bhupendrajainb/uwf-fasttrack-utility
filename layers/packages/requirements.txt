@@ -11,3 +11,4 @@ amazon-dax-client~=2.0.3
 chardet==5.1.0
 boto3
 s3transfer
+Pillow==11.1.0

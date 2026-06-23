@@ -172,7 +172,6 @@ sendFileLookupResponse:
 readSegmentationInformation:
   name: uwf-fasttrack-utility-${param:key}-readSegmentationInformation
   handler: functions/segmentation_information.handler
-  lambdaInsights: true
   layers:
     - Ref: UWFFastTrackUtilityLambdaLayer
     - ${cf:uwf-${opt:stage}-${opt:region}-fsp-common-utility-${opt:stage}.UWFFSPCommonUtilityLayerLambdaLayerQualifiedArn}
@@ -189,7 +188,6 @@ readSegmentationInformation:
 waitForDependentFiles:
   name: uwf-fasttrack-utility-${param:key}-waitForDependentFiles
   handler: functions/wait_for_dependent_files.handler
-  lambdaInsights: true
   layers:
     - Ref: UWFFastTrackUtilityLambdaLayer
     - ${cf:uwf-${opt:stage}-${opt:region}-fsp-common-utility-${opt:stage}.UWFFSPCommonUtilityLayerLambdaLayerQualifiedArn}
@@ -253,5 +251,27 @@ fasttrackRequestGeneration:
     fasttrack_bucket: fasttrack-submission-master-storage-${self:provider.stage}-${self:provider.region}
 
   description: FastTrack Request Generation
+  memorySize: 1024
+  timeout: 180
+
+resizeFastTrackImage:
+  name: uwf-fasttrack-utility-${param:key}-resizeFastTrackImage
+  handler: functions/resize_fasttrack_image.handler
+  layers:
+    - Ref: UWFFastTrackUtilityLambdaLayer
+    - ${cf:uwf-${opt:stage}-${opt:region}-fsp-common-utility-${opt:stage}.UWFFSPCommonUtilityLayerLambdaLayerQualifiedArn}
+  tags:
+    Service: lambda
+  environment:
+    fasttrack_bucket: fasttrack-submission-master-storage-${self:provider.stage}-${self:provider.region}
+    FONT_FILE: /opt/share/fonts/calibri.ttf
+    FONT_SIZE: '10'
+  events:
+    - sqs:
+        arn:
+          Fn::GetAtt:
+            - fastTrackImageResizeRequestSQS
+            - Arn
+  description: Resize FastTrack images using Pillow
   memorySize: 1024
   timeout: 180

@@ -1,0 +1,19 @@
+{
+  "imageResizeRequest": {
+    "sourceImage": "HDPPLUSUFF260401X.jpg",
+    "targetFileName": "HDPPLUSUFF260401X_test.jpg",
+    "overLayText": "ArunText",
+    "color": "black",
+    "width": 735,
+    "height": 1080
+  },
+  "correlationData": {
+    "externalReferenceId": "524846818_524846819",
+    "correlationData": "5155305-2331_503fb081-8078-4ec4-9164-b946b9070108",
+    "processInstanceId": "b71a23a6-6eb7-11f1-99d4-0affd3127853",
+    "workorderCode": "5155305-2331",
+    "sourceSystem": "UWF4",
+    "ignoreErrorAndProcess": false
+  },
+  "responseQueue": "https://sqs.us-east-1.amazonaws.com/617721543900/uwf-prod-activity-response-shared10"
+}

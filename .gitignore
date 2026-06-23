@@ -1,6 +1,7 @@
 /node_modules/
 /.idea/
 /layers/packages/python/*
+/layers/packages/share/
 /.serverless/*
 /package-lock.json
 /.coverage

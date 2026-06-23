@@ -109,6 +109,30 @@ Resources:
         - Key: Service
           Value: sqs
 
+  fastTrackImageResizeRequestSQS:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: uwf-${param:key}-fasttrack-image-resize-request
+      VisibilityTimeout: 180
+      ReceiveMessageWaitTimeSeconds: 10
+      RedrivePolicy:
+        deadLetterTargetArn: !GetAtt fastTrackImageResizeRequestSQSDLQ.Arn
+        maxReceiveCount: 3
+      Tags:
+        - Key: Service
+          Value: sqs
+
+  fastTrackImageResizeRequestSQSDLQ:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: !Sub uwf-${param:key}-fasttrack-image-resize-request-DLQ
+      VisibilityTimeout: 180
+      ReceiveMessageWaitTimeSeconds: 10
+      MessageRetentionPeriod: 604800
+      Tags:
+        - Key: Service
+          Value: sqs
+
   segmentationDetailsTable:
     Type: AWS::DynamoDB::Table
     Properties:
