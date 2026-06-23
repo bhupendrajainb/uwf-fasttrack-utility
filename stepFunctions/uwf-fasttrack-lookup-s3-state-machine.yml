@@ -25,7 +25,39 @@ uwfFastTrackUtilityStepFunction:
                       - Variable: $.fallbackProviderDetails
                         IsPresent: true
                     Next: File Lookup in S3
+                  - And:
+                      - Variable: "$.waitForDependentFile"
+                        IsPresent: true
+                      - Variable: "$.waitForDependentFile"
+                        BooleanEquals: true
+                    Next: Wait for dependent files
                 Default: Parallel
+
+              Wait for dependent files:
+                Type: Task
+                Next: Parallel
+                Resource: arn:aws:states:::lambda:invoke.waitForTaskToken
+                Parameters:
+                  FunctionName:
+                    Fn::GetAtt: [ waitForDependentFiles, Arn ]
+                  Payload:
+                    executionId.$: $$.Execution.Name
+                    input.$: $
+                    taskToken.$: $$.Task.Token
+                Retry:
+                  [
+                    {
+                      ErrorEquals:
+                        [
+                          "Lambda.ServiceException",
+                          "Lambda.AWSLambdaException",
+                          "Lambda.SdkClientException",
+                        ],
+                      IntervalSeconds: 20,
+                      MaxAttempts: 2,
+                      BackoffRate: 2,
+                    },
+                  ]
 
               File Lookup in S3:
                 Type: Task

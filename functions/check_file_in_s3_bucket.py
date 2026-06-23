@@ -90,7 +90,7 @@ def handler(event, context):
             event['kind'] = ''
             # event['metadata_file'] = metadata_file
             event[const.LINE_ITEM_ID] = line_item_id
-            if bool(s3_type) and s3_type.lower() in ('caption', 'audio'):
+            if bool(s3_type) and s3_type.lower() in ('caption', 'audio', 'subtitle'):
                 event['video_file'] = video_file
                 event['status'] = "Succeeded"
                 event['sst_id'] = ''
@@ -357,7 +357,7 @@ def get_embedded_audio_language(fallbackProviderDetails):
                         # If the target_language not  in sourceAudioMapping, then we need to check the sidecar file
                         embedded_language_list.append(target_language)
     except Exception as e:
-        print("Exception in getting embedded audio language: ", e)
+        print("Exception in getting embedded audio language: ", str(e))
         embedded_language_list = []
     return embedded_language_list
 

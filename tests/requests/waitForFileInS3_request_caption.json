@@ -73,6 +73,7 @@
     ],
     "Repository": "vidispine",
     "response_queue": "https://sqs.us-east-1.amazonaws.com/625692169445/uwf-uat-smart-retrieval-check-assets-in-s3-response.fifo",
-    "isFilePresent": false
+    "isFilePresent": false,
+    "fileLookupPreferenceOrder": "dsid,crid"
   }
 }

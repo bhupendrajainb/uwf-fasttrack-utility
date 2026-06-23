@@ -49,9 +49,11 @@ def handler(event, context):
                                  'checkAssetsTaskToken': task_token, 'checkAssetsData': json.dumps(event),
                                  'fasttrackStatus': const.WAITING})
             event['isPollingRequired'] = True
-            event['waitTill'] = int(fallback_provider_details.get('waitTillForFastTrack', 120))
+            event['waitTill'] = 120
+            if bool(fallback_provider_details.get('waitTillForFastTrack', 120)):
+                event['waitTill'] = int(fallback_provider_details.get('waitTillForFastTrack', 120))
         else:
-            raise Exception('No files found in S3 for ' + s3_type + ' with prefix ' + prefix)
+            raise Exception(f'Segmentation file not found in FastTrack bucket for prefix: {prefix}')
     else:
         event[const.METADATA_FILE] = metadata_file_name
         metadata_response = read_from_s3(bucket_name, metadata_file_name)
