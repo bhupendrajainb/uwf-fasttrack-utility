@@ -98,7 +98,7 @@ def resize_image(source_path, target_path, width, height, color='black', overlay
             else:
                 result = image
 
-            if overlay_text and (parsed_width, parsed_height) == NET_POSTER_SIZE:
+            if overlay_text:
                 result = apply_text_overlay(result, overlay_text)
 
             save_image(result, target_path)
