@@ -48,6 +48,7 @@ def process_record(record):
     color = resize_request.get('color', 'black')
     width = resize_request.get('width')
     height = resize_request.get('height')
+    rencode = parse_rencode(resize_request.get('rencode'))
 
     try:
         if not source_image or not target_file_name or width is None or height is None:
@@ -55,6 +56,30 @@ def process_record(record):
 
         source_bucket, source_key = resolve_s3_location(source_image)
         target_bucket, target_key = resolve_s3_location(target_file_name, default_bucket=source_bucket)
+
+        if not rencode and target_object_exists(target_bucket, target_key):
+            logger.info(
+                'Skipping resize; reusing existing target s3://%s/%s',
+                target_bucket,
+                target_key,
+            )
+            response = build_success_response(
+                body,
+                target_bucket,
+                target_key,
+                width,
+                height,
+                reused_existing_target=True,
+            )
+            send_response(response_queue, response)
+            return
+
+        if not rencode:
+            logger.info(
+                'Target not found at s3://%s/%s; resizing despite rencode=false',
+                target_bucket,
+                target_key,
+            )
 
         # Local temp files are cleaned up automatically when the context exits.
         # S3 source and target objects are intentionally retained after upload.
@@ -100,6 +125,38 @@ def process_record(record):
             raise utility_error from exc
 
     send_response(response_queue, response)
+
+
+def parse_rencode(value, default=True):
+    """Return True when the image should be resized; False to reuse an existing target."""
+    if value is None:
+        return default
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, str):
+        normalized = value.strip().lower()
+        if normalized in ('true', '1', 'yes'):
+            return True
+        if normalized in ('false', '0', 'no'):
+            return False
+    return bool(value)
+
+
+def target_object_exists(bucket, key):
+    """Return True when the target image already exists in S3."""
+    try:
+        s3_client.head_object(Bucket=bucket, Key=key)
+        return True
+    except ClientError as exc:
+        error_code = exc.response.get('Error', {}).get('Code', '')
+        if error_code in ('404', 'NoSuchKey', 'NotFound'):
+            return False
+        raise FTUtilityError(
+            ErrorEnum.S3_HEAD_FAILED,
+            bucket=bucket,
+            key=key,
+            details=str(exc),
+        ) from exc
 
 
 def validate_response_queue(response_queue):
@@ -150,10 +207,17 @@ def upload_to_s3(bucket, key, local_path):
         ) from exc
 
 
-def build_success_response(request_body, target_bucket, target_key, width, height):
+def build_success_response(
+    request_body,
+    target_bucket,
+    target_key,
+    width,
+    height,
+    reused_existing_target=False,
+):
     """Build the activity response payload for a successful resize."""
     target_s3_path = const.S_3_S.format(target_bucket, target_key)
-    return {
+    response = {
         'status': 'succeeded',
         'correlationData': request_body.get('correlationData'),
         'imageResizeRequest': request_body.get('imageResizeRequest'),
@@ -162,6 +226,9 @@ def build_success_response(request_body, target_bucket, target_key, width, heigh
         'width': width,
         'height': height,
     }
+    if reused_existing_target:
+        response['reusedExistingTarget'] = True
+    return response
 
 
 def build_failure_response(request_body, error: FTUtilityError):

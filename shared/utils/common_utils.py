@@ -9,6 +9,7 @@ import traceback
 import shared.utils.const as const
 from s3transfer.manager import TransferManager, TransferConfig
 from uwf_fsp_common_utility.aws.s3.s3_utils import store_request_to_s3, get_all_files_in_s3
+from shared.utils.file_fuzzy_lookup import fuzzy_file_rename_lookup
 
 logger = logging.getLogger()
 logger.setLevel(logging.DEBUG)
@@ -83,8 +84,21 @@ def get_material_type(file_name):
         return ""
 
 
+def _file_rename_lookup_failed(filename, csv_records):
+    try:
+        #This is a fallback to the fuzzy file rename lookup.
+        #Just log the file name and return the fuzzy lookup result.
+        result, new_filename = fuzzy_file_rename_lookup(filename, csv_records)
+        logger.info(f"Fuzzy file rename lookup result: {result} for filename: {filename} and new filename: {new_filename}")
+        return False, ""
+    except Exception as e:
+        logger.error(f"Failed in _file_rename_lookup_failed: {str(e)}")
+        return False, ""
+
+
 def get_file_rename_lookup(filename):
 
+    csv_records = None
     try:
         # Load File rename lookup cache csv data
         csv_records = get_file_rename_lookup_csv_cached()
@@ -130,7 +144,7 @@ def get_file_rename_lookup(filename):
         match = pattern.match(filename)
         if not match:
             logger.info(f"No pattern matched for filename: {filename}")
-            return False, ""
+            return _file_rename_lookup_failed(filename, csv_records)
 
         series = match.group("series") or ""
         team1 = match.group("team1") or ""
@@ -140,7 +154,7 @@ def get_file_rename_lookup(filename):
 
         if not (series and team1 and team2 and ext):
             logger.info(f"Team1 name, Team2 name and file extension not found in filename: {filename}")
-            return False, ""
+            return _file_rename_lookup_failed(filename, csv_records)
 
         file_team_set = {normalize_team(team1), normalize_team(team2)}
         series_records = [
@@ -149,7 +163,7 @@ def get_file_rename_lookup(filename):
         ]
         if not series_records:
             logger.info("Series records not found")
-            return False, ""
+            return _file_rename_lookup_failed(filename, csv_records)
 
         logger.info(f"Series records found: {series_records}")
         # WORLDCUP Series
@@ -171,7 +185,8 @@ def get_file_rename_lookup(filename):
                 return True, f"{dsid_with_audio}.{ext}"
             if file_found and dsid is not None:
                 return True, f"{dsid}.{ext}"
-            return False, ""
+
+            return _file_rename_lookup_failed(filename, csv_records)
         # Other Series - Team1 Vs Team2
         for series_rec in series_records:
             episode = series_rec.get("Asset Episode Name", "")
@@ -187,7 +202,7 @@ def get_file_rename_lookup(filename):
     except Exception as e:
         logger.info(f"Failed in get file lookup': {str(e)}")
         return False, ""
-    return False, ""
+    return _file_rename_lookup_failed(filename, csv_records)
 
 
 def normalize_team(token):

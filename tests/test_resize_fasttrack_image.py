@@ -2,6 +2,7 @@ import json
 
 import boto3
 import pytest
+from botocore.exceptions import ClientError
 from deepdiff import DeepDiff
 
 from shared.enums.error_enum import ErrorEnum
@@ -35,12 +36,22 @@ actual_resize_args = None
 
 
 class MockS3Client:
+    target_exists = False
+
     def download_file(self, bucket, key, local_path):
         with open(local_path, 'wb') as output_file:
             output_file.write(b'fake-image-data')
 
     def upload_file(self, local_path, bucket, key):
         return True
+
+    def head_object(self, Bucket, Key):
+        if self.target_exists:
+            return {'ContentLength': 12345}
+        raise ClientError(
+            {'Error': {'Code': '404', 'Message': 'Not Found'}},
+            'HeadObject',
+        )
 
 
 def mock_send_to_sqs(url, message_body, delay_sec=0):
@@ -164,3 +175,98 @@ def test_resolve_s3_location_missing_bucket_raises(monkeypatch):
         resize_fasttrack_image.resolve_s3_location('image.jpg')
 
     assert exc_info.value.error_code == ErrorEnum.FASTTRACK_BUCKET_NOT_CONFIGURED.error_code
+
+
+def test_rencode_false_reuses_existing_target(monkeypatch):
+    global actual_response, actual_resize_args
+    actual_response = None
+    actual_resize_args = None
+
+    body = dict(resize_request_body)
+    body['imageResizeRequest'] = dict(body['imageResizeRequest'])
+    body['imageResizeRequest']['rencode'] = False
+
+    event = {
+        'Records': [{
+            'messageId': '288bd869-6b43-4ad2-9ed7-2eda8377ffda',
+            'body': json.dumps(body),
+            'eventSource': 'aws:sqs',
+            'eventSourceARN': 'arn:aws:sqs:us-east-1:617721543900:uwf-prod-fasttrack-image-resize-request',
+            'awsRegion': 'us-east-1',
+        }]
+    }
+
+    monkeypatch.setenv(
+        'fasttrack_bucket',
+        'fasttrack-submission-master-storage-uat-us-east-1',
+    )
+    MockS3Client.target_exists = True
+    monkeypatch.setattr(boto3, 'client', lambda *args, **kwargs: MockS3Client())
+
+    from shared.utils import sqs_invocation
+    monkeypatch.setattr(sqs_invocation, 'send_to_sqs', mock_send_to_sqs)
+
+    from functions import resize_fasttrack_image
+    monkeypatch.setattr(resize_fasttrack_image, 'resize_image', mock_resize_image)
+
+    resize_fasttrack_image.handler(event, 'context1')
+
+    assert actual_response['status'] == 'succeeded'
+    assert actual_response['reusedExistingTarget'] is True
+    assert actual_resize_args is None
+
+
+def test_rencode_false_missing_target_still_resizes(monkeypatch):
+    global actual_response, actual_resize_args
+    actual_response = None
+    actual_resize_args = None
+
+    body = dict(resize_request_body)
+    body['imageResizeRequest'] = dict(body['imageResizeRequest'])
+    body['imageResizeRequest']['rencode'] = False
+
+    event = {
+        'Records': [{
+            'messageId': '288bd869-6b43-4ad2-9ed7-2eda8377ffda',
+            'body': json.dumps(body),
+            'eventSource': 'aws:sqs',
+            'eventSourceARN': 'arn:aws:sqs:us-east-1:617721543900:uwf-prod-fasttrack-image-resize-request',
+            'awsRegion': 'us-east-1',
+        }]
+    }
+
+    monkeypatch.setenv(
+        'fasttrack_bucket',
+        'fasttrack-submission-master-storage-uat-us-east-1',
+    )
+    MockS3Client.target_exists = False
+    monkeypatch.setattr(boto3, 'client', lambda *args, **kwargs: MockS3Client())
+
+    from shared.utils import sqs_invocation
+    monkeypatch.setattr(sqs_invocation, 'send_to_sqs', mock_send_to_sqs)
+
+    from functions import resize_fasttrack_image
+    monkeypatch.setattr(resize_fasttrack_image, 'resize_image', mock_resize_image)
+
+    resize_fasttrack_image.handler(event, 'context1')
+
+    assert actual_response['status'] == 'succeeded'
+    assert 'reusedExistingTarget' not in actual_response
+    assert actual_resize_args is not None
+    assert actual_resize_args['width'] == 735
+
+
+@pytest.mark.parametrize(
+    'value, expected',
+    [
+        (None, True),
+        (True, True),
+        (False, False),
+        ('true', True),
+        ('false', False),
+    ],
+)
+def test_parse_rencode(value, expected):
+    from functions import resize_fasttrack_image
+
+    assert resize_fasttrack_image.parse_rencode(value) is expected

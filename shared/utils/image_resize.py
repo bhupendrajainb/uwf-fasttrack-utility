@@ -16,10 +16,8 @@ LETTERBOX_SIZES = {
 }
 
 YT_SIZE = (3840, 2160)
-NET_POSTER_SIZE = (220, 340)
 
 JPEG_EXTENSIONS = {'.jpg', '.jpeg'}
-PNG_EXTENSIONS = {'.png'}
 
 def parse_dimensions(width, height):
     """Validate and return width/height as positive integers."""

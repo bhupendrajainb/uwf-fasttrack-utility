@@ -32,6 +32,10 @@ class ErrorEnum(Enum):
         'FTIR008',
         'Failed to upload resized image to s3://{bucket}/{key}: {details}',
     )
+    S3_HEAD_FAILED = (
+        'FTIR009',
+        'Failed to check target image at s3://{bucket}/{key}: {details}',
+    )
     UNEXPECTED_ERROR = (
         'FTIR500',
         'Unexpected error during image resize: {details}',

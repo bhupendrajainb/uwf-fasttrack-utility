@@ -5,7 +5,8 @@
     "overLayText": "ArunText",
     "color": "black",
     "width": 735,
-    "height": 1080
+    "height": 1080,
+    "rencode": true
   },
   "correlationData": {
     "externalReferenceId": "524846818_524846819",
