@@ -53,12 +53,30 @@ def handler(event, context):
                         rows = common_utils.get_file_rename_lookup_csv_cached(force_refresh=True)
                         logger.info(f"File Rename Lookup CSV records loaded into cache: {len(rows)}")
                         return
-                    file_rename_require, new_filename = common_utils.get_file_rename_lookup(filename)
-                    logger.info(f"File Rename Required Flag: {file_rename_require} and New Filename: {new_filename}")
-                    if file_rename_require:
-                        if common_utils.copy_and_rename_s3_object(bucket_name, filename, new_filename):
-                            logger.info(f"Successfully renamed Old filename: {filename} to New filename: {new_filename}")
+                    rename_lookup = common_utils.get_file_rename_lookup(filename)
+                    logger.info(
+                        "File rename lookup: %s",
+                        rename_lookup.to_dict(),
+                    )
+                    if rename_lookup.rename_required:
+                        if common_utils.copy_and_rename_s3_object(
+                            bucket_name, filename, rename_lookup.new_filename
+                        ):
+                            logger.info(
+                                "Successfully renamed Old filename: %s to New filename: %s",
+                                filename,
+                                rename_lookup.new_filename,
+                            )
                         return
+                    if rename_lookup.status == "needs_review":
+                        logger.warning(
+                            "File rename needs manual review for %s -> %s "
+                            "(confidence=%.1f%%, episode=%s); skipping auto-rename",
+                            filename,
+                            rename_lookup.new_filename,
+                            rename_lookup.confidence,
+                            rename_lookup.matched_episode,
+                        )
 
                     key, dsid, extension, s3_type, audio_lang_code = get_file_name_details(s3_object)
                     print("key:", key, " dsid:", dsid, " extension:", extension, " s3_type:", s3_type, " audio_lang_code:", audio_lang_code)

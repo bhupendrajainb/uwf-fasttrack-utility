@@ -121,9 +121,9 @@ def test_metadataCaptionTrigger_s3_filerename_success(monkeypatch):
         from shared.utils import common_utils
         monkeypatch.setattr(common_utils, "get_file_rename_lookup_csv_cached", lambda *args, **kwargs:file_rename_lookup_csv_data)
         filename = "A-LEAGUE_Match_Replay_MacarthurFC_CentralCoastMariners_6re5yzu_en-US.mp4"
-        file_rename_require, new_filename = common_utils.get_file_rename_lookup(filename)
-        assert file_rename_require == True
-        assert new_filename == "HDPPLUSALS252005FULL1.mp4"
+        lookup = common_utils.get_file_rename_lookup(filename)
+        assert lookup.rename_required is True
+        assert lookup.new_filename == "HDPPLUSALS252005FULL1.mp4"
     except Exception as ex:
          print("Exception in test file rename logic", ex)
          assert False
@@ -139,9 +139,9 @@ def test_metadataCaptionTrigger_s3_filerename_fail(monkeypatch):
         from shared.utils import common_utils
         monkeypatch.setattr(common_utils, "get_file_rename_lookup_csv_cached", lambda *args, **kwargs:file_rename_lookup_csv_data)
         filename = "HDPPLUSALS252005FULL1.mp4"
-        file_rename_require, new_filename = common_utils.get_file_rename_lookup(filename)
-        assert file_rename_require == False
-        assert new_filename == ""
+        lookup = common_utils.get_file_rename_lookup(filename)
+        assert lookup.rename_required is False
+        assert lookup.new_filename == ""
     except Exception as ex:
          print("Exception in test file rename logic", ex)
          assert False
@@ -157,9 +157,9 @@ def test_metadataCaptionTrigger_s3_filerename_ufc_success(monkeypatch):
         from shared.utils import common_utils
         monkeypatch.setattr(common_utils, "get_file_rename_lookup_csv_cached", lambda *args, **kwargs: file_rename_lookup_csv_data)
         filename = "UFC_Fight_Night_Shauna_Bannon_vs_Nicolle_Caliari_Prelims_09A18_en-US.mp4"
-        file_rename_require, new_filename = common_utils.get_file_rename_lookup(filename)
-        assert file_rename_require == True
-        assert new_filename == "HDPPLUSUFF261101X1.mp4"
+        lookup = common_utils.get_file_rename_lookup(filename)
+        assert lookup.rename_required is True
+        assert lookup.new_filename == "HDPPLUSUFF261101X1.mp4"
     except Exception as ex:
          print("Exception in test UFC file rename logic", ex)
          assert False
@@ -175,9 +175,9 @@ def test_metadataCaptionTrigger_s3_filerename_worldcup_success(monkeypatch):
         from shared.utils import common_utils
         monkeypatch.setattr(common_utils, "get_file_rename_lookup_csv_cached", lambda *args, **kwargs:file_rename_lookup_csv_data)
         filename = "WORLDCUP_Match_Replay_Costa_de_Marfil_Ecuador.mp4"
-        file_rename_require, new_filename = common_utils.get_file_rename_lookup(filename)
-        assert file_rename_require == True
-        assert new_filename == "HDPPLUSWRC26011A.mp4"
+        lookup = common_utils.get_file_rename_lookup(filename)
+        assert lookup.rename_required is True
+        assert lookup.new_filename == "HDPPLUSWRC26011A.mp4"
     except Exception as ex:
          print("Exception in test file rename logic", ex)
          assert False
@@ -193,9 +193,9 @@ def test_metadataCaptionTrigger_s3_filerename_worldcup_audio_success(monkeypatch
         from shared.utils import common_utils
         monkeypatch.setattr(common_utils, "get_file_rename_lookup_csv_cached", lambda *args, **kwargs:file_rename_lookup_csv_data)
         filename = "WORLDCUP_Match_Replay_Costa_de_Marfil_Ecuador_Narracion_Ecuatoriana.mp4"
-        file_rename_require, new_filename = common_utils.get_file_rename_lookup(filename)
-        assert file_rename_require == True
-        assert new_filename == "HDPPLUSWRC26012A.mp4"
+        lookup = common_utils.get_file_rename_lookup(filename)
+        assert lookup.rename_required is True
+        assert lookup.new_filename == "HDPPLUSWRC26012A.mp4"
     except Exception as ex:
          print("Exception in test file rename logic", ex)
          assert False
@@ -211,9 +211,9 @@ def test_metadataCaptionTrigger_s3_filerename_worldcup_fail(monkeypatch):
         from shared.utils import common_utils
         monkeypatch.setattr(common_utils, "get_file_rename_lookup_csv_cached", lambda *args, **kwargs:file_rename_lookup_csv_data)
         filename = "WORLDCUP_Match_Replay_'Costa_de_Marfil_Ecuador_Narracion_Ecuatoriana.mp4"
-        file_rename_require, new_filename = common_utils.get_file_rename_lookup(filename)
-        assert file_rename_require == False
-        assert new_filename == ""
+        lookup = common_utils.get_file_rename_lookup(filename)
+        assert lookup.rename_required is False
+        assert lookup.new_filename == ""
     except Exception as ex:
         print("Exception in test file rename logic", ex)
         assert False

@@ -9,7 +9,7 @@ import traceback
 import shared.utils.const as const
 from s3transfer.manager import TransferManager, TransferConfig
 from uwf_fsp_common_utility.aws.s3.s3_utils import store_request_to_s3, get_all_files_in_s3
-from shared.utils.file_fuzzy_lookup import fuzzy_file_rename_lookup
+from shared.utils.file_fuzzy_lookup import FileRenameLookupResult, fuzzy_file_rename_lookup
 
 logger = logging.getLogger()
 logger.setLevel(logging.DEBUG)
@@ -84,19 +84,32 @@ def get_material_type(file_name):
         return ""
 
 
-def _file_rename_lookup_failed(filename, csv_records):
+def _file_rename_lookup_exact(
+    filename: str,
+    new_filename: str,
+    matched_episode: str = "",
+) -> FileRenameLookupResult:
+    return FileRenameLookupResult.auto(filename, new_filename, 100.0, matched_episode)
+
+
+def _file_rename_lookup_failed(filename, csv_records) -> FileRenameLookupResult:
     try:
-        #This is a fallback to the fuzzy file rename lookup.
-        #Just log the file name and return the fuzzy lookup result.
-        result, new_filename = fuzzy_file_rename_lookup(filename, csv_records)
-        logger.info(f"Fuzzy file rename lookup result: {result} for filename: {filename} and new filename: {new_filename}")
-        return False, ""
+        result = fuzzy_file_rename_lookup(filename, csv_records)
+        logger.info(
+            "Fuzzy file rename lookup result: %s for filename: %s -> %s (confidence=%.1f%%, episode=%s)",
+            result.status,
+            filename,
+            result.new_filename,
+            result.confidence,
+            result.matched_episode,
+        )
+        return result
     except Exception as e:
         logger.error(f"Failed in _file_rename_lookup_failed: {str(e)}")
-        return False, ""
+        return FileRenameLookupResult.no_match(filename)
 
 
-def get_file_rename_lookup(filename):
+def get_file_rename_lookup(filename) -> FileRenameLookupResult:
 
     csv_records = None
     try:
@@ -104,14 +117,14 @@ def get_file_rename_lookup(filename):
         csv_records = get_file_rename_lookup_csv_cached()
         if not csv_records:
             logger.info("No records found in file rename lookup csv")
-            return False, ""
+            return FileRenameLookupResult.no_match(filename or "")
 
         required_cols = const.CSV_COLUMN_NAMES
         cols_in_csv = set(csv_records[0].keys()) if csv_records[0] else set()
         missing = required_cols - cols_in_csv
         if missing:
             logger.info(f"File rename lookup csv is missing required columns: {missing}")
-            return False, ""
+            return FileRenameLookupResult.no_match(filename or "")
 
         filename_lower = (filename or "").lower()
 
@@ -127,7 +140,7 @@ def get_file_rename_lookup(filename):
                 if episode_name and episode_name == filename_lower:
                     dsid = (series_rec.get("DSID") or "").strip()
                     if dsid:
-                        return True, dsid
+                        return _file_rename_lookup_exact(filename, dsid, episode_name)
         else:
             logger.info(f"{const.EXACTMATCH_SERIES} series record not found")
 
@@ -172,19 +185,27 @@ def get_file_rename_lookup(filename):
             file_found_with_audio = False
             dsid = None
             dsid_with_audio = None
+            matched_episode = ""
+            matched_episode_with_audio = ""
             for series_rec in series_records:
                 episode = (series_rec.get("Asset Episode Name", "") or "")
                 if episode.lower() in filename_lower:
                     file_found = True
                     dsid = (series_rec.get("DSID") or "").strip()
+                    matched_episode = episode
                     audio = series_rec.get("Audio", "")
                     if audio and audio.lower() in filename_lower:
                         file_found_with_audio = True
                         dsid_with_audio = (series_rec.get("DSID") or "").strip()
+                        matched_episode_with_audio = episode
             if file_found_with_audio and dsid_with_audio is not None:
-                return True, f"{dsid_with_audio}.{ext}"
+                return _file_rename_lookup_exact(
+                    filename,
+                    f"{dsid_with_audio}.{ext}",
+                    matched_episode_with_audio,
+                )
             if file_found and dsid is not None:
-                return True, f"{dsid}.{ext}"
+                return _file_rename_lookup_exact(filename, f"{dsid}.{ext}", matched_episode)
 
             return _file_rename_lookup_failed(filename, csv_records)
         # Other Series - Team1 Vs Team2
@@ -198,10 +219,10 @@ def get_file_rename_lookup(filename):
             if csv_team_set == file_team_set:
                 dsid = (series_rec.get("DSID") or "").strip()
                 if dsid:
-                    return True, f"{dsid}.{ext}"
+                    return _file_rename_lookup_exact(filename, f"{dsid}.{ext}", episode)
     except Exception as e:
         logger.info(f"Failed in get file lookup': {str(e)}")
-        return False, ""
+        return FileRenameLookupResult.no_match(filename or "")
     return _file_rename_lookup_failed(filename, csv_records)
 
 
